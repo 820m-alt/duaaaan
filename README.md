@@ -4,7 +4,7 @@
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。3090、非 D 版 4090、5090 各自需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。[RTX 5090 32 GB](evidence/rtx5090-stream/) 已完成兩個入口。3090、非 D 版 4090 仍需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -26,11 +26,18 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
-## 實體 24 GB 試片
+## 已完成的實體單卡測量
 
-[4090 D 雪林樣片](evidence/rtx4090d-stream/fox-silent.mp4) · [驗收報告和操作步驟](evidence/rtx4090d-stream/) · [下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4)
+同一個 06 雪林首幀，896×512、目標 5 秒、61 幀、輸出 4.88 秒。點選機型查看配置與限制。
 
-NVIDIA RTX 4090 D，驅動 595.71.05，62 GiB 主存，本地 110 GiB SSD。實測 5 秒目標、實際 4.88 秒。快捷台單次引擎用時 291.071 秒，抽樣峰值 15,514 MiB。原生 API 在重啟後的單次用時 271.801 秒，抽樣峰值 15,510 MiB。請核對音軌和動作，這個數字不能用來推算最低顯存。
+| 實卡 | 快捷任務 | 原生 API | 兩次中較高的設備採樣峰值 | 樣片 |
+|---|---:|---:|---:|---|
+| [RTX 4090 D](evidence/rtx4090d-stream/) | 291.071 秒 | 271.801 秒 | 15,514 MiB | [無聲 MP4](evidence/rtx4090d-stream/fox-silent.mp4) |
+| [RTX 5090](evidence/rtx5090-stream/) | 222.263 秒 | 165.241 秒 | 16,072 MiB | [無聲 MP4](evidence/rtx5090-stream/fox-silent.mp4) |
+
+時間採引擎事件，每項只有一次。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。兩種卡都可能產生額外人聲。
+
+[下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4) · [操作手冊](docs/LOW_VRAM.md) · [AutoDL 公開頁](https://www.autodl.art/i/feifeibear/MAGI-2-Preview-Distill/MAGI-2-Preview-Stream-8NFE)（以實際可選版本為準）
 
 ## 先做一支能判斷效果的片
 
