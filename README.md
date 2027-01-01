@@ -2,13 +2,13 @@
 
 [小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 簡易入口](ops/stream-ampere/LAUNCH.md) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
-**直接下載**　[單卡實測工具包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/MAGI2-Stream-kit.zip) · [一頁說明](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/quickstart.pdf) · [四款顯卡離線比較](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/compare.html) · [H3 原生模板及檢查](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/H3-ComfyUI.zip) · [SHA-256](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/SHA256SUMS.txt)
+**直接下載**　[基礎安裝工具包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/MAGI2-Stream-kit.zip) · [一頁說明](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/quickstart.pdf) · [五款顯卡離線比較](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-96gb-v1.0.0/Compare-5.html) · [雨夜紙舟與 96GB 實測包](https://github.com/820m-alt/duaaaan/releases/tag/preview-stream-96gb-v1.0.0) · [H3 原生模板及檢查](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/H3-ComfyUI.zip) · [SHA-256](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/SHA256SUMS.txt)
 
 工具包供已有 Stream 的機器更新及離線核對。解壓先讀 START.md。全新安裝請看[部署頁](docs/LOW_VRAM.md)。下載包不含預訓練權重。
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**請先選對版本。** 本專案提供 Preview 114B 社群整合。下方有四種單卡的兩個入口實測。現有 3090 安裝請用[獨立的 Ampere 相容入口](ops/stream-ampere/LAUNCH.md)。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**請先選對版本。** 本專案提供 Preview 114B 社群整合。下方有五種單卡的兩個入口實測。現有 3090 安裝請用[獨立的 Ampere 相容入口](ops/stream-ampere/LAUNCH.md)。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -44,12 +44,19 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 | [RTX 4090](evidence/rtx4090-stream/) | 223.119 秒 | 200.156 秒 | 15,890 MiB | [無聲 MP4](evidence/rtx4090-stream/fox-silent.mp4) |
 | [RTX 4090 D](evidence/rtx4090d-stream/) | 291.071 秒 | 271.801 秒 | 15,514 MiB | [無聲 MP4](evidence/rtx4090d-stream/fox-silent.mp4) |
 | [RTX 5090](evidence/rtx5090-stream/) | 222.263 秒 | 165.241 秒 | 16,072 MiB | [無聲 MP4](evidence/rtx5090-stream/fox-silent.mp4) |
+| [RTX PRO 6000](evidence/rtxpro6000-stream/) | 207.486 秒 | 158.534 秒 | 17,919 MiB | [無聲 MP4](evidence/rtxpro6000-stream/fox-silent.mp4) |
 
 時間採引擎事件，表內每項取一筆。[3090 簡便入口複測](evidence/rtx3090-stream/launcher.json) 另錄 290.123 秒，沒有替換表內第一次的結果。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。部分樣本有額外人聲，剪輯時可下載無聲副本。
 
-在倉庫根目錄執行 `python3 evidence/build_compare.py --out compare.html`，再用瀏覽器開啟 compare.html。需要 ffprobe 和 Python 3.10 以上。離線頁可挑任意兩張實卡逐幀查看，輸入實際時租計算引擎階段的成本。維護者另可安裝 Node.js 並執行 `python3 evidence/verify_compare.py compare.html` 核對檔案、時間與互動狀態。
+在倉庫根目錄執行 `python3 evidence/build_compare.py --with-pro6000 --rate rtxpro6000-stream=9.88 --out compare.html`，再用瀏覽器開啟 compare.html。需要 ffprobe 和 Python 3.10 以上。離線頁可挑任意兩張實卡逐幀查看，輸入實際時租計算引擎階段的成本。維護者另可安裝 Node.js 並執行 `python3 evidence/verify_compare.py compare.html --with-pro6000 --rate rtxpro6000-stream=9.88` 核對檔案、時間與互動狀態。
 
 [下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4) · [操作手冊](docs/LOW_VRAM.md) · [AutoDL 公開頁](https://www.autodl.art/i/feifeibear/MAGI-2-Preview-Distill/MAGI-2-Preview-Stream-8NFE)（以實際可選版本為準）
+
+## 試用 07 雨夜紙舟
+
+[96 GB 實測與樣片](evidence/rtxpro6000-stream/) · [07 快捷台配方](source/magi2-studio/examples/stream/07-rain-five.studio.json) · [07 ComfyUI 畫布](source/magi2-studio/examples/stream/07-rain-five.ui.json)
+
+新版原始碼已加 07。現有 RC4 可單獨匯入 07，使用內置 boat.png。實測為 Preview 114B Stream，沒有設定分配器上限。紙舟原聲沒有遵從純環境聲要求，另提供[後製雨聲版](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-96gb-v1.0.0/Rain-07-ambience-edit.mp4)。
 
 ## 先做一支能判斷效果的片
 
@@ -61,7 +68,7 @@ Stream 新工作區會帶入「雪林赤狐」首幀，896×512、目標 5 秒�
 
 | 路徑 | 內容 | 目前可信範圍 |
 |---|---|---|
-| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **267 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **269 passed、90 subtests passed**。這組測試不執行完整模型推理 |
 | [`ops/preview-transfer`](ops/preview-transfer/) | 同帳號異機間核對 NVFP4 模型與斷點 | 唯讀舊檔、另建新目錄，只有缺段才需要傳送 |
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
@@ -98,7 +105,7 @@ python -m pip install -r requirements-review.txt
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `267 passed` 與 `90 subtests passed`，未安裝這兩項時略過依賴媒體程式庫的測試。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
+撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `269 passed` 與 `90 subtests passed`，未安裝這兩項時略過依賴媒體程式庫的測試。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
 
 原 AutoDL 帳號的資料仍留在平台上。新電腦登入同一個帳號，打開容器實例列表，再依 [交接手冊的遠端章節](docs/HANDOFF.md#接回遠端資料) 先做只讀檢查。GitHub 不包含那批資料，也不包含本次使用過的 SSH 密碼。
 

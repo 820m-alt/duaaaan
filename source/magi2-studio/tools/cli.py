@@ -146,6 +146,7 @@ def engine_args(cpu):
         "04": "高分辨率精修（需额外模型）",
         "05": "图生视频 · 雪林寻踪",
         "06": "首帧起步 · 雪林赤狐 · 5 秒",
+        "07": "夜雨纸舟 · 标准横屏 · 5 秒",
     }
     for preset in (ROOT / "examples" / EDITION).glob("*.ui.json"):
         num = preset.name[:2]

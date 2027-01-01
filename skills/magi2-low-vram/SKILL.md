@@ -17,7 +17,7 @@ python3 scripts/preflight.py --edition stream --models /path/to/models --verify 
 
 ## 已装 Stream 的 RTX 3090
 
-在完整当前仓库根目录可以用 `python3 -B ops/stream-ampere/launch.py` 做只读检查。先读 [私人入口说明](https://github.com/820m-alt/duaaaan/blob/main/ops/stream-ampere/LAUNCH.md)。只有在准备新目录时才加 `--create`，之后在新目录内使用 `./ampere weights --verify`、`./ampere gpu-check`、`./ampere start` 等同一工作区的命令。如果已经有可工作且已核验的兼容环境，不重复创建。基本预检技能本身不包含此安装器，使用仓库或配套工具包。3090、4090、4090 D 和 5090 的基准见各自实测目录。
+在完整当前仓库根目录可以用 `python3 -B ops/stream-ampere/launch.py` 做只读检查。先读 [私人入口说明](https://github.com/820m-alt/duaaaan/blob/main/ops/stream-ampere/LAUNCH.md)。只有在准备新目录时才加 `--create`，之后在新目录内使用 `./ampere weights --verify`、`./ampere gpu-check`、`./ampere start` 等同一工作区的命令。如果已经有可工作且已核验的兼容环境，不重复创建。基本预检技能本身不包含此安装器，使用仓库或配套工具包。3090、4090、4090 D、5090 和 RTX PRO 6000 的基准见各自实测目录。用户说 P6000 时要辨别 Quadro P6000 与 RTX PRO 6000 Blackwell。只有后者有本项目 96GB 实测记录。
 
 ## 部署与验收
 

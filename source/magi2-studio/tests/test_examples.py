@@ -101,3 +101,17 @@ def test_stream_fox_preset_preserves_reference():
     widgets = {str(n["id"]): n["widgets_values"] for n in ui["nodes"]}
     assert widgets["4"] == [896, 512, 1, 5]
     assert widgets["14"][0] == "PreviewStudio/06-snow-five"
+
+
+def test_stream_rain_is_distinct_from_draft():
+    examples = ROOT / "examples/stream"
+    draft = json.loads((examples / "02-image-draft.studio.json").read_text())["request"]
+    rain = json.loads((examples / "07-rain-five.studio.json").read_text())["request"]
+    assert draft["seconds"] == 2 and draft["preset"] == "draft"
+    assert rain["image"] == draft["image"] == "boat.png"
+    assert rain["preset"] == "standard" and rain["seconds"] == 5 and rain["seed"] == 603
+    ui = json.loads((examples / "07-rain-five.ui.json").read_text())
+    widgets = {str(n["id"]): n["widgets_values"] for n in ui["nodes"]}
+    assert widgets["4"] == [896, 512, 1, 5]
+    assert widgets["14"][0] == "PreviewStudio/07-rain-five"
+    assert rain["name"] == ui["extra"]["studio"]["name"]

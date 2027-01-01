@@ -19,18 +19,28 @@ def run():
     standard = lite / "05-image-standard.studio.json"
     cases = [(item, item.name.split(".")[0]) for item in sorted(lite.glob("*.studio.json"))]
     cases.append((standard, "06-snow-five"))
+    cases.append((lite / "02-image-draft.studio.json", "07-rain-five"))
     for path, name in cases:
         spec = json.loads(path.read_text())["request"]
         spec.update(steps=8, guidance_audio=1.0, guidance_video=1.0, name="8-NFE · " + spec["name"])
         if name == "06-snow-five":
             spec.update(seconds=5.0, name="8-NFE · 雪林 · 五秒首帧")
+        elif name == "07-rain-five":
+            spec.update(
+                preset="standard", seconds=5.0, name="夜雨纸舟 · 五秒", seed=603,
+                prompt=("雨夜，镜头贴着街边水面缓慢向右滑行，近景一只鲜红的折纸小船随涟漪上下轻轻摇晃，"
+                        "缓缓向画面中央漂去。远处虚焦的黄色出租车从左向右开出街口，红蓝霓虹倒影随着雨滴扩散。"
+                        "单镜头，纸船始终保持折纸形状和红色，浅景深。现场收音只有细密雨点拍打水面和一次渐远的轮胎水声，安静的城市雨夜。"),
+            )
         job = Job.model_validate(spec)
         g = graph(job, "sample", "stream")
         g["14"]["inputs"]["filename_prefix"] = "PreviewStudio/" + name
         ui = json.loads((lite / (path.name.split(".")[0] + ".ui.json")).read_text())
         nodes = {str(row["id"]): row for row in ui["nodes"] if str(row["id"]) in g}
-        if name == "06-snow-five":
-            nodes["4"]["widgets_values"][-1] = 5
+        if name in {"06-snow-five", "07-rain-five"}:
+            nodes["4"]["widgets_values"] = [*job.base_size(), 1, int(job.seconds)]
+            nodes["2"]["widgets_values"][0] = job.prompt
+            nodes["8"]["widgets_values"][0] = job.seed
             nodes["14"]["widgets_values"][0] = "PreviewStudio/" + name
         new = nodes["5"]
         new.update(

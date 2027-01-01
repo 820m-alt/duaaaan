@@ -1,6 +1,6 @@
 # 新電腦交接手冊
 
-**後續更新**　已完成 [3090 配合 Ampere 相容層](../evidence/rtx3090-stream/)、[普通 4090](../evidence/rtx4090-stream/)、[實體 4090 D 首幀實測](../evidence/rtx4090d-stream/)、[5090 首幀實測](../evidence/rtx5090-stream/) 和 [96 GB 受限對照](../evidence/stream-96-cap24/)。舊 Pro 試片複核為近黑。從 [部署頁](LOW_VRAM.md) 開始。以下為歷史交接點，不能直接拿它估計現在的連線、餘額或下載狀態。
+**後續更新**　已完成 [3090 配合 Ampere 相容層](../evidence/rtx3090-stream/)、[普通 4090](../evidence/rtx4090-stream/)、[實體 4090 D 首幀實測](../evidence/rtx4090d-stream/)、[5090 首幀實測](../evidence/rtx5090-stream/)、[RTX PRO 6000 96 GB 未設限額測試](../evidence/rtxpro6000-stream/) 和 [96 GB 受限對照](../evidence/stream-96-cap24/)。舊 Pro 試片複核為近黑。從 [部署頁](LOW_VRAM.md) 開始。以下為歷史交接點，不能直接拿它估計現在的連線、餘額或下載狀態。
 
 交接檢查時間為 2027-01-01 11:54 UTC。以下區分已上傳的靜態檔案與留在 AutoDL 的動態資料。遠端進度會隨下載改變，不能把本頁當成即時監控。
 

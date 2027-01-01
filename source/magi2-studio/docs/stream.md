@@ -6,6 +6,10 @@
 
 快捷台新工作区或原生 06 模板使用 snowline.png，目标 5 秒，实际常为 61 帧、4.88 秒。已有工作区可从「高级参数」导入 examples/stream/06-snow-five.studio.json。旧版选 05 后将时长改为 5 秒。原声可能出现非预期人声，先预览，再决定是否导出无声版。短文生模板用于验证流程，不能作为画质示例。实测和失败样本说明见 [单卡记录](https://github.com/820m-alt/duaaaan/tree/main/evidence/stream-96-cap24)。
 
+## 07 雨夜纸舟
+
+在当前源码的 Stream 工作流中选 07，或在旧版 RC4 中导入 `07-rain-five.studio.json`。原生画布直接拖入 `07-rain-five.ui.json`，不要把 .api.json 当作画布。请选择 `boat.png`，896×512、5 秒、种子 603。旧版内置的 02 是 2 秒草稿，参数不同。新配方已在 [RTX PRO 6000 96 GB](https://github.com/820m-alt/duaaaan/tree/main/evidence/rtxpro6000-stream/) 上通过快捷台 API 完整生成，原声带节拍，建议先检查再使用无声副本。原生 API 实机对照使用 06，07 画布已通过结构和连线检查。
+
 ## 内存与操作方式
 
 - 基础模型与 Lite 共享四份约 94.34GB 文件，精修共五份约 107.82GB。额外适配器 197,150,877 字节。若系统内已含这个适配器，会先检查 SHA-256，普通源码和 Docker 构建可用下载器获取。
@@ -41,7 +45,7 @@ python3 tools/nd_profiles.py 8 12 16 24 32 60 80 --distilled
 ./studio run --seconds 2 --preset draft --steps 8 --seed 42 --prompt '清晨的雪松林里，赤狐轻轻转头，远处传来松涛，无配乐。' --wait
 ```
 
-云端预装镜像跳过 setup。若已有外部 Lite 目录，可用 `./studio weights --reuse /已有的Lite目录 --source cn` 链接校验符合的文件，补齐适配器。只需要适配器时运行 `./studio weights --only adapter`。检查通过后从 6006 进入，点击 ComfyUI 即可打开原生画布。用 00 号工作流做免权重自检，01–06 为真实生成任务。
+云端预装镜像跳过 setup。若已有外部 Lite 目录，可用 `./studio weights --reuse /已有的Lite目录 --source cn` 链接校验符合的文件，补齐适配器。只需要适配器时运行 `./studio weights --only adapter`。检查通过后从 6006 进入，点击 ComfyUI 即可打开原生画布。用 00 号工作流做免权重自检，01–07 为真实生成任务。
 
 ## 如何减小峰值
 

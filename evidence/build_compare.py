@@ -6,7 +6,9 @@
 Example: python3 build_compare.py --out compare.html
 The fourth group is included automatically only when both reports and the clip exist.
 Use --with-4090 to require the non-D card, --only-three for a baseline regression.
-Supply --rate rtx4090-stream=PRICE to override the fourth hourly quote.
+Use --with-pro6000 to require a measured, uncapped RTX PRO 6000 as group E.
+Supply --rate rtxpro6000-stream=PRICE for its hourly quote. Without a quote it stays blank.
+The default comparison remains unchanged; existing --add rtxpro6000-stream also works.
 No report or clip is fetched. All write operations stay beside this generator by default.
 """
 from __future__ import annotations
@@ -29,25 +31,35 @@ EXPECTED = {"width": 896, "height": 512, "fps": 12.5, "frames": 61, "video_s": 4
 PARAMS = {"image": "snowline.png", "preset": "standard", "seed": 42, "steps": 8, "seconds": 5}
 LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 FOURTH = "rtx4090-stream"
+FIFTH = "rtxpro6000-stream"
+PRO_NAME = "RTX PRO 6000 Blackwell Server Edition"
+PRO_SHORT = "RTX PRO 6000"
 RATES = {"rtx4090d-stream": 1.88, "rtx5090-stream": 2.98, "rtx3090-stream": 1.48, FOURTH: 2.08}
 # The slot letter is not a model suffix. In particular, slot D is the non-D 4090.
 CARDS = {"rtx4090d-stream": ("RTX 4090 D", 24), "rtx5090-stream": ("RTX 5090", 32),
-         "rtx3090-stream": ("RTX 3090", 24), FOURTH: ("RTX 4090", 24)}
+         "rtx3090-stream": ("RTX 3090", 24), FOURTH: ("RTX 4090", 24),
+         FIFTH: (PRO_NAME, 96)}
 NEEDED = ("studio.json", "comfyui.json", "fox-silent.mp4")
 
 
-def choose_devices(root, extra, require_fourth, only_three):
+def choose_devices(root, extra, require_fourth, only_three, require_fifth=False):
     """Leave incomplete sets off the page. An explicit request must never fall back."""
-    if only_three and (require_fourth or extra):
+    if only_three and (require_fourth or require_fifth or extra):
         raise ValueError("--only-three cannot be combined with extra devices")
     selected = list(DEFAULTS)
     missing = [name for name in NEEDED if not (root / FOURTH / name).is_file()]
-    if missing and (require_fourth or FOURTH in extra):
+    fifth = require_fifth or FIFTH in extra
+    if missing and (require_fourth or FOURTH in extra or fifth):
         raise ValueError(f"{FOURTH} needs actual evidence: " + ", ".join(missing))
     if not missing and not only_three:
         selected.append(FOURTH)
-    selected.extend(name for name in extra if name != FOURTH)
-    validate(extra.count(FOURTH) <= 1 and len(selected) <= len(LABELS)
+    if fifth:
+        missing = [name for name in NEEDED if not (root / FIFTH / name).is_file()]
+        if missing:
+            raise ValueError(f"{FIFTH} needs actual uncapped evidence: " + ", ".join(missing))
+        selected.append(FIFTH)
+    selected.extend(name for name in extra if name not in (FOURTH, FIFTH))
+    validate(extra.count(FOURTH) <= 1 and extra.count(FIFTH) <= 1 and len(selected) <= len(LABELS)
              and len(selected) == len(set(selected)), "Duplicate or excess groups")
     return selected
 
@@ -55,6 +67,21 @@ def choose_devices(root, extra, require_fourth, only_three):
 def validate(condition, why):
     if not condition:
         raise ValueError(why)
+
+
+def hourly_rates(devices, quotes):
+    """Rates are keyed by evidence directory, never positional or inferred from benchmarks."""
+    rates = RATES.copy()
+    changed = set()
+    for quote in quotes:
+        key, sep, val = quote.partition("=")
+        validate(sep and key in devices and key not in changed, f"Unknown or repeated rate: {key}")
+        validate(re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", val), f"Invalid hourly rate: {key}")
+        value = float(val)
+        validate(math.isfinite(value) and value >= 0, f"Invalid hourly rate: {key}")
+        rates[key] = value
+        changed.add(key)
+    return rates
 
 
 def clip_info(path):
@@ -87,6 +114,13 @@ def read_device(root, slug, rate, index):
         validate(report["edition"] == "stream" and report["interface"] == interface,
                  f"{slug}/{file}: wrong interface or edition")
         validate(report["allocator_limit_gib"] is None, f"{slug}: simulated VRAM limit")
+        if slug == FIFTH:
+            validate(report["gpu"] == "NVIDIA " + PRO_NAME and report["storage_mode"] == "stream",
+                     f"{slug}/{file}: expected an RTX PRO 6000 Blackwell Server Edition Stream run")
+            validate(report["params"].get("aspect") == "wide"
+                     and report["params"].get("guidance_video") == 1
+                     and report["params"].get("guidance_audio") == 1,
+                     f"{slug}/{file}: unexpected orientation or guidance")
         validate(report["sample_interval_s"] == 0.5 and report["require_no_cache"]
                  and audit["accepted"] is True and audit["cached_nodes"] == []
                  and audit.get("cached_generation_nodes", []) == [], f"{slug}: cache or sampling mismatch")
@@ -127,6 +161,9 @@ def card(record, i):
     rows = []
     support = " · Ampere 相容層" if record["slug"] == "rtx3090-stream" else ""
     variant = "（非 D）" if record["slug"] == FOURTH else ""
+    title = PRO_SHORT if record["slug"] == FIFTH else record["label"]
+    if record["slug"] == FIFTH:
+        support = "<br>Blackwell Server Edition · 未設分配器上限"
     for run in record["runs"]:
         rows.append(f"""
           <tr>
@@ -141,7 +178,7 @@ def card(record, i):
     return f"""
     <article class="data" data-i="{i}">
       <div class="data-top">
-        <div><h3><b class="mark c{i}">{record['id']}</b>{esc(record['label'])}{variant}<span>{record['capacity']} GB</span></h3>
+        <div><h3><b class="mark c{i}">{record['id']}</b>{esc(title)}{variant}<span>{record['capacity']} GB</span></h3>
           <p>主存上限 {record['mem']:g} GiB · 驅動 {esc(str(record['driver']))}{support}</p></div>
         <label class="rate">每小時（元）<input type="number" inputmode="decimal" step="0.01" min="0"
                  id="rate{i}" aria-label="{esc(record['label'])} 每小時人民幣" value="{rate}" placeholder="輸入"></label>
@@ -153,7 +190,7 @@ def card(record, i):
       </table>
       <a class="save" id="save{i}" download="MAGI2-{record['slug']}-fox-silent.mp4">
         <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-        儲存 {esc(record['label'])} 無聲 MP4
+        儲存 {esc(title)} 無聲 MP4
       </a>
     </article>"""
 
@@ -487,6 +524,46 @@ selectPair();
 '''
 
 
+PRO_STYLE = """
+.c4{--color:#f9b5cf}
+@media(min-width:881px){
+ .groups-5 .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .groups-5 th+th,.groups-5 td{padding-left:7px}
+ .groups-5 .data{padding:18px}
+ .groups-5 .data-top{min-height:56px}
+ .groups-5 table{font-variant-numeric:tabular-nums}
+ .groups-5 .data[data-i="4"]{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 48px;align-items:center}
+ .groups-5 .data[data-i="4"] table{grid-column:2;grid-row:1/3}
+ .groups-5 .data[data-i="4"] .data-top{margin-bottom:0}
+ .groups-5 .data[data-i="4"] .save{margin-top:0}
+}
+@media(min-width:1090px){
+ .groups-5 thead small{display:inline}
+ .groups-5 tbody th,.groups-5 td{font-size:15px}
+ .groups-5 td small{font-size:12px}
+}
+@media(min-width:881px) and (max-width:990px){
+ .groups-5 .data{padding:12px}
+ .groups-5 td small{font-size:10px}
+ .groups-5 .data[data-i="4"]{column-gap:32px}
+}
+@media(max-width:420px){
+ .groups-5 .badge{font-size:10px;padding-right:4px}
+ .groups-5 .pickers select{font-size:12px}
+}
+"""
+
+
+def comparison_template(pro=False):
+    """Keep legacy HTML byte-compatible. Shorten only the on-screen badge and option names."""
+    if not pro:
+        return TEMPLATE
+    return (TEMPLATE.replace("</style>", PRO_STYLE + "</style>")
+            .replace("document.createTextNode(row.label)", "document.createTextNode(row.shortLabel||row.label)")
+            .replace("new Option(row.label,i)", "new Option(row.shortLabel||row.label,i)")
+            .replace("預填單價僅供試算", "未填時租時不估價。預填單價僅供試算"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence", type=Path, default=HERE)
@@ -496,25 +573,26 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--with-4090", action="store_true", help="Require measured RTX 4090 non-D evidence")
     mode.add_argument("--only-three", action="store_true", help="Regression with 4090 D / 5090 / 3090 only")
+    parser.add_argument("--with-pro6000", action="store_true", help="Require the real, uncapped 96 GB group")
     args = parser.parse_args()
-    devices = choose_devices(args.evidence, args.add, args.with_4090, args.only_three)
-    rates = RATES.copy()
-    for quote in args.rate:
-        key, val = quote.split("=", 1)
-        value = float(val)
-        validate(key in devices and math.isfinite(value) and value >= 0, "Invalid rate")
-        rates[key] = value
+    require_fifth = args.with_pro6000 or any(value.startswith(FIFTH + "=") for value in args.rate)
+    devices = choose_devices(args.evidence, args.add, args.with_4090, args.only_three, require_fifth)
+    rates = hourly_rates(devices, args.rate)
     groups = [read_device(args.evidence, slug, rates.get(slug), i) for i, slug in enumerate(devices)]
     cards = "".join(card(g, i) for i, g in enumerate(groups))
     fields = [{k: g[k] for k in ("id", "label", "sha256", "data")} for g in groups]
+    if FIFTH in devices:
+        fields[devices.index(FIFTH)]["shortLabel"] = PRO_SHORT
     data = json.dumps(fields, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
-    page = TEMPLATE.replace("@@CARDS@@", cards).replace("@@DATA@@", data)
+    page = comparison_template(FIFTH in devices).replace("@@CARDS@@", cards).replace("@@DATA@@", data)
     notes = []
     for g in groups:
         a, b = (run["version"] for run in g["runs"])
         label = g["label"].removeprefix("RTX ")
         if g["slug"] == FOURTH:
             label += "（非 D）"
+        elif g["slug"] == FIFTH:
+            label = PRO_SHORT
         line = (f"{label} 兩次都用 {a}" if a == b
                 else f"{label} 的快捷台用 {a}，原生 API 用 {b}")
         notes.append(line + ("，另有 Ampere 相容層" if g["slug"] == "rtx3090-stream" else ""))
