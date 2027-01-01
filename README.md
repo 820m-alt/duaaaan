@@ -4,7 +4,7 @@
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。這幾款卡的完整生成均待獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。3090、非 D 版 4090、5090 各自需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -15,6 +15,12 @@ python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /pa
 將最後一行的路徑換成自己的模型目錄。此檢查不下載檔案，空目錄會回報缺檔。需要逐檔重算 SHA-256 時加 `--verify`。可將 `skills/magi2-low-vram` 作為獨立技能安裝，單獨使用時加 `--studio /path/to/magi2-studio` 指向原始碼。完整安裝和兩個入口的驗收步驟見 [操作指南](docs/LOW_VRAM.md)。
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
+
+## 實體 24 GB 試片
+
+[4090 D 雪林樣片](evidence/rtx4090d-stream/fox-silent.mp4) · [驗收報告和操作步驟](evidence/rtx4090d-stream/) · [下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4)
+
+NVIDIA RTX 4090 D，驅動 595.71.05，62 GiB 主存，本地 110 GiB SSD。實測 5 秒目標、實際 4.88 秒。快捷台單次引擎用時 291.071 秒，抽樣峰值 15,514 MiB。原生 API 在重啟後的單次用時 271.801 秒，抽樣峰值 15,510 MiB。請核對音軌和動作，這個數字不能用來推算最低顯存。
 
 ## 先做一支能判斷效果的片
 
