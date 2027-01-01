@@ -237,10 +237,19 @@ footer nav{display:flex;gap:15px;flex-wrap:wrap}footer a{white-space:nowrap}
  .data-top p{font-size:12px}.rate{font-size:11px}.rate input{width:80px}
  thead small{display:block}tbody th,td{font-size:14px}
 }
-@media(min-width:1510px){
- .groups-4{width:min(1510px,100% - 60px)}
- .groups-4 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(min-width:881px){
+ .groups-4 .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .groups-4 th+th,.groups-4 td{padding-left:7px}
+ .groups-4 .data{padding:18px}
+ .groups-4 .data-top{min-height:56px}
+ .groups-4 table{font-variant-numeric:tabular-nums}
 }
+@media(min-width:1090px){
+ .groups-4 thead small{display:inline}
+ .groups-4 tbody th,.groups-4 td{font-size:15px}
+ .groups-4 td small{font-size:12px}
+}
+@media(min-width:881px) and (max-width:990px){.groups-4 .data{padding:12px}.groups-4 td small{font-size:10px}}
 @media(min-width:881px) and (max-width:1089px){.data:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:1050px){main{width:calc(100% - 36px)}.data{padding:14px}thead small{display:block}.cards{gap:10px}.rate input{width:79px}.data-top p{font-size:12px}h3{font-size:17px}}
 @media(max-width:880px){
