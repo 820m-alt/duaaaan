@@ -1,14 +1,14 @@
 # MAGI-2 Preview Studio · 快捷創作與 ComfyUI
 
-[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 相容環境](ops/stream-ampere/) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
+[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 簡易入口](ops/stream-ampere/LAUNCH.md) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
-**直接下載**　[單卡實測工具包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/MAGI2-Stream-kit.zip) · [一頁說明](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/quickstart.pdf) · [三卡試片離線比較](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/compare.html) · [H3 原生模板及檢查](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/H3-ComfyUI.zip) · [SHA-256](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/SHA256SUMS.txt)
+**直接下載**　[單卡實測工具包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/MAGI2-Stream-kit.zip) · [一頁說明](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/quickstart.pdf) · [四款顯卡離線比較](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/compare.html) · [H3 原生模板及檢查](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/H3-ComfyUI.zip) · [SHA-256](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/SHA256SUMS.txt)
 
 工具包供已有 Stream 的機器更新及離線核對。解壓先讀 START.md。全新安裝請看[部署頁](docs/LOW_VRAM.md)。下載包不含預訓練權重。
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。[RTX 5090 32 GB](evidence/rtx5090-stream/) 已完成兩個入口。[RTX 3090 24 GB](evidence/rtx3090-stream/) 已用[獨立的 Ampere 相容層](ops/stream-ampere/)完成實測。非 D 版 4090 仍需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**請先選對版本。** 本專案提供 Preview 114B 社群整合。下方有四種單卡的兩個入口實測。現有 3090 安裝請用[獨立的 Ampere 相容入口](ops/stream-ampere/LAUNCH.md)。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -20,7 +20,7 @@ python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /pa
 
 ### 不想克隆整個倉庫時
 
-下載 [獨立技能 ZIP](https://github.com/820m-alt/duaaaan/releases/download/magi2-low-vram-v1.0.0/magi2-low-vram.zip) 並解壓。進入 `magi2-low-vram`，執行下列指令，路徑可替換。這份包自帶五份版本清單和原創 MIT 授權，只有 Python 標準庫依賴。若已有 AutoDL 鏡像，另加 `--studio /root/magi2-studio`，可以核對該機內置 LoRA。舊 RC4 的同名 ZIP 需要自行指定 Studio，建議改用此獨立版。
+下載 [獨立技能 ZIP](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/magi2-low-vram-1.1.0.zip) 並解壓。進入 `magi2-low-vram`，執行下列指令，路徑可替換。這份包自帶五份版本清單和原創 MIT 授權，只有 Python 標準庫依賴。若已有 AutoDL 鏡像，另加 `--studio /root/magi2-studio`，可以核對該機內置 LoRA。舊 RC4 的同名 ZIP 需要自行指定 Studio，建議改用此獨立版。
 
 ```bash
 python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/models
@@ -41,12 +41,13 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 | 實卡 | 快捷任務 | 原生 API | 兩次中較高的設備採樣峰值 | 樣片 |
 |---|---:|---:|---:|---|
 | [RTX 3090](evidence/rtx3090-stream/) | 355.755 秒 | 303.630 秒 | 15,706 MiB | [無聲 MP4](evidence/rtx3090-stream/fox-silent.mp4) |
+| [RTX 4090](evidence/rtx4090-stream/) | 223.119 秒 | 200.156 秒 | 15,890 MiB | [無聲 MP4](evidence/rtx4090-stream/fox-silent.mp4) |
 | [RTX 4090 D](evidence/rtx4090d-stream/) | 291.071 秒 | 271.801 秒 | 15,514 MiB | [無聲 MP4](evidence/rtx4090d-stream/fox-silent.mp4) |
 | [RTX 5090](evidence/rtx5090-stream/) | 222.263 秒 | 165.241 秒 | 16,072 MiB | [無聲 MP4](evidence/rtx5090-stream/fox-silent.mp4) |
 
-時間採引擎事件，每項只有一次。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。部分樣本有額外人聲，剪輯時可下載無聲副本。
+時間採引擎事件，表內每項取一筆。[3090 簡便入口複測](evidence/rtx3090-stream/launcher.json) 另錄 290.123 秒，沒有替換表內第一次的結果。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。部分樣本有額外人聲，剪輯時可下載無聲副本。
 
-在倉庫根目錄執行 `python3 evidence/build_compare.py --out compare.html`，再用瀏覽器開啟 compare.html。需要 ffprobe 和 Python 3.10 以上。離線頁可挑任意兩張實卡逐幀查看，輸入實際時租計算引擎階段的成本。
+在倉庫根目錄執行 `python3 evidence/build_compare.py --out compare.html`，再用瀏覽器開啟 compare.html。需要 ffprobe 和 Python 3.10 以上。離線頁可挑任意兩張實卡逐幀查看，輸入實際時租計算引擎階段的成本。維護者另可安裝 Node.js 並執行 `python3 evidence/verify_compare.py compare.html` 核對檔案、時間與互動狀態。
 
 [下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4) · [操作手冊](docs/LOW_VRAM.md) · [AutoDL 公開頁](https://www.autodl.art/i/feifeibear/MAGI-2-Preview-Distill/MAGI-2-Preview-Stream-8NFE)（以實際可選版本為準）
 

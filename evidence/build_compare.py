@@ -4,7 +4,9 @@
 """Build an offline comparison from local Studio + ComfyUI evidence, using ffprobe.
 
 Example: python3 build_compare.py --out compare.html
-Supply --rate rtx3090-stream=PRICE to prefill a confirmed hourly quote.
+The fourth group is included automatically only when both reports and the clip exist.
+Use --with-4090 to require the non-D card, --only-three for a baseline regression.
+Supply --rate rtx4090-stream=PRICE to override the fourth hourly quote.
 No report or clip is fetched. All write operations stay beside this generator by default.
 """
 from __future__ import annotations
@@ -15,7 +17,6 @@ import hashlib
 import html
 import json
 import math
-import os
 import re
 import subprocess
 from fractions import Fraction
@@ -27,6 +28,28 @@ DEFAULTS = ("rtx4090d-stream", "rtx5090-stream", "rtx3090-stream")
 EXPECTED = {"width": 896, "height": 512, "fps": 12.5, "frames": 61, "video_s": 4.88, "video": "h264"}
 PARAMS = {"image": "snowline.png", "preset": "standard", "seed": 42, "steps": 8, "seconds": 5}
 LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+FOURTH = "rtx4090-stream"
+RATES = {"rtx4090d-stream": 1.88, "rtx5090-stream": 2.98, "rtx3090-stream": 1.48, FOURTH: 2.08}
+# The slot letter is not a model suffix. In particular, slot D is the non-D 4090.
+CARDS = {"rtx4090d-stream": ("RTX 4090 D", 24), "rtx5090-stream": ("RTX 5090", 32),
+         "rtx3090-stream": ("RTX 3090", 24), FOURTH: ("RTX 4090", 24)}
+NEEDED = ("studio.json", "comfyui.json", "fox-silent.mp4")
+
+
+def choose_devices(root, extra, require_fourth, only_three):
+    """Leave incomplete sets off the page. An explicit request must never fall back."""
+    if only_three and (require_fourth or extra):
+        raise ValueError("--only-three cannot be combined with extra devices")
+    selected = list(DEFAULTS)
+    missing = [name for name in NEEDED if not (root / FOURTH / name).is_file()]
+    if missing and (require_fourth or FOURTH in extra):
+        raise ValueError(f"{FOURTH} needs actual evidence: " + ", ".join(missing))
+    if not missing and not only_three:
+        selected.append(FOURTH)
+    selected.extend(name for name in extra if name != FOURTH)
+    validate(extra.count(FOURTH) <= 1 and len(selected) <= len(LABELS)
+             and len(selected) == len(set(selected)), "Duplicate or excess groups")
+    return selected
 
 
 def validate(condition, why):
@@ -36,12 +59,13 @@ def validate(condition, why):
 
 def clip_info(path):
     info = json.loads(subprocess.check_output([
-        "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-of", "json",
-        "-show_entries", "stream=codec_type,codec_name,width,height,nb_frames,avg_frame_rate,duration,start_time",
+        "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", "mov", "-count_frames", "-of", "json",
+        "-show_entries", "stream=codec_type,codec_name,width,height,nb_frames,nb_read_frames,avg_frame_rate,duration,start_time",
         str(path),
     ]))["streams"]
     validate(len(info) == 1 and info[0]["codec_type"] == "video", f"{path}: expected silent MP4")
     stream = info[0]
+    validate(int(stream["nb_read_frames"]) == int(stream["nb_frames"]), f"{path}: incomplete video")
     return dict(video=stream["codec_name"], width=stream["width"], height=stream["height"],
                 fps=float(Fraction(stream["avg_frame_rate"])), video_s=float(stream["duration"]),
                 frames=int(stream["nb_frames"])), float(stream["start_time"])
@@ -50,6 +74,8 @@ def clip_info(path):
 def read_device(root, slug, rate, index):
     validate(re.fullmatch(r"[a-z0-9-]+-stream", slug), "Invalid evidence directory")
     folder = root / slug
+    validate(not folder.is_symlink() and all((folder / name).is_file()
+             and not (folder / name).is_symlink() for name in NEEDED), f"{slug}: incomplete local evidence")
     movie = folder / "fox-silent.mp4"
     media, first = clip_info(movie)
     validate(media == EXPECTED and first == 0, f"{movie}: timeline differs from the other clips")
@@ -62,24 +88,32 @@ def read_device(root, slug, rate, index):
                  f"{slug}/{file}: wrong interface or edition")
         validate(report["allocator_limit_gib"] is None, f"{slug}: simulated VRAM limit")
         validate(report["sample_interval_s"] == 0.5 and report["require_no_cache"]
-                 and audit["accepted"] and audit["cached_nodes"] == [], f"{slug}: cache or sampling mismatch")
+                 and audit["accepted"] is True and audit["cached_nodes"] == []
+                 and audit.get("cached_generation_nodes", []) == [], f"{slug}: cache or sampling mismatch")
         validate(all(report["media"].get(k) == v for k, v in EXPECTED.items()), f"{slug}: media mismatch")
         validate(all(report["params"].get(k) == v for k, v in PARAMS.items()), f"{slug}: recipe mismatch")
         run_settings = tuple(report[k] for k in ("gpu", "driver", "total_device_mib", "host_ram_limit_mib"))
         validate(settings in (None, run_settings), f"{slug}: hardware differs between submissions")
         settings = run_settings
         duration = audit["engine_duration_s"]
-        validate(all(isinstance(n, (int, float)) and math.isfinite(n) and n > 0 for n in (
+        validate(all(type(n) in (int, float) and math.isfinite(n) and n > 0 for n in (
             duration, report["wall_to_poll_s"], report["total_device_mib"], report["host_ram_limit_mib"],
-            report["peak_device_used_mib"], report["host_peak_anon_mib"], report["gpu_samples"]
+            report["peak_device_used_mib"], report["host_peak_anon_mib"], report["gpu_samples"],
+            report["host_peak_with_cache_mib"]
         )), f"{slug}: missing measurement")
         v = re.fullmatch(r"1\.1\.0-rc\.(\d+)", report["version"])
         runs.append(dict(label="快捷台" if file == "studio" else "原生 API",
                          version=("RC" + v.group(1)) if v else report["version"],
                          seconds=duration, wall=report["wall_to_poll_s"], peak=report["peak_device_used_mib"],
-                         ram=report["host_peak_anon_mib"], count=report["gpu_samples"], file=file))
+                         ram=report["host_peak_anon_mib"], count=report["gpu_samples"], file=file,
+                         with_cache=report["host_peak_with_cache_mib"]))
     gpu, driver, total, ram = settings
     label = gpu.removeprefix("NVIDIA GeForce ").removeprefix("NVIDIA ")
+    if slug in CARDS:
+        expected_label, expected_gb = CARDS[slug]
+        validate(label.replace(" ", "") == expected_label.replace(" ", "")
+                 and round(total / 1024) == expected_gb, f"{slug}: unexpected GPU {label} or capacity")
+        label = expected_label
     video = movie.read_bytes()
     return dict(slug=slug, id=LABELS[index], label=label, capacity=round(total / 1024), driver=driver,
                 mem=ram / 1024, runs=runs, rate=rate, sha256=hashlib.sha256(video).hexdigest(),
@@ -91,6 +125,8 @@ def card(record, i):
     rate = "" if record["rate"] is None else f'{record["rate"]:.2f}'
     source = f"{GITHUB}/blob/main/evidence/{record['slug']}/"
     rows = []
+    support = " · Ampere 相容層" if record["slug"] == "rtx3090-stream" else ""
+    variant = "（非 D）" if record["slug"] == FOURTH else ""
     for run in record["runs"]:
         rows.append(f"""
           <tr>
@@ -99,20 +135,20 @@ def card(record, i):
               <small>{esc(run['version'])}</small></th>
             <td>{run['seconds']:.3f}<small>輪詢 {run['wall']:.3f}</small></td>
             <td>{run['peak']:,}<small>{run['count']:,} 次取樣</small></td>
-            <td>{run['ram']:,}<small>匿名記憶體</small></td>
+            <td>{run['ram']:,}<small>含快取 {run['with_cache']:,}</small></td>
             <td><output data-seconds="{run['seconds']}" for="rate{i}">—</output></td>
           </tr>""")
     return f"""
     <article class="data" data-i="{i}">
       <div class="data-top">
-        <div><h3><b class="mark c{i}">{record['id']}</b>{esc(record['label'])}<span>{record['capacity']} GB</span></h3>
-          <p>主存上限 {record['mem']:g} GiB　·　驅動 {esc(str(record['driver']))}</p></div>
+        <div><h3><b class="mark c{i}">{record['id']}</b>{esc(record['label'])}{variant}<span>{record['capacity']} GB</span></h3>
+          <p>主存上限 {record['mem']:g} GiB · 驅動 {esc(str(record['driver']))}{support}</p></div>
         <label class="rate">每小時（元）<input type="number" inputmode="decimal" step="0.01" min="0"
                  id="rate{i}" aria-label="{esc(record['label'])} 每小時人民幣" value="{rate}" placeholder="輸入"></label>
       </div>
       <table>
         <thead><tr><th>入口</th><th>引擎 <small>秒</small></th><th>顯存峰值 <small>MiB</small></th>
-            <th>主存峰值 <small>MiB</small></th><th>估值 <small>元</small></th></tr></thead>
+            <th>主存匿名峰值 <small>MiB</small></th><th>估值 <small>元</small></th></tr></thead>
         <tbody>{''.join(rows)}</tbody>
       </table>
       <a class="save" id="save{i}" download="MAGI2-{record['slug']}-fox-silent.mp4">
@@ -147,8 +183,15 @@ header{margin-bottom:20px;align-items:flex-end}.eyebrow{color:var(--b);font:600 
 .lead{margin-top:8px;color:#bfcacf;font-size:14px;letter-spacing:.01em}
 .switch{display:flex;background:#181e21;border:1px solid var(--line);padding:3px;border-radius:9px;gap:3px;flex:none}.switch button{background:none;color:var(--muted);min-height:33px;font-size:13px}
 .switch button[aria-pressed=true],.switch button[aria-pressed=true]:hover{background:#354046;color:var(--ink)}
-.c0{--color:var(--a)}.c1{--color:var(--b)}.c2{--color:#bcbbff}.mark{display:inline-grid;place-items:center;width:23px;height:23px;color:#112124;background:var(--color,var(--b));font:750 13px var(--mono);border-radius:5px}
+.c0{--color:var(--a)}.c1{--color:var(--b)}.c2{--color:#bcbbff}.c3{--color:#8fceff}.mark{display:inline-grid;place-items:center;width:23px;height:23px;color:#112124;background:var(--color,var(--b));font:750 13px var(--mono);border-radius:5px}
 .pickers{justify-content:flex-start;display:flex;gap:18px;margin:0 0 12px}.pickers label{display:flex;gap:8px;align-items:center}
+.pickers select{border-color:var(--line);min-height:42px;padding:0 9px}
+.pickers span{white-space:nowrap;font-size:13px;color:var(--muted)}
+#swap{border:1px solid var(--line);background:none;padding:0 9px}#swap:hover{background:#364145}
+.data[data-side]{border-color:var(--color);box-shadow:inset 0 2px 0 var(--color)}
+[data-side="left"] h3:after,[data-side="right"] h3:after{font-size:11px;font-weight:500;color:var(--color)}
+[data-side="left"] h3:after{content:"左側"}[data-side="right"] h3:after{content:"右側"}
+td output{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 .stage{--split:50%;display:grid;position:relative;grid-template-columns:1fr 1fr;gap:6px;overflow:hidden;isolation:isolate;border-radius:11px;background:#080a0b}
 .pane{position:relative;min-width:0;aspect-ratio:7/4}
@@ -189,10 +232,14 @@ td output{color:var(--ink);font-weight:680}
 .footnotes b{font-weight:630;color:var(--ink)}footer{padding-top:15px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
 footer nav{display:flex;gap:15px;flex-wrap:wrap}footer a{white-space:nowrap}
 @media(min-width:1090px){
- .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .groups-3 .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
  .data{padding:14px}.data-top{gap:6px}h3{font-size:17px;gap:6px}
  .data-top p{font-size:12px}.rate{font-size:11px}.rate input{width:80px}
  thead small{display:block}tbody th,td{font-size:14px}
+}
+@media(min-width:1510px){
+ .groups-4{width:min(1510px,100% - 60px)}
+ .groups-4 .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(min-width:881px) and (max-width:1089px){.data:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:1050px){main{width:calc(100% - 36px)}.data{padding:14px}thead small{display:block}.cards{gap:10px}.rate input{width:79px}.data-top p{font-size:12px}h3{font-size:17px}}
@@ -214,15 +261,18 @@ footer nav{display:flex;gap:15px;flex-wrap:wrap}footer a{white-space:nowrap}
  .line{margin:21px 0 10px}.caption{font-size:12px}.rate{font-size:11px}
  .data{padding:12px}.data-top{gap:5px}.data-top p{font-size:11.5px}h3{font-size:16px;gap:6px}h3 span{font-size:12px}
  th,td,tbody th{font-size:12px}thead small{display:block}td small,tbody small{font-size:10px}
- .pickers{gap:6px}.pickers label{flex:1;gap:4px;min-width:0}.pickers select{min-width:0;font-size:13px;padding:4px 3px}
+ .pickers{gap:7px;align-items:flex-end}.pickers label{flex:1;flex-direction:column;align-items:stretch;gap:3px;min-width:0}
+ .pickers select{width:100%;min-width:0;font-size:13px;padding:4px 3px}
+ #swap{min-height:42px;min-width:42px;padding:0}.pickers span{font-size:12px}
+ .data-top{align-items:flex-start}td output{font-size:12px}
 }
 @media(max-width:365px){.data{padding:9px}table{font-size:11px}th,td,tbody th{font-size:11px}.rate input{width:68px}td small{font-size:9px}.data-top p{max-width:166px}}
 </style>
 </head>
-<body><main>
+<body><main class="groups-@@COUNT@@">
 <header>
  <div><p class="eyebrow">MAGI-2 PREVIEW　/　114B · STREAM 8-NFE</p>
-  <h1>實機試片比較</h1>
+  <h1>實機試片比較 <span style="font-size:.5em;color:var(--muted);white-space:nowrap">@@COUNT@@ 張顯卡</span></h1>
   <p class="lead">雪林赤狐 · 同一首幀 · 種子 42　｜　896 × 512 · 12.5 fps · 目標 5 秒，成片 4.88 秒</p>
  </div>
  <div class="switch" aria-label="檢視方式">
@@ -230,7 +280,13 @@ footer nav{display:flex;gap:15px;flex-wrap:wrap}footer a{white-space:nowrap}
   <button id="wipe" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 6H3v12h5m8-12h5v12h-5"/></svg>拖曳對比</button>
  </div>
 </header>
-<div id="pickers" class="pickers" hidden><label>左側<select id="left"></select></label><label>右側<select id="right"></select></label></div>
+<div id="pickers" class="pickers" hidden>
+ <label><span>左側</span><select id="left" aria-label="左側顯卡"></select></label>
+ <button id="swap" title="交換左右影片，保留當前幀" aria-label="交換左右影片">
+  <svg viewBox="0 0 24 24"><path d="M3 7h18m-5-5 5 5-5 5M21 17H3m5 5-5-5 5-5"/></svg>
+ </button>
+ <label><span>右側</span><select id="right" aria-label="右側顯卡"></select></label>
+</div>
 <div class="stage" id="stage">
  <div class="pane first"><video muted playsinline preload="auto"></video></div>
  <div class="pane"><video muted playsinline preload="auto"></video></div>
@@ -249,14 +305,14 @@ footer nav{display:flex;gap:15px;flex-wrap:wrap}footer a{white-space:nowrap}
 </div>
 <noscript>請用可執行 JavaScript 的本機瀏覽器開啟此檔，才能播放及下載內嵌試片。</noscript>
 <p id="notice" role="status" hidden></p>
-<p class="caption">僅比較畫面。各卡試片皆取自快捷台首筆結果，已移除音軌。原聲出現非預期人聲，狐狸回頭的動作也不明顯。</p>
+<p class="caption">僅比較快捷台無聲畫面。切換顯卡會暫停並保留同一幀。先前試片曾出現非預期人聲，狐狸回頭動作也不明顯。</p>
 <div class="line">
  <h2>兩個入口的單次記錄</h2><p>時租可編輯，估值以人民幣計算。點選入口可連到原始報告。</p>
 </div>
 <div class="cards">@@CARDS@@</div>
 <div class="footnotes">
- <p><b>讀數範圍</b>　引擎時間取自 ComfyUI 執行事件。輪詢時間從提交算到收到完成訊息。整張卡每 0.5 秒取樣，可能錯過短暫尖峰，也可能包含其他程序的顯存用量。</p>
- <p><b>比較限制</b>　每卡每個入口只測一次。4090 D 從 RC3 升級到 RC4，5090 使用 RC4，3090 使用 RC4 及額外的 Ampere 相容層。版本、硬體和預熱狀態不同，無法據此判定速度優劣。未測正式版 482B。</p>
+ <p><b>讀數範圍</b>　引擎時間取自 ComfyUI 執行事件。輪詢時間從提交算到收到完成訊息。每 0.5 秒取樣整張卡的顯存，可能漏掉短暫尖峰或包含其他程序。主存列分別顯示匿名頁與含快取的峰值，兩者不可相加。</p>
+ <p><b>比較限制</b>　此表每個入口採用一筆記錄。@@BASELINES@@版本、硬體和預熱狀態不同，無法據此判定速度優劣。未測正式版 482B。</p>
  <p style="grid-column:1/-1"><b>估值</b>　每小時單價 × 引擎秒數 ÷ 3,600。只計該次引擎時段，未含準備、開機或儲存費。預填單價僅供試算，實際費用以帳單為準。</p>
 </div>
 <footer><span>Powered by Stability AI　·　試片及計算可離線使用</span>
@@ -338,11 +394,23 @@ function view(wipe){
  el("pair").setAttribute("aria-pressed",String(!wipe));
  el("wipe").setAttribute("aria-pressed",String(wipe));
 }
+function readyForPair(){
+ if(!ready&&videos.every((clip,slot)=>clip.readyState>=1&&clip.currentSrc===localFile(chosen[slot]))){
+  ready=true;
+  locate(frame);
+ }
+}
 function selectPair(){
  stop();
  ready=false;
  notice("");
- mark(0);
+ mark(frame);
+ rows.forEach((row,i)=>{
+  const card=el("rate"+i).closest("article");
+  card.classList.add("c"+i);
+  if(chosen.includes(i))card.dataset.side=chosen[0]===i?"left":"right";
+  else delete card.dataset.side;
+ });
  videos.forEach((video,slot)=>{
   const index=chosen[slot],row=rows[index],label=tags[slot],symbol=document.createElement("b");
   symbol.className="mark c"+index;symbol.textContent=row.id;
@@ -350,17 +418,13 @@ function selectPair(){
   picks[slot].value=String(index);
   video.setAttribute("aria-label",row.label+" 無聲試片");
   video.muted=true;
-  video.src=localFile(index);
-  video.load();
+  const url=localFile(index);
+  if(video.src!==url){video.src=url;video.load()}
  });
+ readyForPair();
 }
 for(const v of videos){
- v.addEventListener("loadedmetadata",()=>{
-  if(!ready&&videos.every(clip=>clip.readyState>=1)){
-   ready=true;
-   locate(0);
-  }
- });
+ v.addEventListener("loadedmetadata",readyForPair);
  v.addEventListener("ended",()=>{if(active)locate(last)});
  v.addEventListener("error",()=>{
   stop();ready=false;mark(frame);
@@ -382,6 +446,7 @@ for(const [i,row] of rows.entries()){
  for(const pick of picks)pick.add(new Option(row.label,i));
  el("save"+i).href=localFile(i);
 }
+el("swap").addEventListener("click",()=>{chosen.reverse();selectPair()});
 el("data").remove();
 el("pickers").hidden=rows.length<3;
 picks.forEach((picker,side)=>picker.addEventListener("change",()=>{
@@ -419,10 +484,12 @@ def main():
     parser.add_argument("--add", action="append", default=[], metavar="EVIDENCE_FOLDER")
     parser.add_argument("--rate", action="append", default=[], metavar="FOLDER=YUAN_PER_HOUR")
     parser.add_argument("--out", type=Path, default=HERE / "MAGI2-實機試片比較.html")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--with-4090", action="store_true", help="Require measured RTX 4090 non-D evidence")
+    mode.add_argument("--only-three", action="store_true", help="Regression with 4090 D / 5090 / 3090 only")
     args = parser.parse_args()
-    devices = [*DEFAULTS, *args.add]
-    validate(len(devices) <= len(LABELS) and len(devices) == len(set(devices)), "Duplicate or excess groups")
-    rates = {"rtx4090d-stream": 1.88, "rtx5090-stream": 2.98, "rtx3090-stream": 1.48}
+    devices = choose_devices(args.evidence, args.add, args.with_4090, args.only_three)
+    rates = RATES.copy()
     for quote in args.rate:
         key, val = quote.split("=", 1)
         value = float(val)
@@ -433,11 +500,24 @@ def main():
     fields = [{k: g[k] for k in ("id", "label", "sha256", "data")} for g in groups]
     data = json.dumps(fields, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     page = TEMPLATE.replace("@@CARDS@@", cards).replace("@@DATA@@", data)
+    notes = []
+    for g in groups:
+        a, b = (run["version"] for run in g["runs"])
+        label = g["label"].removeprefix("RTX ")
+        if g["slug"] == FOURTH:
+            label += "（非 D）"
+        line = (f"{label} 兩次都用 {a}" if a == b
+                else f"{label} 的快捷台用 {a}，原生 API 用 {b}")
+        notes.append(line + ("，另有 Ampere 相容層" if g["slug"] == "rtx3090-stream" else ""))
+    page = page.replace("@@COUNT@@", str(len(groups))).replace("@@BASELINES@@", html.escape("。".join(notes) + "。"))
     args.out.write_text(page, encoding="utf-8")
     print(args.out.name, args.out.stat().st_size, "bytes")
     for g in groups:
-        print(g["label"], [run["seconds"] for run in g["runs"]], g["sha256"])
+        print(g["id"], g["label"], g["rate"], [run["seconds"] for run in g["runs"]], g["sha256"])
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as exc:
+        raise SystemExit(f"Comparison not generated: {exc}") from exc

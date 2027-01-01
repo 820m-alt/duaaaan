@@ -80,4 +80,4 @@ A=/root/autodl-tmp/ampere-private/ampere
 
 入口呼叫同目錄的 [prepare.py](prepare.py) 建立獨立 ComfyUI、ND 相容節點及 Stream runtime。既有 Python、內置 LoRA 和可用模型仍透過連結使用，應用程式仍從指定源碼或 RC4 目錄執行。請保留來源、虛擬環境和雙卷檔案，不要移動私人目錄、公開其內容或把它包入共享映像。程式 SHA-256 核對範圍見 [相容層說明](README.md)。
 
-在本目錄以 `python3 -B -m unittest test_prepare test_launch` 執行離線自測。測試使用臨時檔與替代環境，不啟動服務或發送請求。新入口本身未重新實測 GPU。底層相容層的實卡記錄見 [RTX 3090 首幀驗收](../../evidence/rtx3090-stream/)。
+在本目錄以 `python3 -B -m unittest test_prepare test_launch` 執行離線自測。測試使用臨時檔與替代環境，不啟動服務或發送請求。另在 RTX 3090 24 GB、90 GiB 主存的實機驗收了私人入口，從既有權重到 06 出片，見 [實測說明](../../evidence/rtx3090-stream/) 和 [獨立報告](../../evidence/rtx3090-stream/launcher.json)。這次採用預設分鏡設定，沒有另行載入 8B。

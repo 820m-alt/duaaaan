@@ -6,7 +6,7 @@
 
 ### 建議用法
 
-已有相容的 Stream 安裝時，在倉庫根目錄執行 `python3 -B ops/stream-ampere/launch.py` 預檢。確認來源及路徑後加 `--create` 建立私人入口。之後可直接執行 `/root/autodl-tmp/ampere-private/ampere weights --verify`。請依[簡便入口說明](LAUNCH.md)操作，支援本機分鏡模型和無快取測速。下方是可供手動檢查的另一種配置，請勿重複建立。
+已有相容的 Stream 安裝時，在倉庫根目錄執行 `python3 -B ops/stream-ampere/launch.py` 預檢。確認來源及路徑後加 `--create` 建立私人入口。之後可直接執行 `/root/autodl-tmp/ampere-private/ampere weights --verify`。簡便入口已另做[實卡出片驗收](../../evidence/rtx3090-stream/launcher.json)。請依[簡便入口說明](LAUNCH.md)操作，支援本機分鏡模型和無快取測速。下方是可供手動檢查的另一種配置，請勿重複建立。
 
 ### 為什麼要這一步
 

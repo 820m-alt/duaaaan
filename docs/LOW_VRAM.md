@@ -2,9 +2,9 @@
 
 [回到首页](../README.md) · [可安装技能](../skills/magi2-low-vram/SKILL.md) · [Stream 工作流](../source/magi2-studio/examples/stream/) · [已有实测记录](../source/magi2-studio/docs/verification.md)
 
-[下载三卡配套包](https://github.com/820m-alt/duaaaan/releases/tag/preview-stream-kit-v1.0.0)，解压后先读 START.md。新环境仍需安装完整 Studio 和配套模型。
+[下载四种显卡的配套包](https://github.com/820m-alt/duaaaan/releases/tag/preview-stream-kit-v1.1.0)，解压后先读 START.md。新环境仍需安装完整 Studio 和配套模型。
 
-**先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。[Pro 旧试片](../evidence/pro-pilot/)能解码，但画面几乎全黑，未通过内容验收。单卡实测已覆盖 [RTX 3090](../evidence/rtx3090-stream/)、[RTX 4090 D](../evidence/rtx4090d-stream/) 和 [RTX 5090](../evidence/rtx5090-stream/)。其余型号要单独复验。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
+**先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。[Pro 旧试片](../evidence/pro-pilot/)能解码，但画面几乎全黑，未通过内容验收。单卡实测已覆盖 [RTX 3090](../evidence/rtx3090-stream/)、[RTX 4090](../evidence/rtx4090-stream/)、[RTX 4090 D](../evidence/rtx4090d-stream/) 和 [RTX 5090](../evidence/rtx5090-stream/)。其余型号要单独复验。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
 
 **先试 06 首帧模板。** [实测对照](../evidence/stream-96-cap24/)里，文生版出现额外字幕和变形，2 秒文生仅供流程测试。新版本的初始设置保留首帧、896×512、5 秒和种子 42。首帧更换或取消后，检查描述也已同步调整。若只要画面，用快捷台的「下载无声 MP4」，保留原有声母版。
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | RTX 4090 D，24 GB | 06 雪林首帧，标准横屏、目标 5 秒、种子 42 | [实机报告](../evidence/rtx4090d-stream/)，62 GiB 主存、110 GiB 数据盘。视频 4.88 秒，有额外人声。仅限这个设置 |
 | RTX 3090，24 GB | [启用 Ampere 兼容层](../ops/stream-ampere/)，Stream 06 首帧，标准横屏、目标 5 秒、种子 42 | [实机报告](../evidence/rtx3090-stream/)，90 GiB 主存，两个 API 实测。只装普通旧镜像仍缺兼容修改 |
-| RTX 4090，24 GB | 先做算子与色条检查，再按相同 06 配方验证 | 未测这张卡，不能直接套用 4090 D 数据 |
+| RTX 4090，24 GB | 先做算子与色条检查，再按相同 06 配方验证 | [普通 4090 单独实测](../evidence/rtx4090-stream/)，90 GiB 主存。两种接口都使用 RC4，没有混用 4090 D 结果 |
 | 5090 / 5090 D，32 GB | 优先 Stream 06，标准横屏、5 秒。Lite 另装对比 | [RTX 5090 32 GB](../evidence/rtx5090-stream/) 在 90 GiB 主存、110 GiB 数据盘下已获两条 06 真片。5090 D 的 Lite 仅做环境恢复、节点和色条，不能从 5090 外推 |
 | 48 / 60 / 80 GB | Stream 或 Lite，先文生再首帧，最后单测精修 | H800 80 GB 的 60 GiB 分配器限额仅为模拟，已通过图与色条。未测真实 60 GB 卡 |
 | RTX PRO 6000 Blackwell，96 GB | Pro，480×272、10 秒、8 步试片 | 旧记录为 70.39 秒、设备峰值 79,917 MiB，驱动 595.104.02。该片近黑，只能用于故障分析 |
@@ -36,7 +36,7 @@ python3 -B ops/stream-ampere/launch.py --create
 
 ## 2 · 从已有镜像或干净 Linux 开始
 
-**只做离线盘点**可下载 [独立技能包](https://github.com/820m-alt/duaaaan/releases/download/magi2-low-vram-v1.0.0/magi2-low-vram.zip)，在解压后的 magi2-low-vram 目录里运行 `python3 scripts/preflight.py --edition stream --models /path/to/models`。包含五份清单。若用 RC4 当时的旧技能包，加 `--studio /path/to/magi2-studio` 指向已有 Studio 源码或完整升级包解压目录。
+**只做离线盘点**可下载 [独立技能包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.1.0/magi2-low-vram-1.1.0.zip)，在解压后的 magi2-low-vram 目录里运行 `python3 scripts/preflight.py --edition stream --models /path/to/models`。包含五份清单。若用 RC4 当时的旧技能包，加 `--studio /path/to/magi2-studio` 指向已有 Studio 源码或完整升级包解压目录。
 
 **已装社区镜像**时跳过克隆及 setup，在 `/root/magi2-studio` 检查 `cat edition.txt`、`./studio doctor`、`./studio weights --plan`。旧版镜像与 GitHub 最新功能可能不同。不要在原安装目录叠加另一套同名节点。
 
