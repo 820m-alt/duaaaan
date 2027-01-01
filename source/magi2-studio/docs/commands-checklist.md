@@ -10,12 +10,11 @@ Studio 采用独立的 FastAPI 进程管理任务，实际推理由单独的 Com
 - 纯 CPU、无卡模式仅用于下载、编辑、校验和易用性测试。Pro 建议单张 RTX PRO 6000 Blackwell 96GB，主机内存 100–120GB。默认 GPU 分时编码，CPU 常驻模式应额外预留约 64GB 空闲主存。Lite 面向单张 RTX 5090，分层读取约 72GB 主模型，优先高内存和本地 SSD，具体实测见验证记录。
 - 需要系统自带的解压工具和可用网络。预编译 UI 已随包提供。重新编译需要 Node 24 与 npm。Python 包版本见 `backend/requirements.txt`、`resources/runtime.txt`、两个上游仓库各自的 `requirements.txt`。PyAV 负责 Studio 的 MP4 编解码。建议安装 FFmpeg 和 ffprobe 做独立复核。
 
-## 1 · 本机登录与上传
+## 1 · 登录与检查机器
 
 已从 Studio 社区镜像创建实例可用 [本地连接助手](connect.html) 直接连接，或跳到第 3 步，也可打开 /root/00-开始使用-MAGI-2.ipynb。以下 `PORT` 和 `HOST` 要用实例详情的 SSH 端口与主机名替换。
 
 ```bash
-scp -P PORT magi2-studio.tar.gz root@HOST:/root/
 ssh -p PORT root@HOST
 ```
 
@@ -32,17 +31,29 @@ cat /sys/fs/cgroup/memory.max 2>/dev/null || free -h
 
 ## 2 · 干净主机只需执行一次
 
+完整源代码从 [GitHub 主仓库](https://github.com/820m-alt/duaaaan) 获取。已下载过且校验通过的副本可直接使用其中的 `source/magi2-studio`。现有 v1 镜像如需升级，请按 [更新说明](update.md) 使用小型升级包。升级包不含完整的安装资源。
+
 ```bash
-cd /root
-tar -tzf magi2-studio.tar.gz | head
-test ! -e /root/magi2-studio && tar -xzf magi2-studio.tar.gz
-cd /root/magi2-studio
-export PATH="/root/miniconda3/bin:$PATH"
-python3 --version
-./studio setup pro
+# 仅用于全新 AutoDL 环境。已有 Studio 的镜像跳至第 3 步。
+(
+  set -eu
+  cd /root
+  test ! -e /root/magi2-studio && test ! -L /root/magi2-studio || {
+    echo '已有 Studio，请先确认现有版本，勿覆盖。' >&2
+    exit 2
+  }
+  git clone --depth 1 --branch main https://github.com/820m-alt/duaaaan.git
+  cd duaaaan
+  sha256sum --check --quiet SHA256SUMS.txt
+  cp -a source/magi2-studio /root/magi2-studio
+  cd /root/magi2-studio
+  export PATH="/root/miniconda3/bin:$PATH"
+  python3 --version
+  ./studio setup stream
+)
 ```
 
-最后一行按版本五选一。Lite 用 `./studio setup lite`，Stream 用 `./studio setup stream`，[Compact](fitq.md) 用 `./studio setup fitq`，INT8 用 `./studio setup int8`。不要在同一套目录先装一个再换另一个。随包的 [上游源码](../vendor/README.md) 由 Git 校验后离线检出，Python 和系统软件仍需安装。
+选择与权重匹配的 setup 命令，只运行一种。示例为 Stream。Pro 用 `./studio setup pro`，Lite 用 `./studio setup lite`，[Compact](fitq.md) 用 `./studio setup fitq`，INT8 用 `./studio setup int8`。不要在同一套目录先装一个再换另一个。随包的 [上游源码](../vendor/README.md) 由 Git 校验后离线检出，Python 和系统软件仍需安装。
 
 若使用普通 Ubuntu 主机且缺少前置工具，可用系统包管理器安装 `git curl build-essential ffmpeg libgl1 libglib2.0-0 libsndfile1`，并提供含 venv 的 Python 3.12。AutoDL 不必安装 Docker。源码中缺少前端构建目录时，安装程序会在 frontend 中执行 `npm ci` 与 `npm run build`。
 

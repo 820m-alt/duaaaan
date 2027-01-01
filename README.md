@@ -58,13 +58,13 @@ git status --short --branch
 sha256sum --check --quiet SHA256SUMS.txt
 ```
 
-預期分支為 `main`，工作樹乾淨，雜湊檢查沒有失敗並以 0 結束。接著可只安裝後端測試所需的小型依賴。
+預期分支為 `main`，工作樹乾淨，雜湊檢查沒有失敗並以 0 結束。接著可安裝 CPU 和媒體測試依賴。下列指令適用於目前的 main。若使用舊 RC4 標籤的完整原始碼，安裝指令改為 `python -m pip install -r backend/requirements.txt pytest==9.2.0 av==18.1.1 numpy==1.26.4`。
 
 ```bash
 cd source/magi2-studio
 python3.12 -m venv .venv-review
 source .venv-review/bin/activate
-python -m pip install -r backend/requirements.txt pytest av==18.1.1 numpy==1.26.4==9.2.0 av==18.1.1 numpy
+python -m pip install -r requirements-review.txt
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 

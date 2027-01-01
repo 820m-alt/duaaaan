@@ -1,0 +1,5 @@
+# CPU checks and inspection of local test clips, without the inference stack.
+-r backend/requirements.txt
+pytest==9.2.0
+av==18.1.1
+numpy==1.26.4

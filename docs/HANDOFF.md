@@ -46,7 +46,7 @@ git config user.email
 cd source/magi2-studio
 python3.12 -m venv .venv-review
 source .venv-review/bin/activate
-python -m pip install -r backend/requirements.txt pytest
+python -m pip install -r requirements-review.txt
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
