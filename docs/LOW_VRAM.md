@@ -2,7 +2,7 @@
 
 [回到首页](../README.md) · [可安装技能](../skills/magi2-low-vram/SKILL.md) · [Stream 工作流](../source/magi2-studio/examples/stream/) · [已有实测记录](../source/magi2-studio/docs/verification.md)
 
-**先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。当前有真实输出记录的是 [Pro 单次技术试片](../evidence/pro-pilot/)。3090、4090、5090 系列要分别完成真片验收。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
+**先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。[Pro 旧试片](../evidence/pro-pilot/)能解码，但画面几乎全黑，未通过内容验收。3090、4090、5090 系列要分别完成真片验收。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
 
 ## 1 · 按实际设备挑选实验
 
@@ -11,7 +11,7 @@
 | RTX 3090 / 4090，24 GB | Stream，480×272、2 秒、固定 8 次前向、单任务。先关掉同卡常驻的语言模型 | [3090 的 CUDA 与 Triton 合成验证](../evidence/rtx3090-synthetic/)仅覆盖部分算子。4090 需单独测，二者均无本项目完整样片证明 |
 | 5090 / 5090 D，32 GB | Stream 两秒。再用单独安装的 Lite 对比 | 5090 D 的 Lite 已做独立环境恢复、节点和静音色条。未验证所有同名卡或真实音画 |
 | 48 / 60 / 80 GB | Stream 或 Lite，先文生再首帧，最后单测精修 | H800 80 GB 的 60 GiB 分配器限额仅为模拟，已通过图与色条。未测真实 60 GB 卡 |
-| RTX PRO 6000 Blackwell，96 GB | Pro，480×272、10 秒、8 步试片 | 旧记录为 70.39 秒、设备峰值 79,917 MiB，驱动 595.104.02。仅限该样片 |
+| RTX PRO 6000 Blackwell，96 GB | Pro，480×272、10 秒、8 步试片 | 旧记录为 70.39 秒、设备峰值 79,917 MiB，驱动 595.104.02。该片近黑，只能用于故障分析 |
 | 3 张 32 GB | 每张卡一个隔离的进程、任务目录与端口，按镜头并行 | 本实现没有单任务三卡分片。单任务按一张卡规划。不要把三卡容量相加，也不要让三个进程同时写同一份模型 |
 
 同卡档位的主存、CPU 和 SSD 差别很大。Stream 优先选本地 SSD 与约 96–128 GiB 主存的机器，先读 cgroup 上限。此值是规划建议。低显存将一些计算和读盘移到主机，不能据此预测速度。三卡各跑一条会叠加主存和带宽压力，先用一条作基准。
@@ -78,7 +78,11 @@ Stream 包含约 94.34 GB 的 Lite 基础文件。没有内置适配器时还需
 ## 4 · 加速、分镜与替代路线
 
 - **Stream** 使用 ND 分层加载、NVFP4 存储、专用蒸馏 LoRA 和固定 8-NFE 时间表。24 / 32 / 48+ GiB 的注意力分块阈值分别为 32768 / 65536 / 131072。这是 [代码配置](../source/magi2-studio/tools/nd_profiles.py)，不代表实测收益。显存不足时清空任务后 `./studio stop`，再 `STREAM_SAFE=1 ./studio start`。不要一开始叠加 SageAttention、TeaCache、其他模型的 LoRA 或 LayerDiffusion。先用默认后端记录基线，再按硬件与算子支持逐项对照。
-- **Qwen** 分两层。视频编码器固定使用该版清单里的 Qwen3.5-27B，Stream/Lite 用配套量化版。文字助手默认为离线规则，无须额外 GPU。已有本机兼容服务时可选 Qwen3-8B、较小的指令模型或其他按约定返回 JSON 的模型。使用真实服务的模型 ID。仅在主动改写时发文字。先卸载同卡的助手再生成，详见 [分镜接口与配置](../source/magi2-studio/docs/api-usage.md#可选的本机模型改写)。界面已验证离线和模拟端点，未据此评价真实 Qwen 输出质量。
+- **Qwen** 分两层。视频编码器固定使用该版清单里的 Qwen3.5-27B，Stream/Lite 用配套量化版。文字助手默认为离线规则，无须额外 GPU。已有本机兼容服务时可选 Qwen3-8B、较小的指令模型或其他按约定返回 JSON 的模型。使用真实服务的模型 ID。仅在主动改写时发文字。先卸载同卡的助手再生成，详见 [分镜接口与配置](../source/magi2-studio/docs/api-usage.md#可选的本机模型改写)。已实测本机 Qwen2.5 1.5B 文字改写。小模型可能改变主体，必须检查后才应用。
 - **其他方案** 可比较 [FITQ 混合量化](../source/magi2-studio/docs/fitq.md)、[INT8 ConvRot](../source/magi2-studio/docs/int8.md) 和 [INT4 分页原型](../source/magi2-studio/docs/int4.md)。磁盘体积与最低显存是不同指标。INT4 会在 CPU 还原部分 INT8。FP8、快取和其他蒸馏版必须单独对齐基座、加载器、时间表和许可证。现有证据不足以把它们列为默认加速器。
+
+## 5 · 独立复核画面
+
+使用与推理相同的 Python 环境运行 `python tools/exposure.py /path/to/video.mp4`。新版的 benchmark 和样片打包也会检查曝光。全片平均灰阶不超过 8 且至少 95% 像素低于 16，标记 near_black。全片平均至少 247 且至少 95% 像素高于 239，标记 near_white。这是针对极端异常的筛查阈值。夜景、淡出或白底商品可能需要人工解释。标记会阻止本次结果自动作为合格样片，保留 MP4 和报告用于排查。普通创作可以自由输出黑场或白场。未被标记也要看主体、镜头、动作及声音。
 
 **Powered by Stability AI** · [音频解码器条款](../source/magi2-studio/licenses/Stability-AI-Community-License.txt) · [版权及范围](../NOTICE.md)。独立社区集成。Preview 的 Apache-2.0 标识不覆盖独立音频组件。商业使用前核对登记、营收与企业许可要求。正式版另见 [MAGI Model Community License](https://huggingface.co/sand-ai/MAGI-2/blob/main/LICENSE)。

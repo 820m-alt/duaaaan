@@ -105,7 +105,7 @@ export function Story() {
         </div>
         <p className="hint">
           规则拆分无需联网。{status.director_rewrite
-            ? "点击改写才会将文字、时长和是否有首帧交给 Studio 所在主机的语言模型，不发送图片。"
+            ? "点击改写才会发送描述。按模型配置，还会发送规则草稿或时间和首帧标记。只发给本机模型，不发图片。"
             : "可在 Studio 主机选配 Qwen 等语言模型协助改写。"}
           视频文本编码器保持不变。
         </p>

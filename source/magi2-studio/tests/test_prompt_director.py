@@ -306,6 +306,28 @@ class LoopbackTests(unittest.TestCase):
         self.assertEqual(result["source"], "local")
         self.assertTrue(result["warning"])
 
+    def test_template_is_not_a_successful_rewrite(self):
+        for reply in (
+            {**DRAFT, "prompt": "CONCISE OVERALL SHOT"},
+            {**DRAFT, "beats": ["Opening", "middle", "ending"]},
+        ):
+            self.server.response = response(reply)
+            self.assertLocal(self.send())
+
+    def test_small_model_gets_actual_text_not_placeholders(self):
+        result = direct(
+            BRIEF, 2.5, action="rewrite", image=True, endpoint=self.server.base + "/v1",
+            model="qwen2.5:1.5b",
+        )
+        self.assertEqual(result["source"], "llm")
+        self.assertIn("核对", result["warning"])
+        payload = self.server.events[0][2]
+        data = json.loads(payload["messages"][1]["content"])
+        self.assertEqual(data, {"prompt": BRIEF, **direct(BRIEF, 2.5, image=True)["story"]})
+        schema = payload["response_format"]["json_schema"]["schema"]["properties"]["beats"]
+        self.assertEqual((schema["minItems"], schema["maxItems"]), (3, 3))
+        self.assertNotIn("concise overall shot", payload["messages"][0]["content"])
+
     def test_one_post_no_dns_or_proxy(self):
         with (
             patch.dict(os.environ, {"HTTP_PROXY": "http://127.0.0.1:1", "NO_PROXY": ""}),

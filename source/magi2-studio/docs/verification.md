@@ -88,3 +88,7 @@ RTX PRO 6000 上还通过 2.12.1+cu130 的有符号 INT8 GEMM、HiddenSwitch 0.5
 使用新版工具，在两个队列都空闲时执行 `./studio stop`，再执行 `STUDIO_COMFY_CACHE_NONE=1 ./studio start`。此开关只影响 Stream。显示就绪后给每次 benchmark 命令加 `--require-no-cache`，也可用 `--seed 43` 改种子。严格模式验证引擎的实际启动参数、单卡可见性和执行事件。遇到证据缺失或命中缓存，不计入测试。只比较相同硬件、输入、负载和采样设置下 `cache_audit.engine_duration_s` 的值。首条包括必要的加载和编译，后续任务可能受系统文件缓存影响。
 
 `--max-wait-s 1800` 限制监测时长，超时不会取消推理或关闭实例。运行状态不明时先核对两端队列，避免重复提交。旧版云镜像解压升级包后，在独立目录中用 `bash scripts/use_v1.sh` 加上述 start 或 stop 子命令，测速用 `/root/magi2-studio/.venv/bin/python`。在命令行保持相同 MAGI_HOME 和 PORT。
+
+### 曝光与人工验片
+
+新版额外用 PyAV 逐帧读取全尺寸灰阶。均值 ≤8 并且至少 95% 像素 <16 时报告 near_black，均值 ≥247 且至少 95% 像素 >239 时报告 near_white。这是复查触发条件，不能单独评价作品。触发后测速脚本保留报告和视频并以非零退出。课题要求为黑场或强光时请自行判断。单独检查用 `python tools/exposure.py 可信本地文件.mp4`，普通工作流不阻挡下载。旧版 Pro 480×272 试片会触发 near_black。新旧报告的速度和显存均需结合内容复核解读。

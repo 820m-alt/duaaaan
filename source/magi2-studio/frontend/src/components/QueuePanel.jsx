@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Archive,
   ArrowUpRight,
@@ -8,6 +8,7 @@ import {
   FileJson,
   History,
   MonitorPlay,
+  Play,
   Repeat2,
   Search,
   Square,
@@ -159,13 +160,51 @@ export function QueuePanel() {
     </div>
   )
 }
+function NativePlayer({ id }) {
+  const player = useRef(null)
+  const [message, setMessage] = useState("")
+
+  useEffect(() => {
+    const video = player.current
+    let active = true
+    video.src = "/api/native-files/" + id + "?preview=true"
+    video.play().catch((err) => {
+      if (active && err.name === "NotAllowedError") setMessage("请点播放器内的播放键。")
+    })
+    return () => {
+      active = false
+      video.pause()
+      video.removeAttribute("src")
+      video.load()
+    }
+  }, [id])
+
+  return (
+    <>
+      <video
+        ref={player}
+        aria-label={"原生影片 " + id.slice(0, 8)}
+        controls
+        playsInline
+        preload="none"
+        style={{ display: "block", width: "100%", maxHeight: "55vh", background: "#090b0d", marginTop: 12 }}
+        onPlaying={() => setMessage("")}
+        onError={() => setMessage("无法播放。请刷新列表、检查登录状态或下载 MP4 后查看。")}
+      />
+      {message && <p className="hint wait" role="status">{message}</p>}
+    </>
+  )
+}
+
 function NativeFiles({ back }) {
   const [page, setPage] = useState({ items: [], total: 0, offset: 0 })
   const [pending, setPending] = useState(true)
   const [error, setError] = useState("")
+  const [selected, setSelected] = useState(null)
   const limit = 24
 
   const load = useCallback(async (offset) => {
+    setSelected(null)
     setPending(true)
     setError("")
     try {
@@ -185,7 +224,8 @@ function NativeFiles({ back }) {
       <div className="archivehead">
         <h1>找回原生影片 <span>{page.total}</span></h1>
         <p>只列出本工作区内置原生模板目录中的 MP4，包括自检色条。按文件修改时间排序。</p>
-        <p>重启或清空原生历史后，仍可下载留在磁盘上的影片。此处无法恢复工作流、提示词或任务记录。</p>
+        <p>点击播放只加载选中的影片，可暂停或拖动进度条。收起播放器会停止加载。</p>
+        <p>重启或清空原生历史后，仍可查看磁盘上的影片。此处无法恢复工作流、提示词或任务记录。</p>
         <div className="mini-actions">
           <button onClick={back}>返回任务记录</button>
           <button disabled={pending} onClick={() => load(0)}>刷新列表</button>
@@ -204,10 +244,17 @@ function NativeFiles({ back }) {
                 {file.group} · {(file.bytes / 1048576).toFixed(2)} MiB · {file.id.slice(0, 8)}
               </p>
               <div className="mini-actions">
+                <button
+                  aria-expanded={selected === file.id}
+                  onClick={() => setSelected(selected === file.id ? null : file.id)}
+                >
+                  {selected === file.id ? <><Square /> 收起播放器</> : <><Play /> 播放</>}
+                </button>
                 <a href={"/api/native-files/" + file.id} download>
                   <Download /> 下载 MP4
                 </a>
               </div>
+              {selected === file.id && <NativePlayer id={file.id} />}
             </article>
           ))}
         </div>

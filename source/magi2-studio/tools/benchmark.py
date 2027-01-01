@@ -18,6 +18,11 @@ from pathlib import Path
 
 import requests
 
+if __package__:
+    from .exposure import Exposure
+else:
+    from exposure import Exposure
+
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("MAGI_HOME", "/root/autodl-tmp/magi2"))
 URL = f"http://127.0.0.1:{os.getenv('PORT', '6006')}"
@@ -28,6 +33,7 @@ def measurements(path):
     import av
     import numpy as np
 
+    exposure = Exposure()
     with av.open(str(path)) as clip:
         video = clip.streams.video[0]
         frames = 0
@@ -35,6 +41,7 @@ def measurements(path):
         motion = []
         previous = None
         for frame in clip.decode(video=0):
+            exposure.add(frame.to_ndarray(format="gray"))
             gray = frame.reformat(width=160, height=90, format="gray").to_ndarray().astype("float32")
             luma.append(float(np.std(gray)))
             if previous is not None:
@@ -81,6 +88,7 @@ def measurements(path):
         avg_adjacent_diff=round(sum(motion) / max(len(motion), 1), 3),
         audio_rms_dbfs=round(10 * math.log10(max(energy / max(count, 1), 1e-14)), 2),
         audio_peak=round(peak, 5),
+        exposure=exposure.result(),
     )
 
 
@@ -422,6 +430,8 @@ def main():
         )
         if audit is not None and not audit["accepted"]:
             sys.exit("不计入完整生成测速。请检查 report.json 中的 cache_audit 与原生历史")
+        if metrics["exposure"]["review_flag"]:
+            sys.exit("Review required: " + metrics["exposure"]["review_flag"] + ". Retaining diagnostic report.")
         if (
             metrics["frames"] < 2
             or metrics["avg_frame_stddev"] < 1.0

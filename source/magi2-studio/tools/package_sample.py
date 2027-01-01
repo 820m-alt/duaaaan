@@ -7,6 +7,11 @@ import shutil
 import sys
 from pathlib import Path
 
+if __package__:
+    from .exposure import inspect
+else:
+    from exposure import inspect
+
 ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("MAGI_HOME", "/root/autodl-tmp/magi2"))
 
@@ -32,6 +37,9 @@ def publish_sample(report_dir):
     with files[0].open("rb") as fp:
         if hashlib.file_digest(fp, "sha256").hexdigest() != meta["sha256"]:
             raise ValueError("Media changed after it was measured")
+    exposure = inspect(files[0])
+    if exposure["sha256"] != meta["sha256"] or exposure["review_flag"]:
+        raise ValueError("Check the source and exposure before using this clip as an example")
     target = ROOT / "resources/samples" / stats["edition"]
     target.mkdir(parents=True, exist_ok=True)
     slug = (inputs.get("image") or "text").split(".")[0]

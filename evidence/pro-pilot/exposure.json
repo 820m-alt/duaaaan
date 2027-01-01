@@ -1,0 +1,12 @@
+{
+  "sha256": "45fd4ce39b613f13f4d30d18f80ade5cbb0b1777f56d435627152bcd446f5718",
+  "pyav": "18.1.1",
+  "method": "pyav-full-gray8-v1",
+  "frames": 125,
+  "mean_gray": 2.600353,
+  "min_frame_mean": 0.008954,
+  "max_frame_mean": 6.199341,
+  "fraction_below_16": 0.96257151,
+  "fraction_above_239": 0.0,
+  "review_flag": "near_black"
+}

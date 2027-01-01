@@ -461,3 +461,135 @@ def test_native_files_limit_scope_and_pagination(api, monkeypatch):
     assert client.get(listing + "?offset=-1").status_code == 422
     monkeypatch.setattr(mod, "WORKSPACE", uuid.uuid4().hex)
     assert all(client.get(listing + "/" + file["id"]).status_code == 404 for file in files)
+
+
+@pytest.fixture()
+def native_video(api):
+    client, mod = api
+    folder = mod.OUTPUT / "PreviewStudio"
+    folder.mkdir()
+    path = folder / "check_00001_.mp4"
+    content = movie_bytes(bytes(range(256)) * 2200)
+    path.write_bytes(content)
+    auth(client, mod)
+    item = client.get("/api/native-files").json()["items"][0]
+    return client, mod, path, content, "/api/native-files/" + item["id"]
+
+
+def test_native_movie_get_head_and_auth(native_video):
+    client, mod, path, content, url = native_video
+    for endpoint, mode in ((url, "attachment"), (url + "?preview=true", "inline")):
+        response = client.get(endpoint)
+        assert response.status_code == 200 and response.content == content
+        assert response.headers["accept-ranges"] == "bytes"
+        assert response.headers["content-type"] == "video/mp4"
+        assert response.headers["content-disposition"].startswith(mode + ";")
+        assert response.headers["cross-origin-resource-policy"] == "same-origin"
+        assert response.headers["cache-control"] == "no-store"
+        assert "content-range" not in response.headers
+        for headers in ({}, {"Range": "bytes=0-1"}):
+            head = client.head(endpoint, headers=headers)
+            assert head.status_code == 200 and not head.content
+            assert head.headers["content-length"] == str(len(content))
+            assert head.headers["etag"] == response.headers["etag"]
+            assert head.headers["content-disposition"] == response.headers["content-disposition"]
+            assert "content-range" not in head.headers
+        for method in (client.get, client.head):
+            assert method(endpoint, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+            assert method(endpoint, headers={"origin": "https://other.invalid"}).status_code == 403
+    assert client.delete("/api/session").status_code == 200
+    for method in (client.get, client.head):
+        reply = method(url + "?preview=true", headers={"range": "bytes=0-1"})
+        assert reply.status_code == 401 and "content-range" not in reply.headers
+
+
+def test_native_movie_seek_and_if_range(native_video):
+    client, mod, path, content, url = native_video
+    size = len(content)
+    preview = url + "?preview=true"
+    tag = client.head(preview).headers["etag"]
+    for spec, start, stop in (
+        ("0-1", 0, 2),
+        ("5-5", 5, 6),
+        ("00005-00006", 5, 7),
+        ("255000-550000", 255000, 550001),
+        ("410000-", 410000, size),
+        ("-17", size - 17, size),
+        ("-999999", 0, size),
+        ("3-999999", 3, size),
+        ("0-", 0, size),
+        ("7-" + "9" * 5000, 7, size),
+    ):
+        res = client.get(preview, headers={"Range": "bytes=" + spec, "If-Range": tag})
+        assert res.status_code == 206 and res.content == content[start:stop]
+        assert res.headers["content-range"] == f"bytes {start}-{stop - 1}/{size}"
+        assert res.headers["content-length"] == str(stop - start)
+        assert res.headers["accept-ranges"] == "bytes"
+        assert res.headers["content-disposition"].startswith("inline;")
+    for stale in ('"old"', "W/" + tag):
+        res = client.get(preview, headers={"Range": "bytes=0-1", "If-Range": stale})
+        assert res.status_code == 200 and res.content == content
+        assert "content-range" not in res.headers
+    res = client.get(url, headers={"Range": "Bytes=2-7"})
+    assert res.status_code == 206 and res.content == content[2:8]
+    assert res.headers["content-disposition"].startswith("attachment;")
+    assert client.get(preview, headers={"range": "items=4-5"}).status_code == 200
+
+
+def test_native_movie_unsatisfiable_or_multiple_ranges(native_video):
+    client, mod, path, content, url = native_video
+    for spec in (
+        f"{len(content)}-", "50-4", "-0", "-", "", "a-b", "0-1,4-5", "5-67-89", "9" * 5000 + "-",
+    ):
+        res = client.get(url + "?preview=true", headers={"Range": "bytes=" + spec})
+        assert res.status_code == 416 and not res.content
+        assert res.headers["content-range"] == f"bytes */{len(content)}"
+        assert res.headers["content-length"] == "0"
+        assert res.headers["cache-control"] == "no-store"
+    res = client.get(url, headers=[("Range", "bytes=0-1"), ("Range", "bytes=4-5")])
+    assert res.status_code == 416 and not res.content
+
+
+def test_native_movie_descriptor_cleanup_and_replacement(native_video, monkeypatch):
+    client, mod, path, content, url = native_video
+    opened = []
+    original = mod.native_files.find_file
+    other = mod.HOME / "outside.mp4"
+    other.write_bytes(movie_bytes(b"private"))
+
+    def observe(*args):
+        result = original(*args)
+        if result:
+            opened.append(result[0])
+            if len(opened) == 3:
+                path.unlink()
+                path.symlink_to(other)
+        return result
+
+    monkeypatch.setattr(mod.native_files, "find_file", observe)
+    preview = url + "?preview=true"
+    assert client.head(preview).status_code == 200 and opened[0].closed
+    assert client.get(preview, headers={"range": "bytes=-0"}).status_code == 416 and opened[1].closed
+    result = client.get(preview, headers={"range": "bytes=0-127"})
+    assert result.status_code == 206 and result.content == content[:128] and opened[2].closed
+    for method in (client.get, client.head):
+        assert method(preview, headers={"range": "bytes=0-1"}).status_code == 404
+
+
+def test_native_movie_disconnect_closes_stream(native_video):
+    import asyncio
+
+    from starlette.requests import ClientDisconnect
+
+    client, mod, path, content, url = native_video
+    scope = {"type": "http", "asgi": {"spec_version": "2.4"}}
+    stream = path.open("rb")
+    result = mod.NativeMovieResponse(stream, 0, len(content), 200, {})
+
+    async def fail(message):
+        if message["type"] == "http.response.body":
+            raise OSError("client stopped playback")
+
+    with pytest.raises(ClientDisconnect):
+        asyncio.run(result(scope, None, fail))
+    assert stream.closed

@@ -31,11 +31,10 @@ from fastapi import (
     WebSocket,
     WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field
-from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
 from tools import int4_mode
@@ -58,7 +57,7 @@ WEIGHTS = Path(os.getenv("WEIGHTS_DIR", HOME / "models")).resolve()
 COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188")
 LOCAL = os.getenv("MAGI_LOCAL", "0") == "1"
 MAX_UPLOAD = 16 * 1024 * 1024
-VERSION = "1.0.0"
+VERSION = "1.1.0-rc.3"
 assert EDITION in ("pro", "lite", "stream", "int8", "fitq", "24g")
 for d in (INPUT, OUTPUT, STATE, HOME / "logs"):
     d.mkdir(parents=True, exist_ok=True)
@@ -669,34 +668,63 @@ def native_movies(request: Request, limit: int = Query(24, ge=1, le=60), offset:
     return native_files.list_files(OUTPUT, WORKSPACE, limit, offset)
 
 
-@app.get("/api/native-files/{key}")
-def download_native_movie(request: Request, key: str):
+class NativeMovieResponse(StreamingResponse):
+    """Pin the verified descriptor through playback, even if the client aborts a seek."""
+
+    def __init__(self, stream, start, stop, status_code, headers):
+        self.stream = stream
+
+        def chunks():
+            pos = start
+            while pos < stop:
+                block = os.pread(stream.fileno(), min(stop - pos, 256 * 1024), pos)
+                if not block:
+                    break
+                pos += len(block)
+                yield block
+
+        super().__init__(chunks(), status_code, headers, media_type="video/mp4")
+
+    async def __call__(self, scope, receive, send):
+        with self.stream:
+            await super().__call__(scope, receive, send)
+
+
+@app.api_route("/api/native-files/{key}", methods=["GET", "HEAD"])
+def download_native_movie(request: Request, key: str, preview: bool = False):
     if request.headers.get("sec-fetch-site") == "cross-site":
         raise HTTPException(403, "请从当前工作区访问")
     result = native_files.find_file(OUTPUT, WORKSPACE, key)
     if result is None:
         raise HTTPException(404, "影片不存在或已改变，请刷新列表")
     stream, size = result
-
-    def chunks():
-        with stream:
-            remaining = size
-            while remaining:
-                block = stream.read(min(remaining, 256 * 1024))
-                if not block:
-                    break
-                remaining -= len(block)
-                yield block
-
-    return StreamingResponse(
-        chunks(),
-        media_type="video/mp4",
-        headers={
-            "Content-Length": str(size),
-            "Content-Disposition": f'attachment; filename="magi2-{key}.mp4"',
-        },
-        background=BackgroundTask(stream.close),
-    )
+    with contextlib.ExitStack() as cleanup:
+        cleanup.callback(stream.close)
+        disposition = "inline" if preview else "attachment"
+        etag = f'"{key}"'
+        headers = {
+            "Accept-Ranges": "bytes",
+            "ETag": etag,
+            "Cross-Origin-Resource-Policy": "same-origin",
+            "Content-Disposition": f'{disposition}; filename="magi2-{key}.mp4"',
+        }
+        if request.method == "HEAD":
+            headers["Content-Length"] = str(size)
+            return Response(media_type="video/mp4", headers=headers)
+        interval = None
+        if request.headers.get("if-range", etag) == etag:
+            try:
+                interval = native_files.single_range(request.headers.getlist("range"), size)
+            except ValueError:
+                headers["Content-Range"] = f"bytes */{size}"
+                return Response(status_code=416, headers=headers)
+        start, stop = interval or (0, size)
+        if interval:
+            headers["Content-Range"] = f"bytes {start}-{stop - 1}/{size}"
+        headers["Content-Length"] = str(stop - start)
+        response = NativeMovieResponse(stream, start, stop, 206 if interval else 200, headers)
+        cleanup.pop_all()  # The response now owns the descriptor.
+        return response
 
 
 @app.get("/api/tasks")

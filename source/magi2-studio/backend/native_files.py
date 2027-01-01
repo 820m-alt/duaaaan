@@ -104,3 +104,32 @@ def find_file(output: Path, workspace: str, key: str):
                 # Stream the descriptor we checked, never reopen a path after validation.
                 return os.fdopen(os.dup(fd), "rb"), info.st_size
     return None
+
+
+def single_range(values: list[str], size: int) -> tuple[int, int] | None:
+    """Return a half-open byte interval, None for a full response, or raise for 416."""
+    if not values:
+        return None
+    if len(values) != 1:
+        raise ValueError("multiple Range fields")
+    unit, _, spec = values[0].strip().partition("=")
+    if unit.lower() != "bytes":
+        return None  # Ignore unknown range units.
+    match = re.fullmatch(r"([0-9]*)-([0-9]*)", spec.strip())
+    if not match or not any(match.groups()):
+        raise ValueError("expected one byte range")
+
+    def bounded(value):
+        # Very large decimal endpoints are valid. Avoid unbounded integer parsing.
+        digits = value.lstrip("0") or "0"
+        return size if len(digits) > len(str(size)) else min(int(digits), size)
+
+    left, right = match.groups()
+    if left:
+        start = bounded(left)
+        stop = min(size, bounded(right) + 1) if right else size
+    else:
+        start, stop = size - bounded(right), size
+    if start >= stop:
+        raise ValueError("unsatisfiable range")
+    return start, stop

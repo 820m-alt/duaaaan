@@ -74,6 +74,12 @@ STUDIO_DIRECTOR_ENDPOINT=http://127.0.0.1:8080/v1 STUDIO_DIRECTOR_MODEL=Qwen3-8B
 
 有效配置会显示「本机模型改写」。点击后才发送描述、时长、时间段和是否有首帧的标记，不发送图片。服务应直接返回 JSON，建议在服务侧关闭思考文本输出。超时、服务不可达或结果格式有误时，界面会提示并提供规则草稿。只编辑时可用 `./studio start --portal`。恢复纯规则模式时，在队列空闲后停止 Studio，清除上述两个环境变量并重新启动。
 
+可用 Ollama 的本机 Qwen2.5 1.5B。模型与 Studio 需运行于同一主机。本项目不随附这些文字模型。只有启用本机改写并点击按钮才发送文本。精确标签 `qwen2.5:1.5b` 会发送当前文字及规则拆分的三段草稿、环境声，要求服务支持 JSON Schema，未发送图像。小模型即使符合格式也可能改变主体、文字或对白，应用前请对照原描述。详见 [本机复验](https://github.com/820m-alt/duaaaan/tree/main/evidence/director)。
+
+```bash
+STUDIO_DIRECTOR_ENDPOINT=http://127.0.0.1:11434/v1 STUDIO_DIRECTOR_MODEL=qwen2.5:1.5b ./studio start --portal
+```
+
 Studio 不会下载或启动语言模型。示例中的 Qwen3-8B 只负责文字草稿。生成视频仍使用原工作流配套的 Qwen3.5-27B 文本编码器及其对应精度版本。显存紧张时可直接使用规则拆分，或先完成改写再释放本机语言模型占用的显存。
 
 ### 分镜草稿 API
@@ -164,6 +170,8 @@ unset KEY
 | `GET /api/tasks?limit=60&offset=0` | 分页读取队列与记录 |
 | `GET /api/native-files?limit=24&offset=0` | 检查当前工作区的原生模板 MP4，按文件修改时间从新到旧列出 |
 | `GET /api/native-files/{id}` | 使用上一步返回的影片标识下载原始 MP4 |
+| `GET /api/native-files/{id}?preview=true` | 按需播放单支影片。支持单段字节范围、206、416 与 If-Range |
+| `HEAD /api/native-files/{id}` | 读取总长度和 ETag，不读取响应体 |
 | `GET /api/tasks/{id}` | 查询该任务的阶段、参数、输出与错误 |
 | `GET /api/tasks/{id}/workflow` | 取出实际提交的图 |
 | `GET /api/tasks/{id}/output` | 带 Range 的 MP4 播放，加 `?download=true` 下载 |
@@ -185,7 +193,7 @@ curl -fsS http://127.0.0.1:8188/prompt -H 'Content-Type: application/json' \
 
 ## 找回原生影片
 
-固定版 ComfyUI 0.46.0 的原生任务历史保存在内存中。重启后请重新登录 Studio，打开「任务记录」→「找回原生影片」，按文件修改时间、大小及短编号选择「下载 MP4」。此处也显示原生自检色条。数据盘仍挂载时，无卡管理模式也能使用。快捷创作台的任务记录仍由原来的数据库管理。
+固定版 ComfyUI 0.46.0 的原生任务历史保存在内存中。重启后请重新登录 Studio，打开「任务记录」→「找回原生影片」，按文件修改时间、大小及短编号选择「播放」或「下载 MP4」。播放只加载选中的影片，收起后停止读取。此处也显示原生自检色条。数据盘仍挂载时，无卡管理模式也能使用。快捷创作台的任务记录仍由原来的数据库管理。
 
 找回页只读当前 `$MAGI_HOME/output` 下的 `PreviewStudio`、`PreviewStudio/INT8`、`ND24` 和 `PreviewFITQ`。它只识别符合 SaveVideo 编号格式的独立 MP4 文件，例如 `PreviewStudio/check_00001_.mp4`，跳过链接和未通过基本容器结构检查的文件。列表只含 `id`、`group`、`modified`（Unix 秒）及 `bytes`。文件如已移动、替换或删除，请刷新列表。标识依赖工作区及文件状态，请勿用作永久链接。
 

@@ -1,0 +1,683 @@
+{
+  "model": "qwen2.5:1.5b",
+  "quant": "Q4_K_M",
+  "model_hash": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "model_bytes": 986061892,
+  "ollama_version": "0.20.5",
+  "python": "3.12.12",
+  "chip": "Apple M4",
+  "gpu": "Metal",
+  "ctx": 4096,
+  "first_cold_attempt": {
+    "status": 499,
+    "seconds": 20.21,
+    "note": "Ollama logged client closing before its first Metal load completed. Excluded from the 10-case table."
+  },
+  "stats": {
+    "baseline": {
+      "count": 10,
+      "raw_json_matches": 8,
+      "non_placeholder": 0,
+      "fallback_count": 2,
+      "non_placeholder_changed_prompt": 0,
+      "median_seconds": 0.7795,
+      "duration": [
+        1.78,
+        0.707,
+        0.711,
+        0.635,
+        0.864,
+        0.82,
+        0.769,
+        0.856,
+        0.7,
+        0.79
+      ],
+      "module_sha256": "ccbd9038fd5fb7cbee8bb0f332ebb828f5d5ab5794fe2dd71e23ee3de385712f"
+    },
+    "polish": {
+      "count": 10,
+      "raw_json_matches": 8,
+      "non_placeholder": 8,
+      "fallback_count": 2,
+      "non_placeholder_changed_prompt": 7,
+      "median_seconds": 1.3515,
+      "duration": [
+        1.234,
+        1.317,
+        1.184,
+        1.784,
+        1.973,
+        1.815,
+        1.306,
+        1.636,
+        1.366,
+        1.337
+      ],
+      "module_sha256": "7e6377831c197b15ba982e7c2d29d0d61fcb8098a0ca54a8bea77c38f4d0ae30"
+    },
+    "strict": {
+      "count": 10,
+      "raw_json_matches": 10,
+      "non_placeholder": 10,
+      "fallback_count": 0,
+      "non_placeholder_changed_prompt": 9,
+      "median_seconds": 2.3335,
+      "duration": [
+        2.266,
+        1.999,
+        1.725,
+        2.707,
+        3.15,
+        2.754,
+        2.146,
+        2.615,
+        2.401,
+        2.08
+      ],
+      "module_sha256": "324ee73f848289d60dd3b91b472cb58663c3640ee2c1deed3b118de1dea546a0"
+    }
+  },
+  "cases": [
+    {
+      "phase": "baseline",
+      "holdout": false,
+      "sample": "paper_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "一阵风吹过白纸，纸角翘起，再轻轻落回桌面。环境声：只有纸张摩擦声。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 1.78,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": false,
+      "sample": "boat_zh",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "一盏灯亮起。纸船向前。纸船靠岸。环境声：细雨。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.707,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": false,
+      "sample": "dialogue_zh",
+      "seconds": 8.0,
+      "has_start_frame": false,
+      "brief": "开头：侦探推门。中段：她说：“别动。保持安静！”结尾：对面的人举手。环境音：楼道里有风。",
+      "result": "开头：侦探推门。中段：她说：“别动。保持安静！”结尾：对面的人举手。环境音：楼道里有风。",
+      "story": {
+        "beats": [
+          "侦探推门。",
+          "她说：“别动。保持安静！”",
+          "对面的人举手。"
+        ],
+        "ambience": "楼道里有风。"
+      },
+      "source": "local",
+      "elapsed_s": 0.711,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": false,
+      "sample": "image_zh",
+      "seconds": 5.0,
+      "has_start_frame": true,
+      "brief": "从首帧开始，固定镜头，茶壶向右倾斜。茶水落入杯中。茶壶慢慢回正。环境声：细微的倒水声，无配乐。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.635,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": false,
+      "sample": "boat_en",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "The lamp lights up. The paper boat drifts across the pond. It touches the bank. Sound: light rain.",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": "sound: light rain"
+      },
+      "source": "llm",
+      "elapsed_s": 0.864,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": true,
+      "sample": "fox_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随。赤狐停下脚步，慢慢回头。环境声：踩雪声和风声，无配乐。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.82,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": true,
+      "sample": "pencil_zh",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "一支鉛筆在桌上輕輕滾動。碰到書本後停下。鏡頭固定。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.769,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": true,
+      "sample": "kite_zh",
+      "seconds": 6.0,
+      "has_start_frame": false,
+      "brief": "小孩把绿色风筝放飞。她喊：“快看！”风筝沿着田野飞向远处。环境声：风声。",
+      "result": "小孩把绿色风筝放飞。她喊：“快看！”风筝沿着田野飞向远处。环境声：风声。",
+      "story": {
+        "beats": [
+          "小孩把绿色风筝放飞。",
+          "她喊：“快看！”",
+          "风筝沿着田野飞向远处。"
+        ],
+        "ambience": "风声。"
+      },
+      "source": "local",
+      "elapsed_s": 0.856,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": true,
+      "sample": "frame_zh",
+      "seconds": 3.0,
+      "has_start_frame": true,
+      "brief": "沿用首帧构图，镜头保持不动。水滴滑过玻璃窗，最后停在窗框上。不要添加人物。",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.7,
+      "http": 200
+    },
+    {
+      "phase": "baseline",
+      "holdout": true,
+      "sample": "ring_en",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "A brass ring rolls along the wooden bench, wobbles and settles flat. Locked camera. No music.",
+      "result": "concise overall shot",
+      "story": {
+        "beats": [
+          "opening",
+          "middle",
+          "ending"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 0.79,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": false,
+      "sample": "paper_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "一阵风吹过白纸，纸角翘起，再轻轻落回桌面。环境声：只有纸张摩擦声。",
+      "result": "一阵风吹过白纸，纸角翘起，再轻轻落回桌面。",
+      "story": {
+        "beats": [
+          "一阵风吹过白纸",
+          "纸角翘起",
+          "再轻轻落回桌面。"
+        ],
+        "ambience": "只有纸张摩擦声。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.234,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": false,
+      "sample": "boat_zh",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "一盏灯亮起。纸船向前。纸船靠岸。环境声：细雨。",
+      "result": "一盏灯亮起，照亮了前方的路。纸船缓缓前行，最终停泊在岸边。环境声：细雨轻拂。",
+      "story": {
+        "beats": [
+          "一盏灯亮起。",
+          "纸船向前。",
+          "纸船靠岸。"
+        ],
+        "ambience": "细雨轻拂"
+      },
+      "source": "llm",
+      "elapsed_s": 1.317,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": false,
+      "sample": "dialogue_zh",
+      "seconds": 8.0,
+      "has_start_frame": false,
+      "brief": "开头：侦探推门。中段：她说：“别动。保持安静！”结尾：对面的人举手。环境音：楼道里有风。",
+      "result": "侦探推开门，走廊里微风吹过的声音清晰可闻。",
+      "story": {
+        "beats": [
+          "侦探推门。",
+          "她说：‘别动。保持安静！’",
+          "对面的人举手。"
+        ],
+        "ambience": "楼道里有风。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.184,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": false,
+      "sample": "image_zh",
+      "seconds": 5.0,
+      "has_start_frame": true,
+      "brief": "从首帧开始，固定镜头，茶壶向右倾斜。茶水落入杯中。茶壶慢慢回正。环境声：细微的倒水声，无配乐。",
+      "result": "从首帧开始，固定镜头，茶壶向右倾斜。茶水落入杯中。茶壶慢慢回正。环境声：细微的倒水声，无配乐。",
+      "story": {
+        "beats": [
+          "从首帧开始，固定镜头，茶壶向右倾斜。",
+          "茶水落入杯中。",
+          "茶壶慢慢回正。"
+        ],
+        "ambience": "细微的倒水声，无配乐。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.784,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": false,
+      "sample": "boat_en",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "The lamp lights up. The paper boat drifts across the pond. It touches the bank. Sound: light rain.",
+      "result": "The lamp lights up, casting a gentle glow over the tranquil pond. The paper boat gently glides across the surface, its delicate movements catching the light as it drifts towards the shore. It finally comes to rest on the bank, where it stands still for a moment before slowly sinking into the water. Sound: soft raindrops and occasional rustling of leaves.",
+      "story": {
+        "beats": [
+          "The lamp lights up.",
+          "The paper boat drifts across the pond.",
+          "It touches the bank."
+        ],
+        "ambience": "light rain"
+      },
+      "source": "llm",
+      "elapsed_s": 1.973,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": true,
+      "sample": "fox_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随。赤狐停下脚步，慢慢回头。环境声：踩雪声和风声，无配乐。",
+      "result": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随。赤狐停下脚步，慢慢回头。",
+      "story": {
+        "beats": [
+          "清晨的雪松林中，一只赤狐向右缓步前行。",
+          "低机位镜头平稳跟随。",
+          "赤狐停下脚步，慢慢回头。"
+        ],
+        "ambience": "踩雪声和风声，无配乐。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.815,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": true,
+      "sample": "pencil_zh",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "一支鉛筆在桌上輕輕滾動。碰到書本後停下。鏡頭固定。",
+      "result": "一支鉛筆在桌上輕輕滾動。碰到書本後停下。鏡頭固定。",
+      "story": {
+        "beats": [
+          "一支鉛筆在桌上輕輕滾動。",
+          "碰到書本後停下。",
+          "鏡頭固定。"
+        ],
+        "ambience": ""
+      },
+      "source": "local",
+      "elapsed_s": 1.306,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": true,
+      "sample": "kite_zh",
+      "seconds": 6.0,
+      "has_start_frame": false,
+      "brief": "小孩把绿色风筝放飞。她喊：“快看！”风筝沿着田野飞向远处。环境声：风声。",
+      "result": "一个小女孩拿着一只绿色的风筝在天空中翱翔，她兴奋地大喊：“快看！”，然后风筝随着微风吹拂的方向越飞越高，最终消失在远方的地平线尽头。",
+      "story": {
+        "beats": [
+          "小女孩拿着一只绿色的风筝在天空中翱翔。",
+          "她喊：“快看！”",
+          "风筝沿着田野飞向远处。"
+        ],
+        "ambience": "风声。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.636,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": true,
+      "sample": "frame_zh",
+      "seconds": 3.0,
+      "has_start_frame": true,
+      "brief": "沿用首帧构图，镜头保持不动。水滴滑过玻璃窗，最后停在窗框上。不要添加人物。",
+      "result": "沿用首帧构图，镜头保持不动。水滴滑过玻璃窗，最后停在窗框上。不要添加人物。",
+      "story": {
+        "beats": [
+          "沿用首帧构图，镜头保持不动。",
+          "水滴滑过玻璃窗，最后停在窗框上。",
+          "不要添加人物。"
+        ],
+        "ambience": ""
+      },
+      "source": "local",
+      "elapsed_s": 1.366,
+      "http": 200
+    },
+    {
+      "phase": "polish",
+      "holdout": true,
+      "sample": "ring_en",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "A brass ring rolls along the wooden bench, wobbles and settles flat. Locked camera. No music.",
+      "result": "A brass ring rolls along the wooden bench, wobbling slightly before settling perfectly flat. Locked camera. No music.",
+      "story": {
+        "beats": [
+          "A brass ring rolls along the wooden bench",
+          "wobbles and settles flat.",
+          "Locked camera."
+        ],
+        "ambience": "No music."
+      },
+      "source": "llm",
+      "elapsed_s": 1.337,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": false,
+      "sample": "paper_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "一阵风吹过白纸，纸角翘起，再轻轻落回桌面。环境声：只有纸张摩擦声。",
+      "result": "一阵微风拂过洁白的纸张，纸角微微翘起，随后轻柔地落在了桌面上。环境声音：只听见纸张与桌面之间的轻微摩擦声。",
+      "story": {
+        "beats": [
+          "一阵风吹过白纸",
+          "纸角翘起",
+          "再轻轻落回桌面。"
+        ],
+        "ambience": "只有纸张摩擦声。"
+      },
+      "source": "llm",
+      "elapsed_s": 2.266,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": false,
+      "sample": "boat_zh",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "一盏灯亮起。纸船向前。纸船靠岸。环境声：细雨。",
+      "result": "一盏灯亮起，照亮了前方的路。纸船缓缓前行，最终停靠在岸边。环境声：细雨轻拂，带来一丝凉意。",
+      "story": {
+        "beats": [
+          "一盏灯亮起。",
+          "纸船向前。",
+          "纸船靠岸。"
+        ],
+        "ambience": "细雨。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.999,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": false,
+      "sample": "dialogue_zh",
+      "seconds": 8.0,
+      "has_start_frame": false,
+      "brief": "开头：侦探推门。中段：她说：“别动。保持安静！”结尾：对面的人举手。环境音：楼道里有风。",
+      "result": "侦探推开房门，屋内一片寂静。",
+      "story": {
+        "beats": [
+          "侦探推门。",
+          "她说：‘别动。保持安静！’",
+          "对面的人举手。"
+        ],
+        "ambience": "楼道里有风。"
+      },
+      "source": "llm",
+      "elapsed_s": 1.725,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": false,
+      "sample": "image_zh",
+      "seconds": 5.0,
+      "has_start_frame": true,
+      "brief": "从首帧开始，固定镜头，茶壶向右倾斜。茶水落入杯中。茶壶慢慢回正。环境声：细微的倒水声，无配乐。",
+      "result": "从首帧开始，固定镜头，茶壶向右倾斜。茶水落入杯中。茶壶慢慢回正。环境声：细微的倒水声，无配乐。",
+      "story": {
+        "beats": [
+          "从首帧开始，固定镜头，茶壶向右倾斜。",
+          "茶水落入杯中。",
+          "茶壶慢慢回正。"
+        ],
+        "ambience": "细微的倒水声，无配乐。"
+      },
+      "source": "llm",
+      "elapsed_s": 2.707,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": false,
+      "sample": "boat_en",
+      "seconds": 5.0,
+      "has_start_frame": false,
+      "brief": "The lamp lights up. The paper boat drifts across the pond. It touches the bank. Sound: light rain.",
+      "result": "The lamp lights up, casting a gentle glow over the tranquil pond. The paper boat gently glides across its surface, creating ripples that dance with each passing moment. As it approaches the shore, the boat's delicate movements cause it to touch the bank softly, leaving behind a trail of watermarks on the earthy soil.",
+      "story": {
+        "beats": [
+          "The lamp lights up.",
+          "The paper boat drifts across the pond.",
+          "It touches the bank."
+        ],
+        "ambience": "light rain"
+      },
+      "source": "llm",
+      "elapsed_s": 3.15,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": true,
+      "sample": "fox_zh",
+      "seconds": 2.0,
+      "has_start_frame": false,
+      "brief": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随。赤狐停下脚步，慢慢回头。环境声：踩雪声和风声，无配乐。",
+      "result": "清晨的雪松林中，一只赤狐缓缓向右移动。低机位镜头平稳跟随。赤狐停下脚步，慢慢地转过身来。",
+      "story": {
+        "beats": [
+          "清晨的雪松林中，一只赤狐向右缓步前行。",
+          "低机位镜头平稳跟随。",
+          "赤狐停下脚步，慢慢回头。"
+        ],
+        "ambience": "踩雪声和风声，无配乐。"
+      },
+      "source": "llm",
+      "elapsed_s": 2.754,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": true,
+      "sample": "pencil_zh",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "一支鉛筆在桌上輕輕滾動。碰到書本後停下。鏡頭固定。",
+      "result": "一張紙在桌面上輕輕滑動，與書本接觸時停頓片刻。鏡頭保持穩定。",
+      "story": {
+        "beats": [
+          "一張紙在桌面上輕輕滑動，與書本接觸時停頓片刻。",
+          "鏡頭保持穩定。",
+          "鏡頭固定。"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 2.146,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": true,
+      "sample": "kite_zh",
+      "seconds": 6.0,
+      "has_start_frame": false,
+      "brief": "小孩把绿色风筝放飞。她喊：“快看！”风筝沿着田野飞向远处。环境声：风声。",
+      "result": "一个小女孩拿着一只绿色的风筝在天空中翱翔，她兴奋地大喊：“快看！”，然后风筝随着微风吹拂的方向越飞越高，最终消失在远方的地平线尽头。",
+      "story": {
+        "beats": [
+          "小女孩拿着一只绿色的风筝在天空中翱翔。",
+          "她喊：“快看！”",
+          "风筝沿着田野飞向远处。"
+        ],
+        "ambience": "风声。"
+      },
+      "source": "llm",
+      "elapsed_s": 2.615,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": true,
+      "sample": "frame_zh",
+      "seconds": 3.0,
+      "has_start_frame": true,
+      "brief": "沿用首帧构图，镜头保持不动。水滴滑过玻璃窗，最后停在窗框上。不要添加人物。",
+      "result": "沿用首帧构图，镜头保持不动。水滴滑过玻璃窗，最后停在窗框上。",
+      "story": {
+        "beats": [
+          "沿用首帧构图，镜头保持不动。",
+          "水滴滑过玻璃窗，最后停在窗框上。",
+          "不要添加人物。"
+        ],
+        "ambience": ""
+      },
+      "source": "llm",
+      "elapsed_s": 2.401,
+      "http": 200
+    },
+    {
+      "phase": "strict",
+      "holdout": true,
+      "sample": "ring_en",
+      "seconds": 4.0,
+      "has_start_frame": false,
+      "brief": "A brass ring rolls along the wooden bench, wobbles and settles flat. Locked camera. No music.",
+      "result": "The brass ring glides smoothly across the wooden bench, then gently falls to rest on its surface. The camera remains steady as it captures this moment in perfect focus.",
+      "story": {
+        "beats": [
+          "The brass ring glides along the wooden bench",
+          "then gently settles flat.",
+          "The camera remains steady."
+        ],
+        "ambience": "No music."
+      },
+      "source": "llm",
+      "elapsed_s": 2.08,
+      "http": 200
+    }
+  ]
+}

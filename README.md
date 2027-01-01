@@ -1,10 +1,10 @@
 # MAGI-2 Preview Studio · 快捷創作與 ComfyUI
 
-[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [工作流](source/magi2-studio/examples/stream/) · [技術試片與數據](evidence/pro-pilot/) · [授權](NOTICE.md)
+[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請從 Stream 的兩秒測試開始。這幾款卡的完整生成均待獨立驗證。96 GB Pro 有一條真實技術試片。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請從 Stream 的兩秒測試開始。這幾款卡的完整生成均待獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -20,10 +20,10 @@ python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /pa
 
 | 路徑 | 內容 | 目前可信範圍 |
 |---|---|---|
-| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **229 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **246 passed、90 subtests passed**。這組測試不執行完整模型推理 |
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
-| [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片與數據 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
+| [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片覆核 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
 | [`evidence/rtx3090-synthetic`](evidence/rtx3090-synthetic/) | RTX 3090 的真實 CUDA 合成張量檢查 | 只驗證量化格式、Triton 解碼與專家路徑的一部分，沒有完成 3090 全模型成片 |
 | [`research`](research/) | Preview INT8、INT4 重新打包、正式版 24 GB 配置、SGLang 配置與技術核查 | 包含可審閱原型和配置產生器，缺少必要模型與部分執行環境，不能當成開箱即用產品 |
 
@@ -56,7 +56,7 @@ python -m pip install -r backend/requirements.txt pytest==9.2.0 av==18.1.1 numpy
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-撰寫時以 pytest 9.2.0 重跑，預期包含 `229 passed` 與 `90 subtests passed`。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
+撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `246 passed` 與 `90 subtests passed`，未安裝這兩項時略過影片曝光回歸。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
 
 原 AutoDL 帳號的資料仍留在平台上。新電腦登入同一個帳號，打開容器實例列表，再依 [交接手冊的遠端章節](docs/HANDOFF.md#接回遠端資料) 先做只讀檢查。GitHub 不包含那批資料，也不包含本次使用過的 SSH 密碼。
 
