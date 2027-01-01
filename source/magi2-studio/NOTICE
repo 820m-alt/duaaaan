@@ -43,3 +43,9 @@ The optional INT4 expert-storage lab is distributed as source in the G16
 kit, with its own NOTICE.md and licenses. It is disabled for ordinary
 INT8 runs. Compiled CPU libraries and converted checkpoints are generated
 locally and are not distributed in the Studio release.
+
+Original Studio contributions © 2027 820m-alt and contributors.
+Licensed under GPL-3.0-or-later where the authors hold the rights.
+See licenses/ComfyUI-GPL.txt and https://github.com/820m-alt/duaaaan
+for sources, notices and build instructions. These terms do not cover
+third-party components, models, sample assets or generated media.

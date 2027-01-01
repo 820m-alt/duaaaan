@@ -80,4 +80,11 @@ RTX PRO 6000 上还通过 2.12.1+cu130 的有符号 INT8 GEMM、HiddenSwitch 0.5
 
 五个 linux/amd64 CUDA 镜像都已在断网容器中以 CPU 方式验证独立进程、原生画布、六个预设读取、WebSocket 进度、原生和快捷色条及 HTTP 206。INT8 镜像还已在容器内离线编译 G16 实验节点、读取三片容量和配套计划。此验证使用 x86-64 模拟执行环境，不能代表 GPU 性能。
 
-原生端验证可在同一条 benchmark.py 命令末尾添加 `--native`。命令先检查原生队列是否空闲，再把已校验的请求参数转换成节点图，并通过受保护的 `/comfy/api/prompt` 送入原生队列。它会产生另一条真实推理。报告中的 interface 区分 Studio 与 ComfyUI，timing 标记服务端事件时间或提交至最后轮询的区间。脚本不替操作者停止 GPU 计费。
+原生端验证可在同一条 benchmark.py 命令末尾添加 `--native`。命令先检查原生队列是否空闲，再把已校验的请求参数转换成节点图，并通过受保护的 `/comfy/api/prompt` 送入原生队列。它会提交另一条队列任务。若输入相同，默认缓存可能重用先前结果。报告中的 interface 区分 Studio 与 ComfyUI，timing 标记服务端事件时间或提交至最后轮询的区间。脚本不替操作者停止 GPU 计费。
+
+
+### Stream 的重复测试
+
+使用新版工具，在两个队列都空闲时执行 `./studio stop`，再执行 `STUDIO_COMFY_CACHE_NONE=1 ./studio start`。此开关只影响 Stream。显示就绪后给每次 benchmark 命令加 `--require-no-cache`，也可用 `--seed 43` 改种子。严格模式验证引擎的实际启动参数、单卡可见性和执行事件。遇到证据缺失或命中缓存，不计入测试。只比较相同硬件、输入、负载和采样设置下 `cache_audit.engine_duration_s` 的值。首条包括必要的加载和编译，后续任务可能受系统文件缓存影响。
+
+`--max-wait-s 1800` 限制监测时长，超时不会取消推理或关闭实例。运行状态不明时先核对两端队列，避免重复提交。旧版云镜像解压升级包后，在独立目录中用 `bash scripts/use_v1.sh` 加上述 start 或 stop 子命令，测速用 `/root/magi2-studio/.venv/bin/python`。在命令行保持相同 MAGI_HOME 和 PORT。

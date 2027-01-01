@@ -78,8 +78,7 @@ def main():
 
         path = path_for_adapter()
         if not path.exists():
-            print("适配器尚未下载，使用 ./studio weights --only adapter")
-            return
+            sys.exit("算子通过，但缺少 8-NFE 适配器。请核对路径或使用 ./studio weights --only adapter")
         root = (
             Path(os.getenv("STUDIO_LEGACY_ROOT", Path(__file__).resolve().parents[1])).parent
             / "MAGI-2-Preview-Distill"

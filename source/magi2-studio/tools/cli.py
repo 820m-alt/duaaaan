@@ -195,6 +195,9 @@ def engine_args(cpu):
         "--extra-model-paths-config",
         str(paths_file),
     ]
+    # Only for repeated measurements. Normal Studio sessions keep Comfy's default cache.
+    if EDITION == "stream" and os.getenv("STUDIO_COMFY_CACHE_NONE") == "1":
+        args.append("--cache-none")
     if cpu:
         args.append("--cpu")
     return args

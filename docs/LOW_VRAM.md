@@ -61,13 +61,17 @@ Stream 包含约 94.34 GB 的 Lite 基础文件。没有内置适配器时还需
 
 1. 打开 [快捷创作台](http://127.0.0.1:6006/)，选择试跑、横屏、种子 42。输入「微风吹起一张白纸，纸角翘起，再轻轻落回桌面。环境声只有纸张摩擦声。」在“三段分镜”预览、编辑、应用，提交后看进度、历史和下载。先检查首、中、尾帧及声音，再调整单一参数。
 2. 在 [ComfyUI](http://127.0.0.1:6006/comfy/) 按 W。00 是两秒静音色条，01 文生试片，02 首帧图生，03 竖屏，04 精修，05 标准图生。手动导入用 `.ui.json`，程序提交用 `.api.json`。两入口的历史独立，共用设备。不要将 8188 暴露到公网。
-3. 只有确认机器和权重就绪后才跑下方真片。每条都实际推理一次，标签不要重复。检查 `$MAGI_HOME/benchmarks` 的 report.json、设备采样、工作流和成片。保存结果，在两端队列都空闲时执行 `./studio stop` 再 `./studio start`，检查 `./studio history`、原生历史及原链接仍可下载。
+3. 只有确认机器和权重就绪后才跑下方真片。标签不要重复。测同一份提示词和种子时，ComfyUI 可能复用采样或解码结果。下方命令先等两个队列都空闲，再专用无缓存模式启动。服务就绪后才可提交。检查 `$MAGI_HOME/benchmarks` 的 report.json、设备采样、工作流和成片。保存结果，在两端队列都空闲时执行 `./studio stop` 再 `./studio start`，检查 `./studio history` 和快捷成片下载。ComfyUI 0.46.0 的原生历史会在重启后清空。新版 Studio 可在「任务记录」→「找回原生影片」下载仍保存在内置原生模板目录的 MP4（包括 `PreviewStudio/check_00001_.mp4`）。该页仅查找文件，无法恢复工作流 JSON，重启前请单独导出。详见[找回说明](../source/magi2-studio/docs/api-usage.md#找回原生影片)。
 
 ```bash
-.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --tag cold
-.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --tag warm
-.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --native --tag native
+./studio stop && STUDIO_COMFY_CACHE_NONE=1 ./studio start
+# 等待 ./studio status 报告可用后再执行。请逐条看报告，失败时停止。
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --require-no-cache --tag cold
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --require-no-cache --tag warm
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --require-no-cache --native --tag native
 ```
+
+只把 `cache_audit.accepted=true` 且 `cached_nodes=[]` 的严格测试计入本组，跨入口比较 `engine_duration_s`。冷、暖指同一服务进程的首条和后续任务，未清空系统文件缓存。完成后在空闲时执行 `./studio stop && ./studio start` 恢复默认缓存。
 
 色条、可加载的节点或成功的 HTTP 状态只证明对应环节。真片报告需列出设备、驱动、采样间隔、显存与主存峰值、冷暖起点、时长、声音强度及音画时差。查看完整画面与音频，核对内容和提示是否一致。用同条件多次测量后才评价速度。退出 Studio 不会关闭云实例，单独去控制台关机并复核存储计费。
 

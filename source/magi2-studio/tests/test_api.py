@@ -332,3 +332,132 @@ def test_director_opt_in_rewrite_and_fallback(api, monkeypatch):
     assert draft["source"] == "local" and draft["warning"] and draft["prompt"] == brief["prompt"]
     assert "private error" not in draft["warning"]
     assert mod.jobs.count(False) == 0
+
+
+def movie_bytes(marker=b"media"):
+    def box(kind, payload):
+        return (len(payload) + 8).to_bytes(4, "big") + kind + payload
+
+    return box(b"ftyp", b"isom") + box(b"mdat", marker) + box(b"moov", b"end")
+
+
+def test_native_files_require_auth_and_do_not_record_secrets(api):
+    client, mod = api
+    root = mod.OUTPUT / "PreviewStudio"
+    root.mkdir()
+    filename = "private-prefix_00001_.mp4"
+    movie = movie_bytes()
+    (root / filename).write_bytes(movie)
+    (root / "my-workflow.json").write_text('{"key":"not-for-browser"}')
+    listing = "/api/native-files"
+    assert client.get(listing).status_code == 401
+    auth(client, mod)
+    response = client.get(listing)
+    assert response.headers["cache-control"] == "no-store"
+    data = response.json()
+    assert data["total"] == 1 and len(data["items"]) == 1
+    file = data["items"][0]
+    assert set(file) == {"id", "modified", "bytes", "group"}
+    assert file["group"] == "PreviewStudio" and file["bytes"] == len(movie)
+    url = listing + "/" + file["id"]
+    for secret in (mod.TOKEN, filename, "private-prefix", "not-for-browser", str(mod.HOME)):
+        assert secret not in response.text and secret not in url
+    for endpoint in (listing, url):
+        assert client.get(endpoint, headers={"origin": "https://other.invalid"}).status_code == 403
+        assert client.get(endpoint, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+        assert client.delete(endpoint).status_code == 405
+    result = client.get(url)
+    assert result.status_code == 200 and result.content == movie
+    assert result.headers["cache-control"] == "no-store"
+    assert result.headers["content-type"] == "video/mp4"
+    assert result.headers["content-disposition"].startswith('attachment; filename="magi2-')
+    assert filename not in result.headers["content-disposition"]
+    assert mod.jobs.count(False) == 0
+    assert client.delete("/api/session").status_code == 200
+    assert client.get(url).status_code == 401
+
+
+def test_native_files_survive_restart_without_history(tmp_path, monkeypatch):
+    monkeypatch.setenv("MAGI_HOME", str(tmp_path))
+    monkeypatch.setenv("STUDIO_PORTAL", "1")
+    monkeypatch.delenv("MAGI_LOCAL", raising=False)
+    folder = tmp_path / "output" / "PreviewStudio"
+    folder.mkdir(parents=True)
+    path = folder / "check_00001_.mp4"
+    movie = movie_bytes(b"color bars")
+    path.write_bytes(movie)
+    links = []
+    for _ in range(2):
+        sys.modules.pop("backend.app", None)
+        mod = importlib.import_module("backend.app")
+        with TestClient(mod.app) as client:
+            auth(client, mod)
+            item = client.get("/api/native-files").json()["items"][0]
+            links.append("/api/native-files/" + item["id"])
+            assert client.get(links[0]).content == movie
+            assert client.get("/api/tasks").json() == []
+    assert links[0] == links[1]
+
+
+def test_native_files_skip_links_nested_paths_partial_and_replaced_files(api, tmp_path):
+    client, mod = api
+    auth(client, mod)
+    listing = "/api/native-files"
+    root = mod.OUTPUT / "PreviewStudio"
+    root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    source = outside / "secret_00001_.mp4"
+    source.write_bytes(movie_bytes(b"not this"))
+    (root / "INT8").symlink_to(outside, target_is_directory=True)
+    (mod.OUTPUT / "PreviewFITQ").symlink_to(outside, target_is_directory=True)
+    (root / "link_00001_.mp4").symlink_to(source)
+    (root / "hard_00001_.mp4").hardlink_to(source)
+    (root / "nested").mkdir()
+    (root / "nested" / source.name).write_bytes(source.read_bytes())
+    (root / "text_00001_.mp4").write_bytes(b"not a movie" * 20)
+    (root / "partial_00001_.mp4").write_bytes(movie_bytes()[:-1])
+    (root / "notes.mp4").write_bytes(movie_bytes())
+    assert client.get(listing).json() == {"items": [], "total": 0}
+    assert client.get(listing + "/link_00001_.mp4").status_code == 404
+    path = root / "check_00001_.mp4"
+    path.write_bytes(movie_bytes())
+    uid = client.get(listing).json()["items"][0]["id"]
+    url = listing + "/" + uid
+    stream, _ = mod.native_files.find_file(mod.OUTPUT, mod.WORKSPACE, uid)
+    with stream:
+        path.unlink()
+        path.symlink_to(source)
+        assert stream.read() == movie_bytes()
+    assert client.get(url).status_code == 404
+    path.unlink()
+    path.write_bytes(movie_bytes(b"replacement"))
+    assert client.get(url).status_code == 404
+    path.unlink()
+    assert client.get(listing).json()["total"] == 0
+    alternate = outside / "PreviewStudio"
+    alternate.mkdir()
+    (alternate / path.name).write_bytes(movie_bytes())
+    mod.OUTPUT.rename(tmp_path / "original")
+    mod.OUTPUT.symlink_to(outside, target_is_directory=True)
+    assert client.get(listing).json()["total"] == 0
+
+
+def test_native_files_limit_scope_and_pagination(api, monkeypatch):
+    client, mod = api
+    auth(client, mod)
+    for n, folder in enumerate(("ND24", "PreviewStudio/INT8", "PreviewFITQ", "Studio", "input")):
+        root = mod.OUTPUT / folder
+        root.mkdir(parents=True)
+        (root / "01-text-draft_00001_.mp4").write_bytes(movie_bytes(str(n).encode()))
+    listing = "/api/native-files"
+    data = client.get(listing + "?limit=2").json()
+    assert len(data["items"]) == 2 and data["total"] == 3
+    more = client.get(listing + "?limit=2&offset=2").json()
+    assert len(more["items"]) == 1 and more["total"] == 3
+    files = data["items"] + more["items"]
+    assert len({file["id"] for file in files}) == 3
+    assert client.get(listing + "?limit=200").status_code == 422
+    assert client.get(listing + "?offset=-1").status_code == 422
+    monkeypatch.setattr(mod, "WORKSPACE", uuid.uuid4().hex)
+    assert all(client.get(listing + "/" + file["id"]).status_code == 404 for file in files)

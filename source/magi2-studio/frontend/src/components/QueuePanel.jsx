@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import {
   Archive,
   ArrowUpRight,
@@ -159,8 +159,74 @@ export function QueuePanel() {
     </div>
   )
 }
+function NativeFiles({ back }) {
+  const [page, setPage] = useState({ items: [], total: 0, offset: 0 })
+  const [pending, setPending] = useState(true)
+  const [error, setError] = useState("")
+  const limit = 24
+
+  const load = useCallback(async (offset) => {
+    setPending(true)
+    setError("")
+    try {
+      const result = await api("/api/native-files?limit=" + limit + "&offset=" + offset)
+      setPage({ ...result, offset })
+    } catch (err) {
+      setPage({ items: [], total: 0, offset: 0 })
+      setError(err.message)
+    } finally {
+      setPending(false)
+    }
+  }, [])
+  useEffect(() => { load(0) }, [load])
+
+  return (
+    <main className="history">
+      <div className="archivehead">
+        <h1>找回原生影片 <span>{page.total}</span></h1>
+        <p>只列出本工作区内置原生模板目录中的 MP4，包括自检色条。按文件修改时间排序。</p>
+        <p>重启或清空原生历史后，仍可下载留在磁盘上的影片。此处无法恢复工作流、提示词或任务记录。</p>
+        <div className="mini-actions">
+          <button onClick={back}>返回任务记录</button>
+          <button disabled={pending} onClick={() => load(0)}>刷新列表</button>
+        </div>
+      </div>
+      {pending || error || !page.items.length ? (
+        <div className="empty" role="status">
+          {pending ? "正在检查影片…" : error || "未找到可下载的影片。请确认原数据盘已挂载，文件已写完。"}
+        </div>
+      ) : (
+        <div className="historygrid">
+          {page.items.map((file) => (
+            <article className="job card" key={file.id}>
+              <h3>{new Date(file.modified * 1000).toLocaleString("zh-CN", { hour12: false })}</h3>
+              <p className="hint">
+                {file.group} · {(file.bytes / 1048576).toFixed(2)} MiB · {file.id.slice(0, 8)}
+              </p>
+              <div className="mini-actions">
+                <a href={"/api/native-files/" + file.id} download>
+                  <Download /> 下载 MP4
+                </a>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <div className="mini-actions">
+        {page.offset > 0 && (
+          <button disabled={pending} onClick={() => load(page.offset - limit)}>上一页</button>
+        )}
+        {page.total > page.offset + limit && (
+          <button disabled={pending} onClick={() => load(page.offset + limit)}>下一页</button>
+        )}
+      </div>
+    </main>
+  )
+}
+
 export function ArchivePage() {
   const { jobs, status, go, say } = useStudio()
+  const [recover, setRecover] = useState(false)
   const [filter, setFilter] = useState("all")
   const [find, setFind] = useState("")
   const [extra, setExtra] = useState([])
@@ -191,6 +257,7 @@ export function ArchivePage() {
       setLoading(false)
     }
   }
+  if (recover) return <NativeFiles key={status.workspace} back={() => setRecover(false)} />
   return (
     <main className="history">
       <div className="between archivehead">
@@ -199,6 +266,9 @@ export function ArchivePage() {
             任务记录 <span>{status.total}</span>
           </h1>
           <p>记录存放在当前数据盘。释放实例前请下载成片与工作流。</p>
+          <div className="mini-actions">
+            <button onClick={() => setRecover(true)}><MonitorPlay /> 找回原生影片</button>
+          </div>
         </div>
         <label className="search">
           <Search />

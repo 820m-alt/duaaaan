@@ -16,8 +16,6 @@ import time
 import uuid
 from pathlib import Path
 
-import av
-import numpy as np
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +25,9 @@ URL = f"http://127.0.0.1:{os.getenv('PORT', '6006')}"
 
 def measurements(path):
     """Measure media content, independent of ComfyUI's success flag."""
+    import av
+    import numpy as np
+
     with av.open(str(path)) as clip:
         video = clip.streams.video[0]
         frames = 0
@@ -96,8 +97,10 @@ def gpu():
             timeout=6,
             check=True,
         )
-        name, total, used, load, driver = map(str.strip, r.stdout.splitlines()[0].split(","))
+        rows = [line for line in r.stdout.splitlines() if line.strip()]
+        name, total, used, load, driver = map(str.strip, rows[0].split(","))
         return {
+            "visible_devices": len(rows),
             "name": name,
             "total_mib": int(total),
             "used_mib": int(used),
@@ -166,6 +169,46 @@ def observed_samples(path: Path):
     return points
 
 
+def stream_audit(history, pid, require_no_cache=False):
+    """Check the pinned ComfyUI 0.46 history. Never persist raw history or model arguments."""
+    status = history.get("status") or {}
+    events = {}
+    for entry in status.get("messages") or []:
+        if isinstance(entry, list) and len(entry) == 2 and isinstance(entry[1], dict):
+            label, data = entry
+            if data.get("prompt_id") == pid:
+                events[label] = data
+    nodes = events.get("execution_cached", {}).get("nodes")
+    start = events.get("execution_start", {}).get("timestamp")
+    end = events.get("execution_success", {}).get("timestamp")
+    if (
+        status.get("completed") is not True
+        or not isinstance(nodes, list)
+        or not all(isinstance(n, (int, str)) and str(n).isdigit() for n in nodes)
+        or not (type(start) is int and type(end) is int and end >= start > 0)
+    ):
+        return {"accepted": False, "reason": "missing_execution_evidence"}
+    cached = sorted({str(node) for node in nodes}, key=int)
+    # Stream graph: main sampler, VAE/audio decode, video creation/save, optional refiner.
+    reused = [node for node in cached if node in {"9", "11", "12", "13", "14", "20"}]
+    reason = "cached_generation" if reused else "cached_inputs" if cached and require_no_cache else ""
+    return {
+        "accepted": not reason,
+        "reason": reason,
+        "cached_nodes": cached,
+        "cached_generation_nodes": reused,
+        "engine_duration_s": round((end - start) / 1000, 3),
+    }
+
+
+def require_uncached_engine(query, edition):
+    if edition != "stream":
+        sys.exit("--require-no-cache 仅适用于 Stream 8-NFE")
+    argv = query("/comfy/api/system_stats").get("system", {}).get("argv") or []
+    if "--cache-none" not in argv or "--high-ram" in argv:
+        sys.exit("未提交。请在空闲时停止服务，以 STUDIO_COMFY_CACHE_NONE=1 启动 Stream 后再测")
+
+
 def native_submit(query, recipe):
     """Submit a parameter-checked graph via the separate native ComfyUI queue."""
     request = query("/api/recipe", json=recipe)
@@ -218,17 +261,31 @@ def main():
     ap.add_argument("recipe", type=Path, help="One Studio .studio.json recipe")
     ap.add_argument("--out", type=Path, default=HOME / "benchmarks")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--seed", type=int, help="仅覆盖本次请求种子，原文件不变")
+    ap.add_argument("--require-no-cache", action="store_true", help="要求单卡 Stream 以 --cache-none 启动")
+    ap.add_argument("--max-wait-s", type=int, default=0, help="监测时限，超时不会取消队列中的任务")
     ap.add_argument(
         "--native",
         action="store_true",
         help="通过受保护的 ComfyUI /api/prompt 直接提交，结果记入原生历史",
     )
     args = ap.parse_args()
+    # A missing codec dependency must fail before submitting a paid job.
+    from importlib.util import find_spec
+
+    if any(find_spec(name) is None for name in ("av", "numpy")):
+        sys.exit("请使用安装了 av 和 numpy 的 Studio 推理环境")
     if not args.recipe.exists():
         sys.exit("Recipe not found")
     recipe = json.loads(args.recipe.read_text())
     if set(recipe) != {"request"}:
         sys.exit("Expected exactly one Studio recipe")
+    if args.max_wait_s < 0:
+        ap.error("--max-wait-s must be nonnegative")
+    if args.seed is not None:
+        if not 0 <= args.seed <= 9007199254740991:
+            ap.error("Seed outside supported range")
+        recipe["request"]["seed"] = args.seed
     with requests.Session() as s:
         s.trust_env = False
         s.headers["Authorization"] = "Bearer " + (HOME / "state/access.key").read_text().strip()
@@ -251,20 +308,25 @@ def main():
                 sys.exit("请先核对精修模型清单")
             if recipe["request"].get("image") and info["base"]["missing"]:
                 sys.exit("请先准备首帧图生的所有模型")
+        if args.require_no_cache:
+            require_uncached_engine(query, env["edition"])
+        first = gpu()
+        if args.require_no_cache and first.get("visible_devices") != 1:
+            sys.exit("未提交。严格测试需要 nvidia-smi 正确报告一张 GPU")
         tag = args.tag or args.recipe.name.split(".")[0]
         if not tag.replace("-", "").replace("_", "").isalnum():
             sys.exit("Use a short local label")
         dest = args.out / (env["edition"] + ("-native-" if args.native else "-") + tag)
         dest.mkdir(parents=True, exist_ok=False)
-        first = gpu()
         start = time.monotonic()
         submitted = time.time()
         if args.native:
             jid, pid, workflow, params = native_submit(query, recipe)
-            (dest / "prompt.id").write_text(pid + "\n")
         else:
             receipt = query("/api/tasks", json=recipe, headers={"Idempotency-Key": uuid.uuid4().hex})
             jid = receipt["task_id"]
+            pid = receipt["prompt_id"]
+        (dest / "prompt.id").write_text(pid + "\n")
         (dest / "task.id").write_text(jid + "\n")
         print("Task", jid, env["edition"], tag, flush=True)
         peak = first.get("used_mib", 0)
@@ -275,6 +337,8 @@ def main():
         recording = dest / "device.csv"
         with (dest / "trace.jsonl").open("w") as log, sampling(recording):
             while True:
+                if args.max_wait_s and time.monotonic() - start >= args.max_wait_s:
+                    sys.exit("监测超时。任务未自动取消，请按 task.id 或 prompt.id 核对队列，避免重复提交")
                 try:
                     current = (
                         native_result(query, jid, pid, params, submitted, HOME / "output")
@@ -305,6 +369,11 @@ def main():
                 if state[0] == "done":
                     break
                 time.sleep(2)
+        elapsed = time.monotonic() - start
+        audit = None
+        if env["edition"] == "stream":
+            history = query("/comfy/api/history/" + pid).get(pid) or {}
+            audit = stream_audit(history, pid, args.require_no_cache)
         filename = current["media"]["filename"]
         src = HOME / "output/Studio" / filename
         metrics = measurements(src)
@@ -314,6 +383,10 @@ def main():
             "edition": env["edition"],
             "interface": "ComfyUI" if args.native else "Studio",
             "timing": current.get("timing", "studio_events"),
+            "cache_audit": audit,
+            "require_no_cache": args.require_no_cache,
+            "wall_to_poll_s": round(elapsed, 3),
+            "output_relative": "output/Studio/" + filename,
             "storage_mode": "int4-g16" if env.get("expert_int4") else env["edition"],
             "version": env["version"],
             "comfy_version": env["comfy_version"],
@@ -347,6 +420,8 @@ def main():
             json.dumps({k: v for k, v in profile.items() if k != "params"}, ensure_ascii=False),
             flush=True,
         )
+        if audit is not None and not audit["accepted"]:
+            sys.exit("不计入完整生成测速。请检查 report.json 中的 cache_audit 与原生历史")
         if (
             metrics["frames"] < 2
             or metrics["avg_frame_stddev"] < 1.0

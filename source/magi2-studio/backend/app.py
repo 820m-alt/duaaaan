@@ -31,16 +31,17 @@ from fastapi import (
     WebSocket,
     WebSocketDisconnect,
 )
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.background import BackgroundTask
 from starlette.concurrency import run_in_threadpool
 
 from tools import int4_mode
 from tools.models import BUNDLED, EDITION, FILES, PAGED, inventory, job_inventory, mounted_candidates
 
-from . import prompt_director
+from . import native_files, prompt_director
 from .editor import Drafts, editable
 from .graph import Batch, Submission, graph, probe_graph
 from .native import attach
@@ -659,6 +660,43 @@ async def probe():
     )
     worker.wake.set()
     return result(job)
+
+
+@app.get("/api/native-files")
+def native_movies(request: Request, limit: int = Query(24, ge=1, le=60), offset: int = Query(0, ge=0)):
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(403, "请从当前工作区访问")
+    return native_files.list_files(OUTPUT, WORKSPACE, limit, offset)
+
+
+@app.get("/api/native-files/{key}")
+def download_native_movie(request: Request, key: str):
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(403, "请从当前工作区访问")
+    result = native_files.find_file(OUTPUT, WORKSPACE, key)
+    if result is None:
+        raise HTTPException(404, "影片不存在或已改变，请刷新列表")
+    stream, size = result
+
+    def chunks():
+        with stream:
+            remaining = size
+            while remaining:
+                block = stream.read(min(remaining, 256 * 1024))
+                if not block:
+                    break
+                remaining -= len(block)
+                yield block
+
+    return StreamingResponse(
+        chunks(),
+        media_type="video/mp4",
+        headers={
+            "Content-Length": str(size),
+            "Content-Disposition": f'attachment; filename="magi2-{key}.mp4"',
+        },
+        background=BackgroundTask(stream.close),
+    )
 
 
 @app.get("/api/tasks")
