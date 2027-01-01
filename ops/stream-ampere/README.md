@@ -4,6 +4,10 @@
 
 已用相同路徑完成 [RTX 3090 實卡首幀出片](../../evidence/rtx3090-stream/)。先核對該次主存、版本和限制。
 
+### 建議用法
+
+已有相容的 Stream 安裝時，在倉庫根目錄執行 `python3 -B ops/stream-ampere/launch.py` 預檢。確認來源及路徑後加 `--create` 建立私人入口。之後可直接執行 `/root/autodl-tmp/ampere-private/ampere weights --verify`。請依[簡便入口說明](LAUNCH.md)操作，支援本機分鏡模型和無快取測速。下方是可供手動檢查的另一種配置，請勿重複建立。
+
 ### 為什麼要這一步
 
 一般 RC4 更新沿用舊機的 ND 節點和執行環境。若兩個檔案仍是上游原版，Triton 在 SM 8.6 上處理 E4M3 縮放時有相容性風險。已經有的合成測試來自帶修正的程式。這裡同時選用相容版的專家解碼與 Qwen 解碼，Ampere 以原始位元組查表。這個改動也會套用 ND24 其他修改，見安裝後的 `comfyui-nd-magi2-offload/STUDIO_CHANGES.json`。沒有開啟實驗性注意力、分配器顯存上限或三卡分片。

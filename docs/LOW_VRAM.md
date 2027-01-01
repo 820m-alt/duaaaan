@@ -20,6 +20,16 @@
 | RTX PRO 6000 Blackwell，96 GB | Pro，480×272、10 秒、8 步试片 | 旧记录为 70.39 秒、设备峰值 79,917 MiB，驱动 595.104.02。该片近黑，只能用于故障分析 |
 | 3 张 32 GB | [按镜头分别启动工作区](../ops/shot-lanes/)，每张卡有自己的进程、目录与端口 | 本实现没有单任务三卡分片。单任务按一张卡规划。不要把三卡容量相加，也不要让三个进程同时写同一份模型 |
 
+**RTX 3090 简便安装**　如果你已经安装 Stream，先按[私人入口说明](../ops/stream-ampere/LAUNCH.md)核对旧环境和缓存目录。在仓库根目录执行以下命令。预检和建置都不触发权重下载。第二条只在第一次创建时执行。目录正确后，今后登录可以直接运行最后一行。
+
+```bash
+python3 -B ops/stream-ampere/launch.py
+python3 -B ops/stream-ampere/launch.py --create
+/root/autodl-tmp/ampere-private/ampere weights --verify
+```
+
+上述默认位置适用于 AutoDL。已有离线模型时可加 `--models /path/to/models`，已有 v1 升级包时可加 `--studio /path/to/magi2-studio-update`。完成建置后，启停、显卡检查、预检和生成按该入口说明操作。常规 `./studio start` 不自动选择此环境。
+
 **RTX 3090 的额外检查**　原版 Stream 和普通 RC4 更新未必启用旧合成测试中的 Ampere 修正。参照[隔离安装方法](../ops/stream-ampere/)同时准备 ND 和 Qwen 兼容代码，保留原工作区，再做算子与整片测试。
 
 同卡档位的主存、CPU 和 SSD 差别很大。本次 RTX 4090 D 通过 62 GiB 主存的特定配置。为了多留缓存余量，可选本地 SSD 与约 96–128 GiB 主存的机器，先读 cgroup 上限。此值是规划建议。低显存将一些计算和读盘移到主机，不能据此预测速度。三卡各跑一条会叠加主存和带宽压力，先用一条作基准。

@@ -15,6 +15,10 @@ python3 scripts/preflight.py --edition stream --models /path/to/models --verify 
 
 退出码 0 表示所选文件通过检查，1 表示缺件或未通过，2 表示参数或清单错误。空目录返回 1 属预期。发行 ZIP 自带清单，不包含权重。源码中的脚本直接读取仓库清单。已安装 Studio 时请加 `--studio /path/to/magi2-studio`，以该安装的清单和内置适配器为准。升级版复用旧目录适配器时另设 `STUDIO_LEGACY_ROOT` 指向原版。单独盘点不会启动 GPU 或创建实例。
 
+## 已装 Stream 的 RTX 3090
+
+在完整当前仓库根目录可以用 `python3 -B ops/stream-ampere/launch.py` 做只读检查。先读 [私人入口说明](https://github.com/820m-alt/duaaaan/blob/main/ops/stream-ampere/LAUNCH.md)。只有在准备新目录时才加 `--create`，之后在新目录内使用 `./ampere weights --verify`、`./ampere gpu-check`、`./ampere start` 等同一工作区的命令。如果已经有可工作且已核验的兼容环境，不重复创建。基本预检技能本身不包含此安装器，使用仓库或配套工具包。3090、4090 D 和 5090 的基准见各自实测目录。
+
 ## 部署与验收
 
 需要完整说明时读仓库的 [部署页](https://github.com/820m-alt/duaaaan/blob/main/docs/LOW_VRAM.md)。以下 Studio 指令均在安装目录中执行。
