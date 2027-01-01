@@ -1,0 +1,4 @@
+interface:
+  display_name: "MAGI-2 Preview 小显存部署"
+  short_description: "核对显卡、断点与权重，部署快捷创作台和 ComfyUI，复核真实出片"
+  default_prompt: "使用 $magi2-low-vram 核对当前 GPU、模型及可复用缓存，给出适合这台机器的安装和验收方案。"

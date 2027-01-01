@@ -40,6 +40,7 @@ from starlette.concurrency import run_in_threadpool
 from tools import int4_mode
 from tools.models import BUNDLED, EDITION, FILES, PAGED, inventory, job_inventory, mounted_candidates
 
+from . import prompt_director
 from .editor import Drafts, editable
 from .graph import Batch, Submission, graph, probe_graph
 from .native import attach
@@ -87,6 +88,9 @@ drafts = Drafts()
 model_process = None
 profile = {"status": {}, "time": 0.0}
 status_lock = asyncio.Lock()
+director_lock = asyncio.Lock()
+DIRECTOR_ENDPOINT = os.getenv("STUDIO_DIRECTOR_ENDPOINT")
+DIRECTOR_MODEL = os.getenv("STUDIO_DIRECTOR_MODEL")
 
 
 @asynccontextmanager
@@ -353,6 +357,7 @@ async def status():
     return {
         **eng,
         "workspace": WORKSPACE,
+        "director_rewrite": prompt_director.configured(DIRECTOR_ENDPOINT, DIRECTOR_MODEL),
         "expert_int4": PAGED,
         "int4_verified": s4_valid,
         "edition": EDITION,
@@ -499,6 +504,40 @@ def compose(body, jid):
     try:
         prompt = graph(job, jid, EDITION)
         return int4_mode.switch_graph(prompt) if PAGED else prompt
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+class DirectorRequest(BaseModel):
+    """A draft never carries a file path, a model identifier, or a rendering job."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
+    prompt: str = Field(min_length=1, max_length=prompt_director.MAX_PROMPT)
+    seconds: float = Field(10, ge=1, le=10, multiple_of=0.5)
+    image: bool = False
+    language: Literal["auto", "zh", "zh-Hant", "en"] = "auto"
+    action: Literal["local", "rewrite"] = "local"
+
+
+@app.post("/api/director")
+async def storyboard(body: DirectorRequest):
+    """Return an editable preview, without submitting a job or changing the workspace."""
+    if EDITION == "pro" and body.seconds != 10:
+        raise HTTPException(422, "Pro 的片长固定为 10 秒")
+    try:
+        if body.action == "local":
+            return await run_in_threadpool(prompt_director.direct, **body.model_dump())
+        if not prompt_director.configured(DIRECTOR_ENDPOINT, DIRECTOR_MODEL):
+            raise HTTPException(409, "未配置本机改写服务，请先使用规则拆分")
+        if director_lock.locked():
+            raise HTTPException(429, "本机模型正在改写，请稍后重试或使用规则拆分")
+        async with director_lock:
+            return await run_in_threadpool(
+                prompt_director.direct,
+                **body.model_dump(),
+                endpoint=DIRECTOR_ENDPOINT,
+                model=DIRECTOR_MODEL,
+            )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
 

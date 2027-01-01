@@ -1,0 +1,80 @@
+# MAGI-2 Preview 小显存部署与验收
+
+[回到首页](../README.md) · [可安装技能](../skills/magi2-low-vram/SKILL.md) · [Stream 工作流](../source/magi2-studio/examples/stream/) · [已有实测记录](../source/magi2-studio/docs/verification.md)
+
+**先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。当前有真实输出记录的是 [Pro 单次技术试片](../evidence/pro-pilot/)。3090、4090、5090 系列要分别完成真片验收。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
+
+## 1 · 按实际设备挑选实验
+
+| 单卡 | 建议先试 | 现有证据与限制 |
+|---|---|---|
+| RTX 3090 / 4090，24 GB | Stream，480×272、2 秒、固定 8 次前向、单任务。先关掉同卡常驻的语言模型 | [3090 的 CUDA 与 Triton 合成验证](../evidence/rtx3090-synthetic/)仅覆盖部分算子。4090 需单独测，二者均无本项目完整样片证明 |
+| 5090 / 5090 D，32 GB | Stream 两秒。再用单独安装的 Lite 对比 | 5090 D 的 Lite 已做独立环境恢复、节点和静音色条。未验证所有同名卡或真实音画 |
+| 48 / 60 / 80 GB | Stream 或 Lite，先文生再首帧，最后单测精修 | H800 80 GB 的 60 GiB 分配器限额仅为模拟，已通过图与色条。未测真实 60 GB 卡 |
+| RTX PRO 6000 Blackwell，96 GB | Pro，480×272、10 秒、8 步试片 | 旧记录为 70.39 秒、设备峰值 79,917 MiB，驱动 595.104.02。仅限该样片 |
+| 3 张 32 GB | 每张卡一个隔离的进程、任务目录与端口，按镜头并行 | 本实现没有单任务三卡分片。单任务按一张卡规划。不要把三卡容量相加，也不要让三个进程同时写同一份模型 |
+
+同卡档位的主存、CPU 和 SSD 差别很大。Stream 优先选本地 SSD 与约 96–128 GiB 主存的机器，先读 cgroup 上限。此值是规划建议。低显存将一些计算和读盘移到主机，不能据此预测速度。三卡各跑一条会叠加主存和带宽压力，先用一条作基准。
+
+## 2 · 从已有镜像或干净 Linux 开始
+
+**已装社区镜像**时跳过克隆及 setup，在 `/root/magi2-studio` 检查 `cat edition.txt`、`./studio doctor`、`./studio weights --plan`。旧版镜像与 GitHub 最新功能可能不同。不要在原安装目录叠加另一套同名节点。
+
+**新主机**使用 Linux x86_64、Python 3.12、Git、Bash。优先选择已带 PyTorch 2.12.1+cu130、TorchVision 0.27.1+cu130 的镜像。核对主机驱动和运行时。安装会在 Studio 同级目录创建 ComfyUI 和所需仓库，在空白父目录操作。只有权重清单检查可以在无卡、无 Torch 的机器上单独运行。
+
+```bash
+git clone --branch main --single-branch https://github.com/820m-alt/duaaaan.git
+cd duaaaan
+sha256sum --check --quiet SHA256SUMS.txt
+# 已有目录请按真实位置指定。新主机示例使用独立的持久化目录。
+export MAGI_HOME=/root/autodl-tmp/magi2-stream
+export WEIGHTS_DIR="$MAGI_HOME/models"
+python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models "$WEIGHTS_DIR"
+```
+
+普通 Linux 将 MAGI_HOME 改为有读写权限且空间充足的目录，重新登录后保持相同设置。预检仅用标准库。退出码 1 表示选定模型仍有缺件或未通过校验，空目录首次执行属预期。加 `--verify` 做实际 SHA-256 比对，`--json` 输出机器可读清单。此工具不会下载、启动服务或改写校验标记。
+
+```bash
+cd source/magi2-studio
+./studio setup stream
+./studio doctor
+./studio weights --plan
+```
+
+Stream 包含约 94.34 GB 的 Lite 基础文件。没有内置适配器时还需约 197 MB，共 94,535,630,301 字节。另留缓存、分片、系统依赖和输出空间。确认无其他进程写同一目录，先检查 [组件与授权](../source/magi2-studio/docs/credits.md)，再选择一种途径。
+
+- 已有缓存可用 `STUDIO_MODEL_CACHE=/path/to/cache ./studio weights --link-cache --plan` 查看候选，去掉 `--plan` 才会实际链接。保留原文件。
+- 已有 Lite 文件可用 `./studio weights --reuse /path/to/lite/models --verify`。遇到缺少 LoRA 时查看 `--plan`，仅缺适配器可运行 `./studio weights --only adapter`。
+- 需要补齐剩余权重时运行 `./studio weights --source cn`，官方站用 `--source hf`。中断后保持目标目录、版本和分段元数据不变。续传只计入匹配 SHA 和块大小的完整区间，禁止把 .part 更名当成品。之后再执行 `./studio weights --verify` 及 `./studio weights --plan`。
+
+## 3 · 快捷界面与 ComfyUI
+
+```bash
+./studio start
+./studio status
+./studio validate
+./studio gpu-check
+./studio probe --wait
+```
+
+服务就绪需要等待。无 GPU 时可单用 `./studio start --portal` 管理模型或试分镜。服务默认仅监听本机。云端用控制台本次提供的 SSH 信息，在本地终端执行 `ssh -N -p PORT -L 127.0.0.1:6006:127.0.0.1:6006 root@HOST`。在私有终端用 `./studio key` 查看个人访问码。不要把访问码写入文档、截图或分享链接。
+
+1. 打开 [快捷创作台](http://127.0.0.1:6006/)，选择试跑、横屏、种子 42。输入「微风吹起一张白纸，纸角翘起，再轻轻落回桌面。环境声只有纸张摩擦声。」在“三段分镜”预览、编辑、应用，提交后看进度、历史和下载。先检查首、中、尾帧及声音，再调整单一参数。
+2. 在 [ComfyUI](http://127.0.0.1:6006/comfy/) 按 W。00 是两秒静音色条，01 文生试片，02 首帧图生，03 竖屏，04 精修，05 标准图生。手动导入用 `.ui.json`，程序提交用 `.api.json`。两入口的历史独立，共用设备。不要将 8188 暴露到公网。
+3. 只有确认机器和权重就绪后才跑下方真片。每条都实际推理一次，标签不要重复。检查 `$MAGI_HOME/benchmarks` 的 report.json、设备采样、工作流和成片。保存结果，在两端队列都空闲时执行 `./studio stop` 再 `./studio start`，检查 `./studio history`、原生历史及原链接仍可下载。
+
+```bash
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --tag cold
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --tag warm
+.venv/bin/python tools/benchmark.py examples/stream/01-text-draft.studio.json --native --tag native
+```
+
+色条、可加载的节点或成功的 HTTP 状态只证明对应环节。真片报告需列出设备、驱动、采样间隔、显存与主存峰值、冷暖起点、时长、声音强度及音画时差。查看完整画面与音频，核对内容和提示是否一致。用同条件多次测量后才评价速度。退出 Studio 不会关闭云实例，单独去控制台关机并复核存储计费。
+
+## 4 · 加速、分镜与替代路线
+
+- **Stream** 使用 ND 分层加载、NVFP4 存储、专用蒸馏 LoRA 和固定 8-NFE 时间表。24 / 32 / 48+ GiB 的注意力分块阈值分别为 32768 / 65536 / 131072。这是 [代码配置](../source/magi2-studio/tools/nd_profiles.py)，不代表实测收益。显存不足时清空任务后 `./studio stop`，再 `STREAM_SAFE=1 ./studio start`。不要一开始叠加 SageAttention、TeaCache、其他模型的 LoRA 或 LayerDiffusion。先用默认后端记录基线，再按硬件与算子支持逐项对照。
+- **Qwen** 分两层。视频编码器固定使用该版清单里的 Qwen3.5-27B，Stream/Lite 用配套量化版。文字助手默认为离线规则，无须额外 GPU。已有本机兼容服务时可选 Qwen3-8B、较小的指令模型或其他按约定返回 JSON 的模型。使用真实服务的模型 ID。仅在主动改写时发文字。先卸载同卡的助手再生成，详见 [分镜接口与配置](../source/magi2-studio/docs/api-usage.md#可选的本机模型改写)。界面已验证离线和模拟端点，未据此评价真实 Qwen 输出质量。
+- **其他方案** 可比较 [FITQ 混合量化](../source/magi2-studio/docs/fitq.md)、[INT8 ConvRot](../source/magi2-studio/docs/int8.md) 和 [INT4 分页原型](../source/magi2-studio/docs/int4.md)。磁盘体积与最低显存是不同指标。INT4 会在 CPU 还原部分 INT8。FP8、快取和其他蒸馏版必须单独对齐基座、加载器、时间表和许可证。现有证据不足以把它们列为默认加速器。
+
+**Powered by Stability AI** · [音频解码器条款](../source/magi2-studio/licenses/Stability-AI-Community-License.txt) · [版权及范围](../NOTICE.md)。独立社区集成。Preview 的 Apache-2.0 标识不覆盖独立音频组件。商业使用前核对登记、营收与企业许可要求。正式版另见 [MAGI Model Community License](https://huggingface.co/sand-ai/MAGI-2/blob/main/LICENSE)。

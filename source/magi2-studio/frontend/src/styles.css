@@ -2144,6 +2144,39 @@ nav button[aria-current]::after {
 .story .primary {
   margin-top: 18px;
 }
+.story .director {
+  background: var(--sub);
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 14px;
+}
+.story .director label {
+  margin: 0;
+}
+.director .mini-actions button {
+  min-height: 36px;
+}
+.director .mini-actions button:first-child {
+  color: var(--lime);
+  border-color: #516445;
+}
+.director .yes {
+  color: var(--lime);
+}
+.director .wait {
+  color: var(--warn);
+}
+.director details {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.director details p {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .samplelist section {
   margin-top: 22px;
   padding-bottom: 21px;

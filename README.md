@@ -1,14 +1,26 @@
-# MAGI-2 Studio 社群交接倉庫
+# MAGI-2 Preview Studio · 快捷創作與 ComfyUI
 
-這裡整理了三呆科技 MAGI-2 的本地部署程式、ComfyUI 與快捷創作介面、量化研究，以及目前可公開核查的測試證據。倉庫網址是 [820m-alt/duaaaan](https://github.com/820m-alt/duaaaan)。
+[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [工作流](source/magi2-studio/examples/stream/) · [技術試片與數據](evidence/pro-pilot/) · [授權](NOTICE.md)
 
-這是進行中的工程交接，還不是完整模型或已驗證的 24 GB 商品。模型權重、AutoDL 執行映像、帳號與私有工作資料沒有上傳。換電腦後，先讀 [交接手冊](docs/HANDOFF.md)，再按 [新電腦恢復指令](#新電腦先做什麼) 核對。
+在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
+
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請從 Stream 的兩秒測試開始。這幾款卡的完整生成均待獨立驗證。96 GB Pro 有一條真實技術試片。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+
+```bash
+git clone https://github.com/820m-alt/duaaaan.git
+cd duaaaan
+python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /path/to/models
+```
+
+將最後一行的路徑換成自己的模型目錄。此檢查不下載檔案，空目錄會回報缺檔。需要逐檔重算 SHA-256 時加 `--verify`。可將 `skills/magi2-low-vram` 作為獨立技能安裝，單獨使用時加 `--studio /path/to/magi2-studio` 指向原始碼。完整安裝和兩個入口的驗收步驟見 [操作指南](docs/LOW_VRAM.md)。
+
+**Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
 ## 現在有什麼
 
 | 路徑 | 內容 | 目前可信範圍 |
 |---|---|---|
-| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 打包來源共 265 個檔案。2027-01-01 從公開倉庫全新克隆，後端、介面、請求與工具測試顯示 **226 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **229 passed、90 subtests passed**。這組測試不執行完整模型推理 |
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
 | [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片與數據 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
@@ -40,11 +52,11 @@ sha256sum --check --quiet SHA256SUMS.txt
 cd source/magi2-studio
 python3.12 -m venv .venv-review
 source .venv-review/bin/activate
-python -m pip install -r backend/requirements.txt pytest
+python -m pip install -r backend/requirements.txt pytest==9.2.0 av==18.1.1 numpy
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-撰寫時以 pytest 9.2.0 重跑，預期包含 `226 passed` 與 `90 subtests passed`。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
+撰寫時以 pytest 9.2.0 重跑，預期包含 `229 passed` 與 `90 subtests passed`。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
 
 原 AutoDL 帳號的資料仍留在平台上。新電腦登入同一個帳號，打開容器實例列表，再依 [交接手冊的遠端章節](docs/HANDOFF.md#接回遠端資料) 先做只讀檢查。GitHub 不包含那批資料，也不包含本次使用過的 SSH 密碼。
 

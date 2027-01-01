@@ -252,3 +252,83 @@ def test_editor_template(api):
     assert client.get(route, headers={"Origin": "https://example.invalid"}).status_code == 401
     assert client.delete("/api/session").status_code == 200
     assert client.get(route).status_code == 401
+
+
+def test_director_preview_is_private_and_never_enqueues(api, monkeypatch):
+    client, mod = api
+    payload = {"prompt": "灯亮。纸船向前。纸船靠岸。环境声：细雨。", "seconds": 10}
+    monkeypatch.setattr(mod, "DIRECTOR_ENDPOINT", "http://127.0.0.1:8000/v1")
+    monkeypatch.setattr(mod, "DIRECTOR_MODEL", "local/Qwen3-8B")
+    monkeypatch.setattr(mod.prompt_director, "_chat", lambda *_: pytest.fail("unexpected model call"))
+    assert client.post("/api/director", json=payload).status_code == 401
+    auth(client, mod)
+    foreign = {"Origin": "https://invalid.example"}
+    assert client.post("/api/director", json=payload, headers=foreign).status_code == 403
+    status = client.get("/api/status")
+    assert status.json()["director_rewrite"] and "local/Qwen3-8B" not in status.text
+    result = client.post("/api/director", json=payload)
+    assert result.status_code == 200
+    draft = result.json()
+    assert draft["source"] == "local"
+    assert draft["original"] == payload["prompt"]
+    assert draft["story"]["beats"] == ["灯亮。", "纸船向前。", "纸船靠岸。"]
+    assert draft["story"]["ambience"] == "细雨。"
+    dto = {"request": {"prompt": draft["prompt"], "story": draft["story"], "seed": 0}}
+    assert client.post("/api/recipe", json=dto).status_code == 200
+    graph = client.post("/api/workflow", json=dto).json()["prompt"]
+    assert "纸船靠岸" in graph["2"]["inputs"]["text"]
+    assert mod.jobs.count(False) == 0
+
+
+def test_director_rejects_model_overrides_and_invalid_inputs(api, monkeypatch):
+    client, mod = api
+    monkeypatch.setattr(mod, "DIRECTOR_ENDPOINT", "https://example.invalid/v1")
+    monkeypatch.setattr(mod, "DIRECTOR_MODEL", "qwen")
+    monkeypatch.setattr(mod.prompt_director, "_chat", lambda *_: pytest.fail("unexpected model call"))
+    auth(client, mod)
+    assert not client.get("/api/status").json()["director_rewrite"]
+    brief = {"prompt": "海浪轻轻拍打沙滩。"}
+    assert client.post("/api/director", json={**brief, "action": "rewrite"}).status_code == 409
+    for override in (
+        {"endpoint": "http://127.0.0.1:8888"}, {"model": "x"}, {"image": "picture.png"},
+        {"seconds": 10.5}, {"seconds": True}, {"language": "unknown"}, {"prompt": "\u200b"},
+        {"prompt": "海" * 5001}, {"action": "submit"},
+    ):
+        assert client.post("/api/director", json={**brief, **override}).status_code == 422
+    monkeypatch.setattr(mod, "EDITION", "pro")
+    assert client.post("/api/director", json={**brief, "seconds": 2}).status_code == 422
+    assert client.post("/api/director", json=brief).json()["source"] == "local"
+
+
+def test_director_opt_in_rewrite_and_fallback(api, monkeypatch):
+    client, mod = api
+    auth(client, mod)
+    monkeypatch.setattr(mod, "EDITION", "stream")
+    monkeypatch.setattr(mod, "DIRECTOR_ENDPOINT", "http://127.0.0.1:8080/v1")
+    monkeypatch.setattr(mod, "DIRECTOR_MODEL", "Qwen3-8B")
+    brief = {"prompt": "小船进港。", "seconds": 2.5, "image": True, "action": "rewrite"}
+    expected = {"prompt": "小船驶入港口。", "beats": ["驶入", "减速", "靠岸"], "ambience": ""}
+
+    def chat(host, port, body, timeout):
+        assert (host, port) == ("127.0.0.1", 8080)
+        request = json.loads(body)
+        assert request["model"] == "Qwen3-8B" and mod.TOKEN not in body.decode()
+        contents = json.loads(request["messages"][-1]["content"])
+        assert set(contents) == {"brief", "seconds", "ranges", "first_frame"}
+        assert contents["first_frame"] and contents["seconds"] == 2.5
+        return json.dumps(expected, ensure_ascii=False)
+
+    monkeypatch.setattr(mod.prompt_director, "_chat", chat)
+    draft = client.post("/api/director", json=brief).json()
+    assert draft["source"] == "llm" and draft["prompt"] == expected["prompt"]
+    assert draft["story"]["beats"] == expected["beats"]
+    assert draft["original"] == brief["prompt"] and not draft["warning"]
+
+    def offline(*args):
+        raise TimeoutError("private error")
+
+    monkeypatch.setattr(mod.prompt_director, "_chat", offline)
+    draft = client.post("/api/director", json=brief).json()
+    assert draft["source"] == "local" and draft["warning"] and draft["prompt"] == brief["prompt"]
+    assert "private error" not in draft["warning"]
+    assert mod.jobs.count(False) == 0

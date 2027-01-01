@@ -14,6 +14,14 @@ Preview 模型不同元件的來源、版本與條件記載在 `research/Preview
 
 正式版條款不是 Preview 或寬鬆開源的替代品。`research/正式版24GB/RIGHTS.md` 整理了個人使用、商業測試、對外託管、發布衍生物和生成素材的差異，也列出 TELA 等元件另有的條件。該文是工程核查，不構成法律意見。本倉庫不包含正式版權重，也沒有代任何人接受商業授權。
 
+## 本專案原創開源範圍
+
+Copyright © 2027 820m-alt and contributors.
+
+- 本次新增的 [magi2-low-vram 技能、盤點程式與測試](skills/magi2-low-vram/) 採 [MIT License](skills/magi2-low-vram/LICENSE)。可依該授權修改及再發佈，須保留版權與許可聲明。
+- 本次新增的 Studio 分鏡 API、快捷介面修改與配套測試，以及本專案享有再授權權利的 Studio 原創程式碼，依 [GPL-3.0-or-later](source/magi2-studio/licenses/ComfyUI-GPL.txt) 釋出。相應原始碼見 [Studio](source/magi2-studio/)，前端可在 frontend 內執行 `npm ci` 及 `npm run build`。其他作者原有權利及許可保持不變。
+- 以上授權不延伸至模型、權重、第三方程式、商標、展示素材及輸出範例。還原及分發前請核對 [Studio 聲明](source/magi2-studio/NOTICE) 和 [依賴清單](source/magi2-studio/docs/credits.md)。**Powered by Stability AI**。音訊元件另依 [Stability AI Community License](source/magi2-studio/licenses/Stability-AI-Community-License.txt) 使用。
+
 ## 原始說明與測試證據
 
 本倉庫新增的交接說明、稽核文字與遠端腳本用於留存和重現目前工作。若要將它們作為獨立產品再授權、接受外部貢獻或商業上架，權利人仍需選定自己原創部分的授權，並保留所有第三方聲明。技術試片與合成測試如實記載範圍，不代表模型作者、平台或任何第三方背書。
