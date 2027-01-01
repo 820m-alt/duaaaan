@@ -1,0 +1,9 @@
+{
+ "path": "loras/lora_v2_8nfe.pt",
+ "bytes": 197150877,
+ "sha256": "65e25c351713937f58d981e1a896ff8ebf6126b1f110046c0ffdc03a82d807cd",
+ "repo": "feifeibear/MAGI-2-Preview-Distill-LoRA",
+ "revision": "e77d6a3b3cc3426ddce2b820b276314430cb5533",
+ "file": "lora_v2_8nfe.pt",
+ "refiner": false
+}

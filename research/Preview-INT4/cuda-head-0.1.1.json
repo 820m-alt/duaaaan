@@ -1,0 +1,63 @@
+{
+  "device": "RTX PRO 6000 Blackwell Server Edition",
+  "driver": "595.104.02",
+  "device_total_mib": 97887,
+  "diagnostic_change": "deterministic PyTorch algorithms, CUBLAS_WORKSPACE_CONFIG=:4096:8",
+  "threshold": 0.001,
+  "scope": "one synthetic routed head, comparison at the same reconstructed INT8 values",
+  "clean_check": {
+    "source": "synthetic",
+    "io": "map",
+    "ok": true,
+    "device": "cuda",
+    "torch": "2.12.1+cu130",
+    "tokens": 128,
+    "token_chunk": 64,
+    "threads": 4,
+    "router_top_k": 6,
+    "original_head_views_match": true,
+    "reference_cpu_full_mm": false,
+    "relative_l2": 0.0,
+    "repeat_l2": 0.0,
+    "peak_native_allocated": 300372992,
+    "peak_paged_allocated": 294761984,
+    "scope": "same restored INT8 values, one head, no clip or model quality claim"
+  },
+  "instrumented_trials": [
+    {
+      "tokens": 128,
+      "chunk": 128,
+      "relative_l2": 0.0,
+      "repeat_l2": 0.0,
+      "native_repeat_l2": 0.0
+    },
+    {
+      "tokens": 128,
+      "chunk": 64,
+      "relative_l2": 0.0,
+      "repeat_l2": 0.0,
+      "native_repeat_l2": 0.0
+    },
+    {
+      "tokens": 512,
+      "chunk": 512,
+      "relative_l2": 0.0,
+      "repeat_l2": 0.0,
+      "native_repeat_l2": 0.0
+    },
+    {
+      "tokens": 512,
+      "chunk": 128,
+      "relative_l2": 8.14434691771126e-05,
+      "repeat_l2": 0.0,
+      "native_repeat_l2": 0.0
+    },
+    {
+      "tokens": 512,
+      "chunk": 64,
+      "relative_l2": 8.14434691771126e-05,
+      "repeat_l2": 0.0,
+      "native_repeat_l2": 0.0
+    }
+  ]
+}

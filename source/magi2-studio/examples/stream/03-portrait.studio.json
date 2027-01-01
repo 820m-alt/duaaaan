@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "竖屏微距，温热的茶汤缓缓落入青瓷杯。镜头轻推，杯沿升起细细的蒸汽，水流逐渐停止。能听见清晰的倒茶声，最后一滴落入杯中，无配乐。",
+    "image": "tea.png",
+    "preset": "standard",
+    "aspect": "tall",
+    "steps": 8,
+    "seed": 120,
+    "name": "8-NFE · 茶汤 · 竖屏",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 10.0
+  }
+}

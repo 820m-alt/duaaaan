@@ -1,0 +1,158 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "magi2_preview_nvfp4_comfy.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "2": {
+      "class_type": "MAGI2TextEncode",
+      "inputs": {
+        "text": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。",
+        "kind": "prompt",
+        "ckpt_root": "",
+        "text_encoder_device": "gpu (low RAM)"
+      }
+    },
+    "3": {
+      "class_type": "MAGI2TextEncode",
+      "inputs": {
+        "text": "",
+        "kind": "default negative prompt",
+        "ckpt_root": "",
+        "text_encoder_device": "gpu (low RAM)"
+      }
+    },
+    "4": {
+      "class_type": "EmptyMAGI2Latent",
+      "inputs": {
+        "width": 480,
+        "height": 272,
+        "batch_size": 1
+      }
+    },
+    "5": {
+      "class_type": "MAGI2Guider",
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "negative": [
+          "3",
+          0
+        ],
+        "video_cfg": 5.0,
+        "audio_cfg": 7.0,
+        "cfg_rescale": 0.0
+      }
+    },
+    "6": {
+      "class_type": "MAGI2Sigmas",
+      "inputs": {
+        "steps": 8,
+        "shift": 7.0
+      }
+    },
+    "7": {
+      "class_type": "MAGI2SamplerUniPC",
+      "inputs": {}
+    },
+    "8": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 42
+      }
+    },
+    "9": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "8",
+          0
+        ],
+        "guider": [
+          "5",
+          0
+        ],
+        "sampler": [
+          "7",
+          0
+        ],
+        "sigmas": [
+          "6",
+          0
+        ],
+        "latent_image": [
+          "4",
+          0
+        ]
+      }
+    },
+    "10": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "Wan2.2_VAE.pth"
+      }
+    },
+    "11": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "9",
+          0
+        ],
+        "vae": [
+          "10",
+          0
+        ]
+      }
+    },
+    "12": {
+      "class_type": "MAGI2AudioDecode",
+      "inputs": {
+        "samples": [
+          "9",
+          0
+        ],
+        "ckpt_root": ""
+      }
+    },
+    "13": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "11",
+          0
+        ],
+        "audio": [
+          "12",
+          0
+        ],
+        "fps": [
+          "4",
+          1
+        ],
+        "codec": "none"
+      }
+    },
+    "14": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "13",
+          0
+        ],
+        "filename_prefix": "Studio/27ec9446fb5346c094731987898b9656",
+        "format": "mp4",
+        "format.codec": "auto"
+      }
+    }
+  }
+}

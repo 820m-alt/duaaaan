@@ -1,0 +1,250 @@
+{
+  "last_node_id": 52,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 4,
+      "type": "EmptyMAGI2Latent",
+      "pos": [
+        50,
+        180
+      ],
+      "size": [
+        400,
+        190
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            3
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyMAGI2Latent"
+      },
+      "widgets_values": [
+        480,
+        272,
+        1,
+        10.0
+      ],
+      "title": "01 · MAGI 音画潜变量 · 保持默认",
+      "color": "#26342a",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 51,
+      "type": "StudioAVProbe",
+      "pos": [
+        496,
+        190
+      ],
+      "size": [
+        295,
+        118
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            4
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StudioAVProbe"
+      },
+      "widgets_values": [],
+      "title": "02 · 色条与静音轨 · 无需模型",
+      "color": "#26342a",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 52,
+      "type": "CreateVideo",
+      "pos": [
+        865,
+        164
+      ],
+      "size": [
+        330,
+        268
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 3,
+          "widget": {
+            "name": "fps"
+          }
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        12.5,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "title": "03 · 音画封装",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 14,
+      "type": "SaveVideo",
+      "pos": [
+        1260,
+        118
+      ],
+      "size": [
+        420,
+        415
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "PreviewStudio/check",
+        "mp4",
+        "auto"
+      ],
+      "title": "04 · 运行后应出现两秒色条",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    }
+  ],
+  "links": [
+    [
+      1,
+      4,
+      0,
+      51,
+      0,
+      "LATENT"
+    ],
+    [
+      2,
+      51,
+      0,
+      52,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      1,
+      52,
+      1,
+      "FLOAT"
+    ],
+    [
+      4,
+      51,
+      1,
+      52,
+      2,
+      "AUDIO"
+    ],
+    [
+      5,
+      52,
+      0,
+      14,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "studio": {
+      "name": "环境自检 · 色条",
+      "edition": "24g",
+      "changes": "Layout, titles, assets, presets, file names and controls updated by Studio. Based on comfyui-nd-magi2-offload/workflows/magi2_model.json (Apache-2.0)"
+    }
+  },
+  "version": 0.4
+}

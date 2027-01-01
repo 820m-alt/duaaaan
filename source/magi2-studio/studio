@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+if [[ -d /root/miniconda3/bin ]]; then export PATH="/root/miniconda3/bin:$PATH"; fi
+WEB="${STUDIO_WEB_VENV:-$ROOT/.venv}"
+if [[ -x "$WEB/bin/python" ]];then export PATH="$WEB/bin:$PATH";fi
+if [[ -z "${MAGI_HOME:-}" ]]; then
+    if [[ -d /root/autodl-tmp ]];then export MAGI_HOME=/root/autodl-tmp/magi2; else export MAGI_HOME="$ROOT/runtime";fi
+fi
+export COMFY_DIR="${COMFY_DIR:-$(dirname "$ROOT")/ComfyUI}"
+export PYTHONDONTWRITEBYTECODE=1
+export MAGI_EDITION="${MAGI_EDITION:-$(cat "$ROOT/edition.txt" 2>/dev/null || printf pro)}"
+if [[ "${1:-}" == int4 ]];then shift;exec bash "$ROOT/scripts/use_int4.sh" "$@";fi
+if [[ "$MAGI_EDITION" == int8 && ( "${1:-}" == validate || "${1:-}" == gpu-check ) ]];then
+    PY="${INT8_VENV:-$ROOT/.int8-venv}/bin/python"
+    test -x "$PY" || { echo "请先运行 ./studio setup int8" >&2;exit 2; }
+    unset PYTHONPATH PYTHONHOME
+    export HF_HUB_OFFLINE=1 OTEL_SDK_DISABLED=true HF_HUB_DISABLE_TELEMETRY=1
+    exec "$PY" "$ROOT/tools/int8_checks.py" "$@"
+fi
+case "${1:-}" in
+  weights) shift;exec python3 "$ROOT/tools/models.py" "$@";;
+  gpu-check) shift;exec python3 "$ROOT/tools/gpu_check.py" "$@";;
+  validate) shift;exec python3 "$ROOT/tools/validate_graphs.py" "$@";;
+  setup) shift;exec bash "$ROOT/scripts/setup_host.sh" "$@";;
+  *) exec python3 "$ROOT/tools/cli.py" "$@";;
+esac

@@ -1,0 +1,443 @@
+{
+  "model": "MAGI-2 Base (482B) GPTQ INT4 V1",
+  "sglang": "abbcf5762ee10c11da9638f923966f2fe22978ed",
+  "model_root": "v1/MAGI-2-int4",
+  "bytes": 350469924146,
+  "repositories": [
+    {
+      "repo": "RadixArk/MAGI-2-INT4",
+      "revision": "f40a2bb8c427bf91c435bab9a0bdda5f8ce08f21",
+      "local_dir": ".",
+      "bytes": 291044913072,
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 25277,
+          "git_blob": "26c76452498e6319c4fff97dcd8406903020e43b"
+        },
+        {
+          "file": "NOTICE",
+          "bytes": 10186,
+          "git_blob": "081860b826f86fb226bba3a152ee453ca5e8e74c"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/SHA256SUMS",
+          "bytes": 3729,
+          "git_blob": "f592637e4ad40e69e7bb3352d873e44579cdf3f2",
+          "sha256": "d82b6a56d632022708922fea18d9d4f08be2e9b22638319ffc711a9159f40108"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/dense-0.safetensors",
+          "bytes": 10014163432,
+          "sha256": "17345cf941a73680d72acdde0985c82c83c8ec421ee185eec6beff34cb4d4bc2"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/dense-1.safetensors",
+          "bytes": 5956859008,
+          "sha256": "b585defea137abcb2f5168a1a14b5d1732dcdd30a955abe974ffd8809b864a96"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/dense-2.safetensors",
+          "bytes": 5956859048,
+          "sha256": "f0989c068da2a0d82a60153b454a16d739847c232cde18d706618a949322dddd"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/dense-3.safetensors",
+          "bytes": 5956859048,
+          "sha256": "034cbaf14883ae3557474a51806581e252693f4ae8ef1559871013c6692a8df5"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/dense-4.safetensors",
+          "bytes": 9488531200,
+          "sha256": "43ecec700551e7822ea49dcf27ae6a6e386a065ae42957fa7b823231feb64a79"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-02.safetensors",
+          "bytes": 7046431472,
+          "sha256": "52802de62c78a286980bcf3f5f0825c030bae8b16072d0f47f3f2eb479983df6"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-03.safetensors",
+          "bytes": 7046431472,
+          "sha256": "a1d9e8710a7040939f73a73778f82385cee3cf89b340038c4e6304ea44d8a7bd"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-04.safetensors",
+          "bytes": 7046431472,
+          "sha256": "445f43f0806e306e6b4496df41aa25614e6ade247367e8e07569d302b36e389e"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-05.safetensors",
+          "bytes": 7046431472,
+          "sha256": "5654bbb558e04251ab88aa192ad0adda91197e73dd80eadb34c34f38ecae014f"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-06.safetensors",
+          "bytes": 7046431472,
+          "sha256": "bcffb86614abcd36a3cb11051a1f7726743d50acef11bac9b53990232345b70f"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-07.safetensors",
+          "bytes": 7046431472,
+          "sha256": "edc115f28e189cad8400a3b0e5b4a8cb059fe6c4f1faee257aeb3bd5faaeb5f1"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-08.safetensors",
+          "bytes": 7046431472,
+          "sha256": "1a128c63016d980408015236dada069d2058b96785d69182b23b09348e3e1350"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-09.safetensors",
+          "bytes": 7046431472,
+          "sha256": "dd4040040f5ea14e30a0ea9295199d6a1844c22cd230c203f59e47d9e55e1a28"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-10.safetensors",
+          "bytes": 7046431480,
+          "sha256": "7aadb8a83af4331706406988bd0e1fa10b5af2dd6ed7772c9562f43826c33a75"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-11.safetensors",
+          "bytes": 7046431480,
+          "sha256": "b36face1fbc510e262ec54dfafb29a4b77ea04fcde980f8f1153015745916552"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-12.safetensors",
+          "bytes": 7046431480,
+          "sha256": "3ceca66cfd562ec16e73e1ce4de142586b7d5f84758aea917bb00ce182576ef9"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-13.safetensors",
+          "bytes": 7046431480,
+          "sha256": "a7889f11e44a894f53d48e970f63a5d1a1b1dd55773088b0abff5277caca3e8a"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-14.safetensors",
+          "bytes": 7046431480,
+          "sha256": "f839653e550e004843784a709e939433d60d0a3a26224104116347e491dbd160"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-15.safetensors",
+          "bytes": 7046431480,
+          "sha256": "4507e1f4840d7b024ff8bc47364dcae769927e56738c319f6785e707144bac82"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-16.safetensors",
+          "bytes": 7046431480,
+          "sha256": "5b5b755113a1adb34f65c52dd42e09dbb337bcbcffc8d62d05b355fb75e8c01f"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-17.safetensors",
+          "bytes": 7046431480,
+          "sha256": "cfd69a85f1c855c35f254bc8c8450d5e383693f2231a9528c2c8d4811423c94b"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-18.safetensors",
+          "bytes": 7046431480,
+          "sha256": "58a0131f4b2f0b6eb63c324f9c39846e07d0b6dbcb788fcc2cbeef50dc7fff6b"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-19.safetensors",
+          "bytes": 7046431480,
+          "sha256": "91488fb0bdddee51b5900f8dc656eebe1d13a2bf4f8fec55f9549af80cd9b580"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-20.safetensors",
+          "bytes": 7046431480,
+          "sha256": "0762217dfbe26849fa0916d76d9cdc1a4a446e856705471d3fcc155e2a76728e"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-21.safetensors",
+          "bytes": 7046431480,
+          "sha256": "379da6cc919689d6891a5764c05a1df4ce1617338584dec2ad7e93bacbcff5d8"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-22.safetensors",
+          "bytes": 7046431480,
+          "sha256": "e95e4f45459da3bd111fe7f60a7c5e6283144636a366deb04380970d0aae159c"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-23.safetensors",
+          "bytes": 7046431480,
+          "sha256": "3622ecaa21fd66cd3796b317304b799af3fd490ede23589968eb81948149da09"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-24.safetensors",
+          "bytes": 7046431480,
+          "sha256": "c04156b231e66ccedd30a8fe39ece3bd62b78f66540c40905b6d0ad64574c617"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-25.safetensors",
+          "bytes": 7046431480,
+          "sha256": "427e787d1327ec31af76fbe3e3b2189c7a42a97bdb51923646305f3255aaa69c"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-26.safetensors",
+          "bytes": 7046431480,
+          "sha256": "67dd20303e4d507907ae04cbb8fdaca1793f5cdbc3627e7612cb6b71807fe19a"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-27.safetensors",
+          "bytes": 7046431480,
+          "sha256": "a6d2e2f5f7f9b4c9fe0b28459fb437a16560836de7e9040b80dda38e4557d90c"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-28.safetensors",
+          "bytes": 7046431480,
+          "sha256": "058b4cdda6709cc571dc907afc64e19a4d17cf4a77c0b14c32745fd8bd420a7c"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-29.safetensors",
+          "bytes": 7046431480,
+          "sha256": "c2f7ecbbd3e02c8607ba7ca718b91c146daa2b064556c33bb91be62bebb015ae"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-30.safetensors",
+          "bytes": 7046431480,
+          "sha256": "db2a5f56a2442b9119a61482ad3576f8e4301b2de6a4698217280c643c9b8213"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-31.safetensors",
+          "bytes": 7046431480,
+          "sha256": "3cbb562f6e5768af1c8c97b39e2a1b66dc6b09114752ee9822368555af9d7eba"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-32.safetensors",
+          "bytes": 7046431480,
+          "sha256": "4192db07f6c6b6d4ab481d70bad5964eec2a351eba792624f5f142be32698b65"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-33.safetensors",
+          "bytes": 7046431480,
+          "sha256": "dc67c6c2bf9162c6fd707ecc41894f5f4ca89c0a476327f1ec8f359d91567f21"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-34.safetensors",
+          "bytes": 7046431480,
+          "sha256": "17c5e462e020c0063e07e67006d518dc8fb9a2ac9c2b6d8d843c7a708ad07d06"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-35.safetensors",
+          "bytes": 7046431480,
+          "sha256": "62651a59e6d68ba2c44e6cdc0b2194333f4050b47cddfb0dbe75982d65223b7e"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-36.safetensors",
+          "bytes": 7046431480,
+          "sha256": "82d4bedcc2813f9731e0bbddb1e0d550b39edbee54aa9a84cbabdd473e367b11"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/experts-37.safetensors",
+          "bytes": 7046431480,
+          "sha256": "87b5b250309a464a0d9d9667fa8563a7f7cb5ea944dff5b65dde55c9ec4e69a7"
+        },
+        {
+          "file": "v1/MAGI-2-int4/base/model.safetensors.index.json",
+          "bytes": 68928,
+          "git_blob": "c38a06a3ec25a7359d753f6a0c284e668f39ae1e",
+          "sha256": "805a790f96251287f2f93660761b97739b1fece5d708ad48bda1bb5963758da5"
+        }
+      ]
+    },
+    {
+      "repo": "sand-ai/MAGI-2",
+      "revision": "b2622a9d6c127c66ca73d28a73fdd7050f9e171c",
+      "local_dir": "v1/MAGI-2-int4/base",
+      "bytes": 672,
+      "files": [
+        {
+          "file": "audio_latent_stats.safetensors",
+          "bytes": 672,
+          "sha256": "5a8b278f115f7dc8e4ef2a3a6b3e49037e380383d6c8f2d9e715eaa44098ff2d"
+        }
+      ]
+    },
+    {
+      "repo": "sand-ai/MAGI-2-TurboVAED",
+      "revision": "e71461270f40d2d3f0105961213ba959e06d668b",
+      "local_dir": "v1/MAGI-2-int4/turbo_vae",
+      "bytes": 428539595,
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 25277,
+          "git_blob": "26c76452498e6319c4fff97dcd8406903020e43b"
+        },
+        {
+          "file": "NOTICE",
+          "bytes": 10186,
+          "git_blob": "081860b826f86fb226bba3a152ee453ca5e8e74c"
+        },
+        {
+          "file": "README.md",
+          "bytes": 2256,
+          "git_blob": "9ea199c3f3d179c2e99b91bf9a32335bc3bbfa80"
+        },
+        {
+          "file": "config.json",
+          "bytes": 700,
+          "git_blob": "dbf87cd6297bc7aa911fc4e00b7b0f38bf3e8157"
+        },
+        {
+          "file": "model.safetensors",
+          "bytes": 428501176,
+          "sha256": "7cb0c2478cbfa51d34634a290cbb17b4f8225708370d0f21d3f468d20c542b94"
+        }
+      ]
+    },
+    {
+      "repo": "Qwen/Qwen3.5-27B",
+      "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+      "local_dir": "v1/MAGI-2-int4/text_encoder",
+      "bytes": 55586166442,
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 11343,
+          "git_blob": "1d5180a42f1c3383ba7c7bd0a50f0837ef0168df"
+        },
+        {
+          "file": "README.md",
+          "bytes": 92447,
+          "git_blob": "700582c8f888653dcfd400ecc164585f7a0ed705"
+        },
+        {
+          "file": "chat_template.jinja",
+          "bytes": 7756,
+          "git_blob": "a585dec894e63da457d9440ec6aa7caa16d20860"
+        },
+        {
+          "file": "config.json",
+          "bytes": 4134,
+          "git_blob": "bde2be7f34a16fcdf78b9050319cdb330a15fecd"
+        },
+        {
+          "file": "generation_config.json",
+          "bytes": 244,
+          "git_blob": "85b45ab4f3a24f95a061c5260559471a259187cc"
+        },
+        {
+          "file": "merges.txt",
+          "bytes": 3353259,
+          "git_blob": "a494e019ca1502219fd0128658b979e5f05ae8e8"
+        },
+        {
+          "file": "model.safetensors-00001-of-00011.safetensors",
+          "bytes": 5263851872,
+          "sha256": "9019228d172c87d5603266c2d56672d119e838facffa164de803a1ebf0d716d2"
+        },
+        {
+          "file": "model.safetensors-00002-of-00011.safetensors",
+          "bytes": 5347741440,
+          "sha256": "890ef00c920b01c1c02755088c8d8ca5cdd6a1faa2a9a729eecd00857648b411"
+        },
+        {
+          "file": "model.safetensors-00003-of-00011.safetensors",
+          "bytes": 5347741504,
+          "sha256": "8aca03689ad0717fb91455809a6670eecca818bea8c0b6bd3a591a8807cc3223"
+        },
+        {
+          "file": "model.safetensors-00004-of-00011.safetensors",
+          "bytes": 5347741504,
+          "sha256": "20f539430c60fa611b3522b8408749a080b63f1fe034e551a6539ef864ca079a"
+        },
+        {
+          "file": "model.safetensors-00005-of-00011.safetensors",
+          "bytes": 5347741504,
+          "sha256": "57a0c074c654f05fc2d6b5112eeec387ac04986e928e42f502993e69aa03a49d"
+        },
+        {
+          "file": "model.safetensors-00006-of-00011.safetensors",
+          "bytes": 5347741504,
+          "sha256": "cfa4e6fbfc600854ef6c8e5465d0a1e43832a64b5e539f1e880333e3b1086703"
+        },
+        {
+          "file": "model.safetensors-00007-of-00011.safetensors",
+          "bytes": 5347741496,
+          "sha256": "d426963325b2319cb9e1442bc8b89b9a7748a8f7a907aa4041c11531cda6b014"
+        },
+        {
+          "file": "model.safetensors-00008-of-00011.safetensors",
+          "bytes": 5368714128,
+          "sha256": "fe60dbb9d25354c4eb2a9a59d9b1afd07741c8bebab5870f5eea6eadb4cf9a06"
+        },
+        {
+          "file": "model.safetensors-00009-of-00011.safetensors",
+          "bytes": 5347745520,
+          "sha256": "71a153d882242734a1fc7e000734727f00f6ec8ca70b044f5e44fcf97736ef8f"
+        },
+        {
+          "file": "model.safetensors-00010-of-00011.safetensors",
+          "bytes": 5347749200,
+          "sha256": "146745698b9f21940e2982beb1816a0eef3b80d77ab9cd884695b9a08c2697eb"
+        },
+        {
+          "file": "model.safetensors-00011-of-00011.safetensors",
+          "bytes": 2148512760,
+          "sha256": "d947ce7483c4109b55039f1359f4494d22390cf123568100abd89816802f097d"
+        },
+        {
+          "file": "model.safetensors.index.json",
+          "bytes": 126601,
+          "git_blob": "a7726bc7355fa586dd0c55f3b4adc410461e9318"
+        },
+        {
+          "file": "preprocessor_config.json",
+          "bytes": 390,
+          "git_blob": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+        },
+        {
+          "file": "tokenizer.json",
+          "bytes": 12807982,
+          "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "bytes": 16710,
+          "git_blob": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1"
+        },
+        {
+          "file": "video_preprocessor_config.json",
+          "bytes": 385,
+          "git_blob": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+        },
+        {
+          "file": "vocab.json",
+          "bytes": 6722759,
+          "git_blob": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+        }
+      ]
+    },
+    {
+      "repo": "Wan-AI/Wan2.2-TI2V-5B",
+      "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+      "local_dir": "v1/MAGI-2-int4/vae",
+      "bytes": 2818839170,
+      "files": [
+        {
+          "file": "Wan2.2_VAE.pth",
+          "bytes": 2818839170,
+          "sha256": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36"
+        }
+      ]
+    },
+    {
+      "repo": "earlab/EAR_VAE",
+      "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+      "local_dir": "v1/MAGI-2-int4/ear_vae",
+      "bytes": 591465195,
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 11357,
+          "git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64"
+        },
+        {
+          "file": "pretrained_weight/ear_vae_44k.pyt",
+          "bytes": 591453838,
+          "sha256": "0362dc7e96566869747dbe079b0a6d71c090b0a3a5d5077779e7be17c096d9d5"
+        }
+      ]
+    }
+  ]
+}

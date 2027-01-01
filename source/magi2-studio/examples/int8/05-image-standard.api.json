@@ -1,0 +1,211 @@
+{
+  "prompt": {
+    "1": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "magi2_preview_int8_convrot.safetensors.index.json",
+        "weight_dtype": "default"
+      }
+    },
+    "25": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3.5_27b_int8_convrot.safetensors",
+        "type": "magi2",
+        "device": "default"
+      }
+    },
+    "3": {
+      "class_type": "CLIPTextEncode",
+      "inputs": {
+        "text": "subtitles, watermark, static frames, distorted objects, heavy blur, camera shake, audio clipping, electronic buzz, music",
+        "clip": [
+          "25",
+          0
+        ]
+      }
+    },
+    "4": {
+      "class_type": "EmptyMagi2Latent",
+      "inputs": {
+        "width": 896,
+        "height": 512,
+        "seconds": 10.0,
+        "batch_size": 1
+      }
+    },
+    "5": {
+      "class_type": "LTXVDualCFGGuider",
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "positive": [
+          "2",
+          0
+        ],
+        "negative": [
+          "2",
+          1
+        ],
+        "video_cfg": 5.0,
+        "audio_cfg": 7.0
+      }
+    },
+    "6": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "scheduler": "flow_unipc",
+        "steps": 100,
+        "denoise": 1.0
+      }
+    },
+    "7": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "uni_pc_flow"
+      }
+    },
+    "8": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 42
+      }
+    },
+    "9": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "noise": [
+          "8",
+          0
+        ],
+        "guider": [
+          "5",
+          0
+        ],
+        "sampler": [
+          "7",
+          0
+        ],
+        "sigmas": [
+          "6",
+          0
+        ],
+        "latent_image": [
+          "4",
+          0
+        ]
+      }
+    },
+    "10": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "magi2_turbo_vae.safetensors"
+      }
+    },
+    "26": {
+      "class_type": "CheckpointLoaderSimple",
+      "inputs": {
+        "ckpt_name": "stable-audio-open-1.0.safetensors"
+      }
+    },
+    "11": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "9",
+          0
+        ],
+        "vae": [
+          "10",
+          0
+        ]
+      }
+    },
+    "12": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "9",
+          0
+        ],
+        "vae": [
+          "26",
+          2
+        ]
+      }
+    },
+    "13": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "images": [
+          "11",
+          0
+        ],
+        "audio": [
+          "12",
+          0
+        ],
+        "fps": 12.5,
+        "bit_depth": "auto",
+        "color_space": "sRGB",
+        "chroma_subsampling": "auto",
+        "codec": "none"
+      }
+    },
+    "14": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "video": [
+          "13",
+          0
+        ],
+        "filename_prefix": "PreviewStudio/INT8/05-image-standard",
+        "format": "mp4",
+        "codec": "auto",
+        "format.codec": "auto"
+      }
+    },
+    "21": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": "snowline.png"
+      }
+    },
+    "27": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "magi2_wan2.2_vae_fp32.safetensors"
+      }
+    },
+    "2": {
+      "class_type": "Magi2ImageToVideo",
+      "inputs": {
+        "clip": [
+          "25",
+          0
+        ],
+        "prompt": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。",
+        "negative": [
+          "3",
+          0
+        ],
+        "vae": [
+          "27",
+          0
+        ],
+        "image": [
+          "21",
+          0
+        ],
+        "width": 896,
+        "height": 512
+      }
+    }
+  }
+}

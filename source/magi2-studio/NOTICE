@@ -1,0 +1,45 @@
+MAGI-2 Preview Studio · Community integration
+
+Powered by Stability AI
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
+
+The above applies to the separately downloaded Stable Audio Open 1.0 audio decoder.
+The decoder weights are not bundled or modified by Studio.
+Full terms are included in licenses/Stability-AI-Community-License.txt.
+
+Studio builds on the Apache-2.0 MAGI-2 Preview project by Sand AI.
+ComfyUI is developed by Comfy Org and contributors under GPL-3.0.
+The native nodes and example graphs are based on Colnb83/comfyui-magi2-native
+and neural-dreamer/comfyui-nd-magi2-offload, under the Apache License, Version 2.0.
+See licenses/Apache-2.0.txt and licenses/ND-NOTICE.txt.
+Changes in examples include node layout, Chinese titles, example inputs,
+model filenames, presets, preview/portrait configuration and memory release.
+See docs/credits.md for source URLs, revisions, and additional software notices.
+This is an independent community tool. It does not include MAGI-2 482B.
+
+The experimental Stream integration adapts the eight-step schedule and
+grouped-weight convention from feifeibear/MAGI-2-Preview-Distill.
+Studio supplies a separate ComfyUI patcher and does not overwrite the base.
+See licenses/Distill-NOTICE.txt and licenses/Distill-Apache-2.0.txt.
+
+Studio INT8 uses the independent HiddenSwitch installable fork of ComfyUI
+at bbd354d4a59212c8a725d03437cf9ea38a0f390e, GPL-3.0-or-later.
+The INT8 editable workflow adaptations and their graph generator are
+provided under GPL-3.0-or-later. Source files and licenses are included.
+See licenses/INT8-NOTICE.txt and licenses/ComfyUI-GPL.txt.
+The model index is from appmana/MAGI-2-preview-int8, revision
+14bd09837669a3921cb4c7d530ab5c20085d4097. It contains names, not tensors.
+
+The optional Compact edition includes the generic FITQ decoder subset
+from IHaBiS02/ComfyUI-FITQ 95edf93c6fabf33ed35f10fdfb5ef141dcad0359.
+The decoder is private to this package. Public re-exports and the
+encoder are omitted. Attribution, Apache-2.0 and additional notices are
+in extensions/preview_fitq/fitq_comfy/LICENSE and NOTICE. The dedicated
+Preview loader, expert-bank mapping and optional fast inverse are
+Studio adaptations. Compact workflow adaptations are derived from the
+ND Preview examples, with revised model loader and refiner release.
+
+The optional INT4 expert-storage lab is distributed as source in the G16
+kit, with its own NOTICE.md and licenses. It is disabled for ordinary
+INT8 runs. Compiled CPU libraries and converted checkpoints are generated
+locally and are not distributed in the Studio release.

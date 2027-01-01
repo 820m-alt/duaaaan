@@ -1,0 +1,68 @@
+[
+  {
+    "path": "diffusion_models/magi2_preview_nvfp4_comfy.safetensors",
+    "bytes": 71829599560,
+    "sha256": "7ab1f8107d1a1bffd7b12cf01cf42c06f9f22eb4d61c24d4a621ef7ee06dfd68",
+    "repo": "NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy",
+    "revision": "11b90a95d15aeb05242c60d7513a9c83e95f986e",
+    "file": "comfyui/diffusion_models/magi2_preview_nvfp4_comfy.safetensors",
+    "refiner": false,
+    "alternate": {
+      "repo": "colinb83/MAGI-2-preview-NVFP4",
+      "revision": "adf7f8bee06777687fe63f33b40f98179e11b5d1",
+      "file": "comfyui/diffusion_models/magi2_preview_nvfp4_comfy.safetensors"
+    }
+  },
+  {
+    "path": "text_encoders/qwen3.5-27b-magi2-preview-nvfp4.safetensors",
+    "bytes": 16245589888,
+    "sha256": "129a58cb29b8f89ea8bc64daf508d8e45d0b7b8dd9a0363bc7d7a99e0834be96",
+    "repo": "NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy",
+    "revision": "11b90a95d15aeb05242c60d7513a9c83e95f986e",
+    "file": "comfyui/text_encoders/qwen3.5-27b-magi2-preview-nvfp4.safetensors",
+    "refiner": false
+  },
+  {
+    "path": "vae/stable-audio-open-1_magi2-preview_audio_vae.safetensors",
+    "bytes": 4853889016,
+    "sha256": "7b20458a071231aaf32613b6fbc7945f28f34dbba4f295bb49bad56f5f66b57e",
+    "repo": "NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy",
+    "revision": "11b90a95d15aeb05242c60d7513a9c83e95f986e",
+    "file": "comfyui/vae/stable-audio-open-1_magi2-preview_audio_vae.safetensors",
+    "refiner": false,
+    "alternate": {
+      "repo": "sand-ai/MAGI-2-preview",
+      "revision": "2dea51b64db47ee5b4402d36fd90829a0c58913b",
+      "file": "stable-audio-open-1.0/model.safetensors",
+      "ms_commit": "e8e38656cc74e74cb2edd28af36407f886fbcc56"
+    }
+  },
+  {
+    "path": "vae/wan2.2_vae.safetensors",
+    "bytes": 1409400960,
+    "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+    "repo": "NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy",
+    "revision": "11b90a95d15aeb05242c60d7513a9c83e95f986e",
+    "file": "comfyui/vae/wan2.2_vae.safetensors",
+    "refiner": false,
+    "alternate": {
+      "repo": "Comfy-Org/Wan-2.2",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "file": "split_files/vae/wan2.2_vae.safetensors"
+    }
+  },
+  {
+    "path": "diffusion_models/magi2_refiner.safetensors",
+    "bytes": 13484643888,
+    "sha256": "d28095e53e82557d8eae046e4a034455ecc9b8af3ce42c02873db8e30b2efc07",
+    "repo": "NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy",
+    "revision": "11b90a95d15aeb05242c60d7513a9c83e95f986e",
+    "file": "comfyui/diffusion_models/magi2_refiner.safetensors",
+    "refiner": true,
+    "alternate": {
+      "repo": "colinb83/MAGI-2-preview-NVFP4",
+      "revision": "adf7f8bee06777687fe63f33b40f98179e11b5d1",
+      "file": "comfyui/diffusion_models/magi2_refiner.safetensors"
+    }
+  }
+]

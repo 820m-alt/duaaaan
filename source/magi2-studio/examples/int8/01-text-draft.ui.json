@@ -1,0 +1,861 @@
+{
+  "id": "c4fd0fda-c988-5aec-92d7-2ff2d52a48b3",
+  "revision": 0,
+  "last_node_id": 26,
+  "last_link_id": 18,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "title": "INT8 主模型 · 选择分片索引",
+      "pos": [
+        45,
+        55
+      ],
+      "size": [
+        368,
+        141
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3,
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "magi2_preview_int8_convrot.safetensors.index.json",
+        "default"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 4,
+      "type": "EmptyMagi2Latent",
+      "title": "画面尺寸与时长",
+      "pos": [
+        469,
+        830
+      ],
+      "size": [
+        368,
+        188
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            11
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyMagi2Latent"
+      },
+      "widgets_values": [
+        480,
+        272,
+        2.0,
+        1
+      ],
+      "color": "#274636",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 7,
+      "type": "KSamplerSelect",
+      "title": "UniPC Flow",
+      "pos": [
+        893,
+        590
+      ],
+      "size": [
+        368,
+        112
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            9
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "uni_pc_flow"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 8,
+      "type": "RandomNoise",
+      "title": "固定种子",
+      "pos": [
+        893,
+        760
+      ],
+      "size": [
+        368,
+        130
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            7
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "color": "#274636",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 10,
+      "type": "VAELoader",
+      "title": "Turbo 视频解码器",
+      "pos": [
+        1317,
+        850
+      ],
+      "size": [
+        368,
+        117
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "magi2_turbo_vae.safetensors"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 25,
+      "type": "CLIPLoader",
+      "title": "Qwen 3.5 · INT8 文本",
+      "pos": [
+        45,
+        290
+      ],
+      "size": [
+        368,
+        154
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1,
+            2
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3.5_27b_int8_convrot.safetensors",
+        "magi2",
+        "default"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 26,
+      "type": "CheckpointLoaderSimple",
+      "title": "Stable Audio · 音频检查点",
+      "pos": [
+        1317,
+        1080
+      ],
+      "size": [
+        368,
+        154
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": null,
+          "slot_index": 0
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": null,
+          "slot_index": 1
+        },
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            15
+          ],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CheckpointLoaderSimple"
+      },
+      "widgets_values": [
+        "stable-audio-open-1.0.safetensors"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 2,
+      "type": "CLIPTextEncode",
+      "title": "镜头描述",
+      "pos": [
+        469,
+        360
+      ],
+      "size": [
+        368,
+        390
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。"
+      ],
+      "color": "#274636",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 3,
+      "type": "CLIPTextEncode",
+      "title": "反向描述",
+      "pos": [
+        469,
+        50
+      ],
+      "size": [
+        368,
+        239
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "subtitles, watermark, static frames, distorted objects, heavy blur, camera shake, audio clipping, electronic buzz, music"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 6,
+      "type": "BasicScheduler",
+      "title": "预览步数",
+      "pos": [
+        893,
+        55
+      ],
+      "size": [
+        368,
+        161
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicScheduler"
+      },
+      "widgets_values": [
+        "flow_unipc",
+        8,
+        1.0
+      ],
+      "color": "#274636",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 5,
+      "type": "LTXVDualCFGGuider",
+      "title": "画面与声音引导",
+      "pos": [
+        893,
+        302
+      ],
+      "size": [
+        368,
+        207
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 5
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVDualCFGGuider"
+      },
+      "widgets_values": [
+        5.0,
+        7.0
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 9,
+      "type": "SamplerCustomAdvanced",
+      "title": "音画联合采样",
+      "pos": [
+        1317,
+        322
+      ],
+      "size": [
+        368,
+        204
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 7
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 8
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 9
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 10
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            12,
+            14
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 11,
+      "type": "VAEDecode",
+      "title": "解码视频",
+      "pos": [
+        1741,
+        440
+      ],
+      "size": [
+        368,
+        124
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 12
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            16
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 12,
+      "type": "VAEDecodeAudio",
+      "title": "解码音频",
+      "pos": [
+        1741,
+        720
+      ],
+      "size": [
+        368,
+        124
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 14
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            17
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecodeAudio"
+      },
+      "widgets_values": [],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 13,
+      "type": "CreateVideo",
+      "title": "音画合成",
+      "pos": [
+        2165,
+        440
+      ],
+      "size": [
+        368,
+        238
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 16
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        12.5,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    },
+    {
+      "id": 14,
+      "type": "SaveVideo",
+      "title": "保存 MP4",
+      "pos": [
+        2589,
+        366
+      ],
+      "size": [
+        368,
+        410
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "PreviewStudio/INT8/01-text-draft",
+        "mp4",
+        "auto",
+        "auto"
+      ],
+      "color": "#2b394a",
+      "bgcolor": "#141d26"
+    }
+  ],
+  "links": [
+    [
+      1,
+      25,
+      0,
+      2,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      25,
+      0,
+      3,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      1,
+      0,
+      6,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      1,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      2,
+      0,
+      5,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      3,
+      0,
+      5,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      7,
+      8,
+      0,
+      9,
+      0,
+      "NOISE"
+    ],
+    [
+      8,
+      5,
+      0,
+      9,
+      1,
+      "GUIDER"
+    ],
+    [
+      9,
+      7,
+      0,
+      9,
+      2,
+      "SAMPLER"
+    ],
+    [
+      10,
+      6,
+      0,
+      9,
+      3,
+      "SIGMAS"
+    ],
+    [
+      11,
+      4,
+      0,
+      9,
+      4,
+      "LATENT"
+    ],
+    [
+      12,
+      9,
+      0,
+      11,
+      0,
+      "LATENT"
+    ],
+    [
+      13,
+      10,
+      0,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      14,
+      9,
+      0,
+      12,
+      0,
+      "LATENT"
+    ],
+    [
+      15,
+      26,
+      2,
+      12,
+      1,
+      "VAE"
+    ],
+    [
+      16,
+      11,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      17,
+      12,
+      0,
+      13,
+      1,
+      "AUDIO"
+    ],
+    [
+      18,
+      13,
+      0,
+      14,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.42,
+      "offset": [
+        35,
+        35
+      ]
+    },
+    "studio": {
+      "name": "雪林 · 文生试跑",
+      "edition": "int8",
+      "source": "HiddenSwitch ComfyUI bbd354d4a59212c8a725d03437cf9ea38a0f390e, GPL-3.0-or-later",
+      "changes": "Studio Job mapping, node IDs, portrait mode, templates, editable Chinese layout and diagnostics."
+    }
+  },
+  "version": 0.4
+}

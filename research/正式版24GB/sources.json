@@ -1,0 +1,1042 @@
+{
+  "schema": 1,
+  "comfyui": {
+    "repo": "Comfy-Org/ComfyUI",
+    "version": "v0.50.0",
+    "revision": "908b255d84823bcd8449ce149bdd1ef3706a6490"
+  },
+  "engines": {
+    "mamad": {
+      "repo": "mamad8c/ComfyUI-MAGI2-Mamad",
+      "revision": "3d935c918392c71fdb098dbc1f1b3e1431da1ab6",
+      "api": "workflows/api/magi2_home_t2v_api.json",
+      "ui": "workflows/magi2_home_t2v.json",
+      "api_sha256": "c158d7045d2616fe17fdcb01e3b613968940a6203cc0309862183e7771e5f8b4",
+      "ui_sha256": "2fed462f26573d38327b1afd5448dcd9312990ec4f0c2302529eb1639941ef36"
+    },
+    "alisson": {
+      "repo": "alisson-anjos/MAGI-2-ComfyUI",
+      "revision": "ff1651ba0ff699a66b2719bc91eee39fe4ee9bf3",
+      "api": "examples/t2v_clean_api.json",
+      "ui": "examples/t2v_clean.json",
+      "api_sha256": "0602803014cfdd0a2c4717ddcea52a02f5a200d330fedd1edd7cfa2d93723a62",
+      "ui_sha256": "efdb1647ca8982466dd78a7594d6bdb3d9977795f410b95e8b3a0d454c4dc0ad"
+    },
+    "tela": {
+      "repo": "sfumato-ai/tela",
+      "revision": "98308fc8e1dab686b26a53da081a8b7abd69039a"
+    }
+  },
+  "profiles": {
+    "mamad158": {
+      "engine": "mamad",
+      "groups": [
+        "mamad158",
+        "text27",
+        "wan",
+        "ear_mamad"
+      ],
+      "bytes": 338265272121,
+      "free_gb_target": 370,
+      "evidence": "作者有实卡 16 步记录"
+    },
+    "mamad-mix": {
+      "engine": "mamad",
+      "groups": [
+        "qtip15",
+        "text27",
+        "wan",
+        "ear_mamad"
+      ],
+      "bytes": 133365839009,
+      "free_gb_target": 175,
+      "evidence": "作者记录为 QTIP 类别，未明确此文件的同条件耗时"
+    },
+    "mamad-q2": {
+      "engine": "mamad",
+      "groups": [
+        "qtip2",
+        "text27",
+        "wan",
+        "ear_mamad"
+      ],
+      "bytes": 157525030585,
+      "free_gb_target": 200,
+      "evidence": "作者记录为 QTIP 类别，未明确此文件的同条件耗时"
+    },
+    "turbo-mix": {
+      "engine": "alisson",
+      "groups": [
+        "qtip15",
+        "text27",
+        "tokenizer",
+        "processor",
+        "stats",
+        "turbo",
+        "ear_alisson"
+      ],
+      "bytes": 132407856437,
+      "free_gb_target": 170,
+      "evidence": "Alisson 节点参数验证，待 24 GB 整片实测"
+    },
+    "turbo-q2": {
+      "engine": "alisson",
+      "groups": [
+        "qtip2",
+        "text27",
+        "tokenizer",
+        "processor",
+        "stats",
+        "turbo",
+        "ear_alisson"
+      ],
+      "bytes": 156567048013,
+      "free_gb_target": 195,
+      "evidence": "Alisson 节点参数验证，待 24 GB 整片实测"
+    },
+    "tela-exl3": {
+      "engine": "tela",
+      "groups": [
+        "tela_exl3",
+        "text27",
+        "tokenizer",
+        "turbo",
+        "ear_mamad"
+      ],
+      "bytes": 188844121378,
+      "free_gb_target": 225,
+      "evidence": "作者在 RTX PRO 6000 上限制显存，未证实物理 24 GB 全流程"
+    },
+    "tela-nvfp4": {
+      "engine": "tela",
+      "groups": [
+        "tela_nvfp4",
+        "text27",
+        "tokenizer",
+        "turbo",
+        "ear_mamad"
+      ],
+      "bytes": 299474270144,
+      "free_gb_target": 340,
+      "evidence": "作者在 RTX PRO 6000 上限制显存，未证实物理 24 GB 全流程"
+    }
+  },
+  "groups": {
+    "mamad158": [
+      {
+        "repo": "Mamad8/MAGI-2-experts-1-2-4-bit",
+        "revision": "0a5f83eb31ea4a8ac06aff92d7aec9d7d384ea66",
+        "file": "magi2_1-2-4bit.safetensors",
+        "bytes": 318010491136,
+        "sha256": "34721ce44ca49d72913468f2d4937c2d460accc0526b309e2730c57ba3067916",
+        "path": "diffusion_models/magi2_1-2-4bit.safetensors"
+      }
+    ],
+    "qtip15": [
+      {
+        "repo": "Alissonerdx/MAGI-2-ComfyUI",
+        "revision": "779c34e843616c5d485be68ba2c516f01a937bb0",
+        "file": "magi2_qtip_15_mix.safetensors",
+        "bytes": 113111058024,
+        "sha256": "fbfdf9f0b21447e9c88a08aa9744eb0f328697b619ae06d1ca29df98b67e9e74",
+        "path": "diffusion_models/magi2_qtip_15_mix.safetensors"
+      }
+    ],
+    "qtip2": [
+      {
+        "repo": "Alissonerdx/MAGI-2-ComfyUI",
+        "revision": "779c34e843616c5d485be68ba2c516f01a937bb0",
+        "file": "magi2_qtip_2bit.safetensors",
+        "bytes": 137270249600,
+        "sha256": "b04a9b47def13389c554f50eee032012e999ada9c9e2eada3140543764373eb2",
+        "path": "diffusion_models/magi2_qtip_2bit.safetensors"
+      }
+    ],
+    "text27": [
+      {
+        "repo": "Alissonerdx/MAGI-2-ComfyUI",
+        "revision": "779c34e843616c5d485be68ba2c516f01a937bb0",
+        "file": "qwen3.5_27b_w4a8_int.safetensors",
+        "bytes": 18253926187,
+        "sha256": "418b9f9d3cf36605cb4c2b25449d2e8dc68c3f8ea404d7acbf0622a75dd9c9cb",
+        "path": "text_encoders/qwen3.5_27b_w4a8_int.safetensors"
+      }
+    ],
+    "stats": [
+      {
+        "repo": "Alissonerdx/MAGI-2-ComfyUI",
+        "revision": "779c34e843616c5d485be68ba2c516f01a937bb0",
+        "file": "audio_latent_stats.safetensors",
+        "bytes": 672,
+        "sha256": "5a8b278f115f7dc8e4ef2a3a6b3e49037e380383d6c8f2d9e715eaa44098ff2d",
+        "path": "diffusion_models/audio_latent_stats.safetensors"
+      }
+    ],
+    "wan": [
+      {
+        "repo": "Comfy-Org/Wan-2.2",
+        "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+        "file": "split_files/vae/wan2.2_vae.safetensors",
+        "bytes": 1409400960,
+        "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+        "path": "vae/wan2.2_vae.safetensors"
+      }
+    ],
+    "ear_mamad": [
+      {
+        "repo": "earlab/EAR_VAE",
+        "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+        "file": "pretrained_weight/ear_vae_44k.pyt",
+        "bytes": 591453838,
+        "sha256": "0362dc7e96566869747dbe079b0a6d71c090b0a3a5d5077779e7be17c096d9d5",
+        "path": "magi2/ear_vae.pyt"
+      }
+    ],
+    "ear_alisson": [
+      {
+        "repo": "earlab/EAR_VAE",
+        "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+        "file": "pretrained_weight/ear_vae_44k.pyt",
+        "bytes": 591453838,
+        "sha256": "0362dc7e96566869747dbe079b0a6d71c090b0a3a5d5077779e7be17c096d9d5",
+        "path": "vae/ear_vae/pretrained_weight/ear_vae_44k.pyt"
+      },
+      {
+        "repo": "earlab/EAR_VAE",
+        "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+        "file": "config.json",
+        "bytes": 890,
+        "sha256": "c4676a825e94312ea7ac267457e69afb8da9f9f397dfc7c478d5d07deaac7b1d",
+        "path": "vae/ear_vae/config.json"
+      },
+      {
+        "repo": "earlab/EAR_VAE",
+        "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+        "file": "config/model_config.json",
+        "bytes": 665,
+        "sha256": "ef19bcb81717fe1c924316419fc5a7040651e8e3ca47b6e17e29241b6bb36303",
+        "path": "vae/ear_vae/config/model_config.json"
+      },
+      {
+        "repo": "earlab/EAR_VAE",
+        "revision": "5950873f1bca6d105fb873af8b68f43b05380093",
+        "file": "config/ear_vae_v2.json",
+        "bytes": 666,
+        "sha256": "7797e3d5e7560487690987a0a52e3b2c715ba44dad6caca61ff8d920b93b8ba8",
+        "path": "vae/ear_vae/config/ear_vae_v2.json"
+      }
+    ],
+    "turbo": [
+      {
+        "repo": "sand-ai/MAGI-2-TurboVAED",
+        "revision": "e71461270f40d2d3f0105961213ba959e06d668b",
+        "file": "config.json",
+        "bytes": 700,
+        "sha256": "5d0a43babc4e07a02409e407d58dac17b53fbab8f963fa9da981eaa2e5925c90",
+        "path": "vae/turbo_vae/config.json"
+      },
+      {
+        "repo": "sand-ai/MAGI-2-TurboVAED",
+        "revision": "e71461270f40d2d3f0105961213ba959e06d668b",
+        "file": "model.safetensors",
+        "bytes": 428501176,
+        "sha256": "7cb0c2478cbfa51d34634a290cbb17b4f8225708370d0f21d3f468d20c542b94",
+        "path": "vae/turbo_vae/model.safetensors"
+      }
+    ],
+    "tokenizer": [
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "tokenizer.json",
+        "bytes": 12807982,
+        "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+        "path": "text_encoders/Qwen3.5-27B/tokenizer.json"
+      }
+    ],
+    "processor": [
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "chat_template.jinja",
+        "bytes": 7756,
+        "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+        "path": "text_encoders/Qwen3.5-27B/chat_template.jinja"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "config.json",
+        "bytes": 4134,
+        "sha256": "f8d190c5b89c1521220f935d2567a587d6e291ed69066a45a106560b05a2174c",
+        "path": "text_encoders/Qwen3.5-27B/config.json"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "generation_config.json",
+        "bytes": 244,
+        "sha256": "303aba891d66ab63908a7b3cc9163bcb835fdf8b9f6301c73216f3f1eb3992dd",
+        "path": "text_encoders/Qwen3.5-27B/generation_config.json"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "merges.txt",
+        "bytes": 3353259,
+        "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+        "path": "text_encoders/Qwen3.5-27B/merges.txt"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "preprocessor_config.json",
+        "bytes": 390,
+        "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "path": "text_encoders/Qwen3.5-27B/preprocessor_config.json"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "tokenizer_config.json",
+        "bytes": 16710,
+        "sha256": "316230d6a809701f4db5ea8f8fc862bc3a6f3229c937c174e674ff3ca0a64ac8",
+        "path": "text_encoders/Qwen3.5-27B/tokenizer_config.json"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "video_preprocessor_config.json",
+        "bytes": 385,
+        "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+        "path": "text_encoders/Qwen3.5-27B/video_preprocessor_config.json"
+      },
+      {
+        "repo": "Qwen/Qwen3.5-27B",
+        "revision": "81a287ca484a5e71148f5beb7f367bb5286d70f9",
+        "file": "vocab.json",
+        "bytes": 6722759,
+        "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "path": "text_encoders/Qwen3.5-27B/vocab.json"
+      }
+    ],
+    "wan_i2v": [
+      {
+        "repo": "Wan-AI/Wan2.2-TI2V-5B",
+        "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
+        "file": "Wan2.2_VAE.pth",
+        "bytes": 2818839170,
+        "sha256": "20eb789667fa5e60e7516bf509512f6cb61f01b0aa0695eadaea930c13892b36",
+        "path": "vae/Wan2.2_VAE.pth"
+      }
+    ],
+    "tela_exl3": [
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model.safetensors.index.json",
+        "bytes": 145925,
+        "sha256": "a0bba73c82026051d394a02a0ad2eb809259f0b5964b05dedd7793684962627c",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model.safetensors.index.json"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "config.json",
+        "bytes": 770,
+        "sha256": "0cfe996fb700ef6d06817647d205a61f510d694aeaf301327d222cf0b418f478",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/config.json"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "audio_latent_stats.safetensors",
+        "bytes": 672,
+        "sha256": "5a8b278f115f7dc8e4ef2a3a6b3e49037e380383d6c8f2d9e715eaa44098ff2d",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/audio_latent_stats.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00001-of-00041.safetensors",
+        "bytes": 525632448,
+        "sha256": "ffe872ea7036a7a24dcf7ce0fafd67fdeac1d064a0a7f9dd7c35e2261261cb8e",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00001-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00002-of-00041.safetensors",
+        "bytes": 1265399964,
+        "sha256": "48118ee9675214a8f3046a432988562835d97eb4ae6244d5ee1e2b2431fd1025",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00002-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00003-of-00041.safetensors",
+        "bytes": 1265399964,
+        "sha256": "098748a1eacd3390983c2ed1045f163973537dc91d7168da469438dd9049be93",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00003-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00004-of-00041.safetensors",
+        "bytes": 5807422424,
+        "sha256": "834b6fe54448ac59e555257da384015899d077d85e149bb3e7db2c03b24070f2",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00004-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00005-of-00041.safetensors",
+        "bytes": 5807422424,
+        "sha256": "331c9b39d93653717c3defbfab87dae6cc0dbbcf398afb0d251b80258be63f07",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00005-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00006-of-00041.safetensors",
+        "bytes": 5807422424,
+        "sha256": "80ca31168213b04da12f760da3aea5e78507789406f9e51ce739669321eb6911",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00006-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00007-of-00041.safetensors",
+        "bytes": 5807422424,
+        "sha256": "ace75ed52c70766a9905751790fe4e0d3670b0e4d51e22f954e4e4f63930e524",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00007-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00008-of-00041.safetensors",
+        "bytes": 4196809688,
+        "sha256": "6d5d306238a58f52dee9bf77cf78a4f38be02912adffaad3ca3c869e89dd5cae",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00008-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00009-of-00041.safetensors",
+        "bytes": 4196809688,
+        "sha256": "5f0acabdc42e95eb463136bec02b3cd50ad5f0aa0a86cb30f0899c2605514a4d",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00009-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00010-of-00041.safetensors",
+        "bytes": 4196809688,
+        "sha256": "cba1049fa249c88a90f678dd40842971462f874b67cabb5a037005726e239f79",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00010-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00011-of-00041.safetensors",
+        "bytes": 4196809688,
+        "sha256": "c94d75deee911cdce5b8b96c8317c31eee4b42ba1a18449559482d6d807867e9",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00011-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00012-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "781897db0fd38a10fb157b7d327cce34262bbecc981f1ec737c87b161ff8e353",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00012-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00013-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "0162a67ca350535fa6d8242f23cdf6b3b122685a14b9a7b34509c361fc729a4b",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00013-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00014-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "eadfd3a60f09476bbace10af436d0ef5345cceea78e5a84b803a070fad3be2c8",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00014-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00015-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "68980f9190ecf769f1474396c74d2220b1a221a0ab0610c82ca328dd38c084c5",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00015-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00016-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "660f3240648e1fb1183dcb75d86d8dbd6f67142b66d5582d0a1208ff33e3d5f9",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00016-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00017-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "907dcb92b78c0fd48316fd06ccbf809f8af2ab9869c8e8de1f629c99ac712bb3",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00017-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00018-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "bf7549ce4a192e6424a82aaa9713700ce06804519445c8fe92ea3c53be6db661",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00018-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00019-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "c8039ec398f82cf2b274e8362e8cd35ec7569edde276f3d9344735dcebf77598",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00019-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00020-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "fe77ea62a93f381d8a0cbe6efa3961575289d8fad632d07d7d973aa95b1519b3",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00020-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00021-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "727f33e4e4e6ab95250ef3bc0cfcfa18ae7898eec1cea2c8c573d8520e84c312",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00021-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00022-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "d8001c6a000d1df6331c08dd69f42bf078e076253572cebfe9ef547a050b8e61",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00022-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00023-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "cd6d413f23f212193cedda37861b40548c010c7bf977dd6794b98032408e6aa5",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00023-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00024-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "eb040a07c92feb36815bf8fa34e6e0e07dcfc857fa96d0a15d13bf60a12e746d",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00024-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00025-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "9c0dfe4c94271fad2a7bb44420befc6d8f5552a000a4a67c73a234fc0f264412",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00025-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00026-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "feaa763027c388fd7fdaa6f0d9d39c0b4dbb8a137ae2f7947e0988f3099465dc",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00026-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00027-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "387365f208edfa33dcbf8fbace6542789bb5d1d6b036df4361c1688aae77a92a",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00027-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00028-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "5cb53c4e199a682d7d0e286e414a0e74db533408daa0f3facc784062fec7440c",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00028-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00029-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "c431c115dd3f2a3925a41e82f67440429232836a43b6e5d175d5312428231196",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00029-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00030-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "81dc02b232f2659804766b66337a60f77b2c295f2e7db512074c31ced3fbf8da",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00030-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00031-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "1ccf3990c56b41ef2ce5fcf594f5852a775ddca26e75c79e377f5b34024357d7",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00031-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00032-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "98be86cb98a9ecd024ddff3acea9cda005aad350a4bfeef056ec118a0ad9486b",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00032-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00033-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "65e2d4e478a8075649b09942001648ca12a05c417ac7d7737b4933e37ec011c2",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00033-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00034-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "587288ca21de612f20fd565062b8576aa226db73b956636f316786a33dd592d9",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00034-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00035-of-00041.safetensors",
+        "bytes": 4196809728,
+        "sha256": "c35fc7d06b9f36a73fe7c04a6fcbd3c533de9c30f6e7caec29517f4b9454315a",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00035-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00036-of-00041.safetensors",
+        "bytes": 5807422464,
+        "sha256": "61d8d74a114ee7a98f8ff069cc1a1483d8b8cc6ede306ebe2b6786c0846202bf",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00036-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00037-of-00041.safetensors",
+        "bytes": 5807422464,
+        "sha256": "9bd2fcc0e2d8d89495b30d1f136cd43cf3809ee58c479d85148879d9e5c0bcc2",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00037-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00038-of-00041.safetensors",
+        "bytes": 5807422464,
+        "sha256": "390778e6ef9723cfddfadf4267309dd3342429e33810fab1918cd37a8d6ee1ca",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00038-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00039-of-00041.safetensors",
+        "bytes": 5807422464,
+        "sha256": "f2f7ed345c07a5b8e980bc3c580752c4fcb23f7693210f302e0f5a7831b92641",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00039-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00040-of-00041.safetensors",
+        "bytes": 1265399988,
+        "sha256": "455991562e61c676f3690d99e4bf0b1d1f67e2118a3b0262fc8daf128f630223",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00040-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-UD-EXL3-2.5",
+        "revision": "2aa6c132a1dfb74dad1031ad4d6ba48eac3b5b81",
+        "file": "model-00041-of-00041.safetensors",
+        "bytes": 1265399988,
+        "sha256": "5b63c49c670158823ffcb5332bf9e047033fc445170f96fafaf46695fbdabd21",
+        "path": "diffusion_models/MAGI-2-UD-EXL3-2.5/model-00041-of-00041.safetensors"
+      }
+    ],
+    "tela_nvfp4": [
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model.safetensors.index.json",
+        "bytes": 147835,
+        "sha256": "fb38ed091abcdc847f6e7c2535c5b7ff5438d667024397f15422f4638bab68fb",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model.safetensors.index.json"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "config.json",
+        "bytes": 770,
+        "sha256": "0cfe996fb700ef6d06817647d205a61f510d694aeaf301327d222cf0b418f478",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/config.json"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "audio_latent_stats.safetensors",
+        "bytes": 672,
+        "sha256": "5a8b278f115f7dc8e4ef2a3a6b3e49037e380383d6c8f2d9e715eaa44098ff2d",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/audio_latent_stats.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00001-of-00041.safetensors",
+        "bytes": 525632448,
+        "sha256": "30171b915b040039e9a3ae0d9358aeb853c136b4e1915d2c806ff250d242de4e",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00001-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00002-of-00041.safetensors",
+        "bytes": 1265399964,
+        "sha256": "965cd6136aca4bf126c541fea2a6902936bea0062f6b5d59edc9348aaeeb20e2",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00002-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00003-of-00041.safetensors",
+        "bytes": 1265399964,
+        "sha256": "48706b06a06e912a4ad77690aa558cdc74a2ec6a4a6c19f7de9e1c94fa059333",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00003-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00004-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "7026fc5cb1ac43f006aac1ec7f9b05fb8ed87dffc5e0701bf1ff4954c6db558a",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00004-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00005-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "b550549494cd37e637d37eec76b8e505a5bbe4a65c0804042076548ab3eccce4",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00005-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00006-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "3f35d13f1d702aa9d86dda12ec710a54604a278d047553cdb086af2490d99a60",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00006-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00007-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "8df1adc76acd6e3d0f6aa4c3e29d63608ea9402a978753e0222d68655a7a8600",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00007-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00008-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "014c3f395e29edde2e673119046718d2cda6c83c41a35698f93bd46ada11a975",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00008-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00009-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "b62cbec542a50572056434ff476aa78d5542c52e53e9ebafb39e64c2e4bf0445",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00009-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00010-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "b269ee3b76877174b099567ac43236e75f35f211839bd836517ff2a571c72514",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00010-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00011-of-00041.safetensors",
+        "bytes": 7627783258,
+        "sha256": "f2bd419560bf963a020eccf86e71ff7f8313ffc4711baa3c4df027e8f3a99dd9",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00011-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00012-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "0f1c0110c669333e79f0c17c7ddee2baa9d62112f7f73aeb516cf91afc2f91de",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00012-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00013-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "909d20f85b402ed210273a4a881b155c7621d22b7f85e2b51ec44b360d6e408d",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00013-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00014-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "33fe42a31a042307a06f213b8871a62ba2dd1e7edd3a5adb5f846eadf6713b65",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00014-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00015-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "30ee6d07a0ec9ec667e19a7c5af0d51a23295621f205f2d9ace93cdba7779b33",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00015-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00016-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "9fe4c3af430dc432d5a1491acc45f42b938402e48721a86a12e69e376972593e",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00016-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00017-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "fd9b9ba6af46d97b45af315997e60b9936cbe18f7b4cb22ee32275bb4e990ab5",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00017-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00018-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "4b442963759d6f25a0774c3e4679486d57a7a2ee8b6ce5ba19b93478fa6bbce5",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00018-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00019-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "d1a86989d6bb0c1dfbd7385e4d4dec483468539db05c9f1ef77593eb4608d3c1",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00019-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00020-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "479cffa2d9a5dbc88a2f00a7b9b86b11d4ab5e4d7cdd0273c0a072a7222035b9",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00020-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00021-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "18e83f3c445dfa787b257ae4e9e3e2bf78c60aa4a635ac72f9c4eb28a9f4fa9c",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00021-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00022-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "5926468992b26545b2be3cfa3ccf5a18b511cc1fbe7ed2de14d0cf3eec02ff57",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00022-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00023-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "4dca9af1ce6b6bf74ba21855cf7330c8abf60f7a9cec5ef5ba6e16ff01cea83f",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00023-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00024-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "6b073e05981f35fd953fab6c76152e577e051baec66c44121b7b486df61cbc95",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00024-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00025-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "e9e7ac6cb0bfede9bb9a52c4ec9ab877546cfaaf016fe785441de6e54c0f94f2",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00025-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00026-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "fc2d57d785d8c855c3b0772db61e4c1fc680d5b69d2eff355e93c921ecdfadef",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00026-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00027-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "e391357adfbec6576c8aee7b563226c4dad9e22bc0efacd986e4b473f16d6e8f",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00027-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00028-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "707e448e25864d23fd3db3ac1e412444329b8731f57bf34ae677f3cdafc364fc",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00028-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00029-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "476c18c670c3513ff6ede86786680da617bc4d1aef8b656028e0378b253dc42d",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00029-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00030-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "448c2a000b25af62a3b24bb182d883f2c9cd03d681e71a13d377b746c8ffce3c",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00030-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00031-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "fb0a2509428b352686a026f4c418dfa2132411d38d96b9122ad53e76f711b537",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00031-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00032-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "4559c882a81fb803a42216d97b93cb97ec20b9bac4cee4de330eb35888c598a7",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00032-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00033-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "533e8f77cfb7edb58a7e57eac6caa3fbc815467b234fd3d530c4249397b992c1",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00033-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00034-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "07aff80e9527034d3641a2c8462fbf82062c7357d84751d55ac45d165f50ddab",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00034-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00035-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "dca2bf0abf553b5987f47fc89540241339d27ac358cd68588555d9bddbf8b19e",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00035-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00036-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "e158aa0b197c657853918f1cfe93d925585c36876ccea4b6412270b9ce18660d",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00036-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00037-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "5cd644ac29168399bc437a1a7faa68733027d9fac44b2dfba1fc0dc23fc06319",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00037-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00038-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "58a3ccf003210341cff3ba64bcf8f7f947707b58a6c819efabaad8f25ca8fd50",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00038-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00039-of-00041.safetensors",
+        "bytes": 7627783306,
+        "sha256": "96d7dcb03ee0fa71cfe2b3cf9c11798bfdc7c67d5d73449e3361ce935bca978d",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00039-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00040-of-00041.safetensors",
+        "bytes": 1265399988,
+        "sha256": "b4ecefe2e943dadc1cca695a9314ac3d71ee4acdb803ddcc32211d1cbbfd417b",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00040-of-00041.safetensors"
+      },
+      {
+        "repo": "sfumato-ai/MAGI-2-Dynamic-NVFP4",
+        "revision": "58ed563375faf10e0d5724ba457027ebf7ea0d22",
+        "file": "model-00041-of-00041.safetensors",
+        "bytes": 1265399988,
+        "sha256": "f994ef87315f54fc1dcace7cb3b5fa98849b72d6ddc270da046314936e2744db",
+        "path": "diffusion_models/MAGI-2-Dynamic-NVFP4/model-00041-of-00041.safetensors"
+      }
+    ]
+  }
+}

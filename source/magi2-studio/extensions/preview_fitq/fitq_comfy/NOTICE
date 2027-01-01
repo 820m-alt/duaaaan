@@ -1,0 +1,46 @@
+comfyui-fitq
+Copyright 2026 IHaBiS02 / comfyui-fitq contributors
+
+Includes or derived from FITQ by Morrowmake (https://github.com/Morrowmake/fitq),
+Apache-2.0 / CC-BY-4.0:
+
+- FITQ 1.0 & 2.0 Format Specifications & Conformance Test Vectors:
+  Copyright (c) 2026 Morrowmake.
+  License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Source: https://github.com/Morrowmake/fitq/blob/main/FORMAT.md
+          https://github.com/Morrowmake/fitq/tree/main/vectors_v2
+  Adaptations: FITQ 1.0 (t2..t6) and FITQ 2.0 (fq0p5..fq6) codec constants,
+  ring/tile layout rules, normative Block-128 A8 quantization, Container v2
+  schema, section 6.8 conformance vectors, and v2 conformance vectors adapted
+  for ComfyUI / PyTorch.
+
+- FITQ 1.0 & 2.0 Reference Decoder, Converter, Budget Solver & Kernel Implementation:
+  Copyright (c) 2026 Morrowmake.
+  License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Source: https://github.com/Morrowmake/fitq
+  Adaptations: Standalone ComfyUI custom node, NVRTC SM80/SM86+ FITQ 1.0 & 2.0
+  CUDA kernels (including zero-centre INT8 SWAR & Block-128 A8), GPU
+  tail-biting trellis encoders (low-beam warp-bitonic and high-beam histogram
+  Top-K + Pass-1 ancestor forward-propagation, single and multi-start),
+  standalone Container v2 sharded safetensors verifier/reader, Triton
+  lower-triangle SYRK (syrk.py, ported and adapted from fitq/convert/syrk.py),
+  batched reverse Cholesky and H_out helpers (ldlq.py), one- and two-sided
+  wavefront Block LDLQ, 2-point sensitivity DP + boundary-swap bit-budget
+  allocator (inspired by fitq/budget/solver.py), and SnapRef bridge.
+
+Includes adaptations from the following third-party Apache-2.0 works:
+
+- Comfy-Org/comfy-kitchen:
+  Copyright (c) 2025 Comfy Org.
+  License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Source: https://github.com/Comfy-Org/comfy-kitchen
+  Adaptations: W4A8/W3A8/W5A8/W6A8 codebook / 2-step ALS / +/-1 ULP FP8 e4m3fn
+  scale search in scripts/quantize_w4a8_ldlq.py, Regular Hadamard ConvRot
+  helper in scripts/quantize_int8_convrot_ldlq.py, and DLPack wrapper idiom in
+  fitq_comfy/cuda_rt.py.
+
+- city96/ComfyUI-GGUF:
+  License: Apache-2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+  Source: https://github.com/city96/ComfyUI-GGUF
+  Adaptations: GGUF model loader helper (_load_gguf_model) in
+  scripts/benchmark_minimax_h3_compare.py.

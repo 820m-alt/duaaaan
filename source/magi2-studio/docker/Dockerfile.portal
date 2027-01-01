@@ -1,0 +1,20 @@
+# Portable UI + queue + workflow-export target. No inference engine or weights.
+FROM python:3.12-slim
+ARG EDITION=pro
+ENV MAGI_HOME=/data WEIGHTS_DIR=/weights MAGI_READONLY=1 PORT=6006 \
+    PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /root/magi2-studio
+COPY backend/requirements.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt
+COPY backend/ ./backend/
+COPY tools/ ./tools/
+COPY resources/ ./resources/
+COPY examples/ ./examples/
+COPY frontend/dist ./frontend/dist
+COPY licenses/ ./licenses/
+COPY NOTICE ./
+COPY studio ./
+RUN test -e frontend/dist/index.html && chmod +x ./studio && mkdir -p /data /weights && echo "$EDITION" > edition.txt
+EXPOSE 6006
+ENTRYPOINT ["./studio"]
+CMD ["serve","--web","--portal"]

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。",
+    "image": null,
+    "preset": "draft",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 42,
+    "name": "24G · 雪林 · 文生试跑",
+    "guidance_video": 5,
+    "guidance_audio": 7,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 2.0
+  }
+}

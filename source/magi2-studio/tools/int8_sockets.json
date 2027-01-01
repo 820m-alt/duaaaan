@@ -1,0 +1,274 @@
+{
+  "UNETLoader": {
+    "input": {
+      "unet_name": "COMBO",
+      "weight_dtype": "COMBO"
+    },
+    "output": [
+      "MODEL"
+    ],
+    "name": [
+      "MODEL"
+    ]
+  },
+  "CLIPLoader": {
+    "input": {
+      "clip_name": "COMBO",
+      "type": "COMBO",
+      "device": "COMBO"
+    },
+    "output": [
+      "CLIP"
+    ],
+    "name": [
+      "CLIP"
+    ]
+  },
+  "VAELoader": {
+    "input": {
+      "vae_name": "COMBO"
+    },
+    "output": [
+      "VAE"
+    ],
+    "name": [
+      "VAE"
+    ]
+  },
+  "CheckpointLoaderSimple": {
+    "input": {
+      "ckpt_name": "COMBO"
+    },
+    "output": [
+      "MODEL",
+      "CLIP",
+      "VAE"
+    ],
+    "name": [
+      "MODEL",
+      "CLIP",
+      "VAE"
+    ]
+  },
+  "CLIPTextEncode": {
+    "input": {
+      "text": "STRING",
+      "clip": "CLIP"
+    },
+    "output": [
+      "CONDITIONING"
+    ],
+    "name": [
+      "CONDITIONING"
+    ]
+  },
+  "Magi2ImageToVideo": {
+    "input": {
+      "clip": "CLIP",
+      "prompt": "STRING",
+      "negative": "CONDITIONING",
+      "vae": "VAE",
+      "image": "IMAGE",
+      "width": "INT",
+      "height": "INT"
+    },
+    "output": [
+      "CONDITIONING",
+      "CONDITIONING"
+    ],
+    "name": [
+      "positive",
+      "negative"
+    ]
+  },
+  "EmptyMagi2Latent": {
+    "input": {
+      "width": "INT",
+      "height": "INT",
+      "seconds": "FLOAT",
+      "batch_size": "INT"
+    },
+    "output": [
+      "LATENT"
+    ],
+    "name": [
+      "LATENT"
+    ]
+  },
+  "KSamplerSelect": {
+    "input": {
+      "sampler_name": "COMBO"
+    },
+    "output": [
+      "SAMPLER"
+    ],
+    "name": [
+      "SAMPLER"
+    ]
+  },
+  "BasicScheduler": {
+    "input": {
+      "model": "MODEL",
+      "scheduler": "COMBO",
+      "steps": "INT",
+      "denoise": "FLOAT"
+    },
+    "output": [
+      "SIGMAS"
+    ],
+    "name": [
+      "SIGMAS"
+    ]
+  },
+  "RandomNoise": {
+    "input": {
+      "noise_seed": "INT"
+    },
+    "output": [
+      "NOISE"
+    ],
+    "name": [
+      "NOISE"
+    ]
+  },
+  "LTXVDualCFGGuider": {
+    "input": {
+      "model": "MODEL",
+      "positive": "CONDITIONING",
+      "negative": "CONDITIONING",
+      "video_cfg": "FLOAT",
+      "audio_cfg": "FLOAT"
+    },
+    "output": [
+      "GUIDER"
+    ],
+    "name": [
+      "GUIDER"
+    ]
+  },
+  "SamplerCustomAdvanced": {
+    "input": {
+      "noise": "NOISE",
+      "guider": "GUIDER",
+      "sampler": "SAMPLER",
+      "sigmas": "SIGMAS",
+      "latent_image": "LATENT"
+    },
+    "output": [
+      "LATENT",
+      "LATENT"
+    ],
+    "name": [
+      "output",
+      "denoised_output"
+    ]
+  },
+  "SaveVideo": {
+    "input": {
+      "video": "VIDEO",
+      "filename_prefix": "STRING",
+      "format": "COMFY_DYNAMICCOMBO_V3",
+      "codec": "COMFY_DYNAMICCOMBO_V3"
+    },
+    "output": [
+      "VIDEO"
+    ],
+    "name": [
+      "video"
+    ]
+  },
+  "VAEDecode": {
+    "input": {
+      "samples": "LATENT",
+      "vae": "VAE"
+    },
+    "output": [
+      "IMAGE"
+    ],
+    "name": [
+      "IMAGE"
+    ]
+  },
+  "VAEDecodeAudio": {
+    "input": {
+      "samples": "LATENT",
+      "vae": "VAE"
+    },
+    "output": [
+      "AUDIO"
+    ],
+    "name": [
+      "AUDIO"
+    ]
+  },
+  "CreateVideo": {
+    "input": {
+      "images": "IMAGE",
+      "fps": "FLOAT",
+      "audio": "AUDIO",
+      "bit_depth": "COMBO",
+      "color_space": "COMBO",
+      "chroma_subsampling": "COMBO",
+      "codec": "COMBO"
+    },
+    "output": [
+      "VIDEO"
+    ],
+    "name": [
+      "VIDEO"
+    ]
+  },
+  "LoadImage": {
+    "input": {
+      "image": "COMBO"
+    },
+    "output": [
+      "IMAGE",
+      "MASK"
+    ],
+    "name": [
+      "IMAGE",
+      "MASK"
+    ]
+  },
+  "Magi2RefinerLatent": {
+    "input": {
+      "samples": "LATENT",
+      "width": "INT",
+      "height": "INT"
+    },
+    "output": [
+      "LATENT"
+    ],
+    "name": [
+      "LATENT"
+    ]
+  },
+  "CFGGuider": {
+    "input": {
+      "model": "MODEL",
+      "positive": "CONDITIONING",
+      "negative": "CONDITIONING",
+      "cfg": "FLOAT"
+    },
+    "output": [
+      "GUIDER"
+    ],
+    "name": [
+      "GUIDER"
+    ]
+  },
+  "StudioAVProbe": {
+    "input": {
+      "latent": "LATENT"
+    },
+    "output": [
+      "IMAGE",
+      "AUDIO"
+    ],
+    "name": [
+      "IMAGE",
+      "AUDIO"
+    ]
+  }
+}

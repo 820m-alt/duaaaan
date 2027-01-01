@@ -1,0 +1,51 @@
+{
+  "file": "magi2-preview-s4-g16-lab-0.1.0.tar.gz",
+  "bytes": 197565,
+  "sha256": "01879a3a9960c031cb43748c24aa4207e44d175b335e2988d24557c0b0e90ed1",
+  "release_contents": 49,
+  "extracted_clean_directory": true,
+  "manifest_verified_before_and_after": true,
+  "tests_passed": 20,
+  "offline_projection_matches": true,
+  "cli_help": true,
+  "independent_build": true,
+  "no_model_files": true,
+  "loopback_registration": {
+    "registered": [
+      "Magi2PreviewS4PagedLoader",
+      "UNETLoader"
+    ],
+    "device": "cpu",
+    "startup_s": 42.09,
+    "mode": "check"
+  },
+  "loopback_stopped": true,
+  "synthetic": {
+    "source": "synthetic",
+    "io": "map",
+    "ok": true,
+    "device": "cpu",
+    "torch": "2.12.1+cpu",
+    "tokens": 128,
+    "token_chunk": 64,
+    "threads": 4,
+    "router_top_k": 6,
+    "original_head_views_match": true,
+    "reference_cpu_full_mm": true,
+    "relative_l2": 0.0,
+    "repeat_l2": 0.0,
+    "native_s": 8.476799226002186,
+    "paged_first_s": 5.742122008003207,
+    "paged_second_s": 5.348144316001708,
+    "peak_native_allocated": null,
+    "peak_paged_allocated": null,
+    "scope": "same restored INT8 values, one head, no clip or model quality claim"
+  },
+  "pending": [
+    "full checkpoint conversion",
+    "target x86-64",
+    "CUDA",
+    "real generated video",
+    "memory and cost on target"
+  ]
+}

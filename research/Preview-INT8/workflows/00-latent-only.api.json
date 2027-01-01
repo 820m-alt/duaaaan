@@ -1,0 +1,42 @@
+{
+  "prompt": {
+    "7": {
+      "class_type": "EmptyMagi2Latent",
+      "inputs": {
+        "width": 256,
+        "height": 160,
+        "seconds": 1.0,
+        "batch_size": 1
+      }
+    },
+    "8": {
+      "class_type": "LTXVSeparateAVLatent",
+      "inputs": {
+        "av_latent": [
+          "7",
+          0
+        ]
+      }
+    },
+    "9": {
+      "class_type": "SaveLatent",
+      "inputs": {
+        "samples": [
+          "8",
+          0
+        ],
+        "filename_prefix": "int8-test/video"
+      }
+    },
+    "10": {
+      "class_type": "SaveLatent",
+      "inputs": {
+        "samples": [
+          "8",
+          1
+        ],
+        "filename_prefix": "int8-test/audio"
+      }
+    }
+  }
+}

@@ -1,0 +1,75 @@
+# GPU runtime, Linux/amd64. Build with -f docker/Dockerfile.studio .
+ARG EDITION=pro
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS ui
+WORKDIR /build
+COPY frontend/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/index.html frontend/vite.config.js ./
+COPY frontend/src ./src
+COPY frontend/public ./public
+RUN npm run build
+
+FROM python:3.12-slim-bookworm AS torchenv
+ENV MAGI_HOME=/data MAGI_READONLY=1 WEIGHTS_DIR=/weights PORT=6006 \
+    PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    COMFY_DIR=/root/ComfyUI PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git build-essential ca-certificates ffmpeg libgl1 libglib2.0-0 libgomp1 libsndfile1 \
+    && apt-get clean && find /var/lib/apt/lists -type f -delete
+WORKDIR /root/magi2-studio
+# All editions share the CUDA and PyTorch layer. The INT8 fork gets its own dependencies.
+ENV PIP_NO_COMPILE=1 PIP_DEFAULT_TIMEOUT=90
+RUN python -m venv --system-site-packages .venv \
+    && .venv/bin/python -m pip install --no-cache-dir --no-compile --retries 8 \
+        'torch==2.12.1+cu130' 'torchvision==0.27.1+cu130' --index-url https://download.pytorch.org/whl/cu130
+FROM torchenv AS runtime
+COPY backend/requirements.txt ./backend/
+COPY resources/runtime.txt resources/comfy-0.46.0.txt ./resources/
+RUN .venv/bin/python -m pip install --no-cache-dir --no-compile --retries 8 \
+        -r backend/requirements.txt -r resources/runtime.txt -r resources/comfy-0.46.0.txt \
+    && .venv/bin/python -m pip check
+
+FROM runtime AS runtime-pro
+FROM runtime AS runtime-lite
+FROM runtime AS runtime-stream
+FROM runtime AS runtime-fitq
+
+FROM torchenv AS runtime-int8
+ENV INT8_VENV=/root/magi2-studio/.venv STUDIO_WEB_VENV=/root/magi2-studio/.web-venv
+COPY backend/requirements.txt ./backend/
+RUN python -m venv .web-venv \
+    && .web-venv/bin/python -m pip install --no-cache-dir --retries 8 \
+        -r backend/requirements.txt av==18.1.1 numpy==2.2.6 \
+    && .web-venv/bin/python -m pip check
+COPY resources/int8-cu130.txt ./resources/
+RUN echo 2.12.1 > .venv/.magi2-int8 \
+    && .venv/bin/python -m pip install --no-cache-dir --retries 8 hatchling -r resources/int8-cu130.txt \
+    && .venv/bin/python -m pip check
+
+FROM runtime-${EDITION} AS studio
+ARG EDITION=pro
+COPY scripts/setup_host.sh scripts/install_int8.sh ./scripts/
+COPY tools/studio_probe.py tools/stream_nodes.py tools/prepare_stream.py ./tools/
+COPY extensions/ ./extensions/
+RUN --mount=type=bind,source=vendor,target=/opt/studio-cache,readonly \
+    STUDIO_GIT_CACHE=/opt/studio-cache STUDIO_UI_LATER=1 PIP_NO_INDEX=1 bash scripts/setup_host.sh "$EDITION" \
+    && { [ "$EDITION" = int8 ] || cmp /root/ComfyUI/requirements.txt resources/comfy-0.46.0.txt; } \
+    && mkdir -p /weights /data
+COPY --from=ui /build/dist ./frontend/dist
+COPY frontend/public ./frontend/public
+COPY backend/ ./backend/
+COPY tools/ ./tools/
+COPY resources/ ./resources/
+COPY scripts/ ./scripts/
+COPY studio 00-开始使用-MAGI-2.ipynb ./
+COPY docs/ ./docs/
+COPY examples/ ./examples/
+COPY licenses/ ./licenses/
+COPY README.md NOTICE* ./
+COPY docker/entrypoint.sh /usr/local/bin/studio-entrypoint
+RUN chmod +x /usr/local/bin/studio-entrypoint ./studio scripts/*.sh
+VOLUME ["/data","/weights"]
+EXPOSE 6006
+HEALTHCHECK --start-period=60s --interval=30s --timeout=6s CMD python -c "import os,urllib.request as r; r.urlopen('http://127.0.0.1:'+os.environ['PORT']+'/healthz',timeout=4)"
+ENTRYPOINT ["/usr/local/bin/studio-entrypoint"]
+CMD ["serve","--web"]

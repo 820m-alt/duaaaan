@@ -1,0 +1,74 @@
+{
+  "attention": {
+    "paths": {
+      "aten_flash": {
+        "available": true,
+        "first_ms": 4.537,
+        "relative_l2_with_sink": 0.0022527906112372875,
+        "warm_median_ms": 0.908,
+        "within_tolerance": true
+      },
+      "cudnn_or_efficient": {
+        "available": true,
+        "first_ms": 60.89,
+        "relative_l2_with_sink": 0.002255609491840005,
+        "warm_median_ms": 0.902,
+        "within_tolerance": true
+      }
+    },
+    "shape": [
+      1,
+      24,
+      2048,
+      128
+    ],
+    "valid_pair": true
+  },
+  "device": "cuda",
+  "gpu": {
+    "free_bytes": 25020137472,
+    "name": "NVIDIA GeForce RTX 3090",
+    "sm": [
+      8,
+      6
+    ],
+    "total_bytes": 25298141184
+  },
+  "moe": {
+    "dequantized_bytes": 6039797760,
+    "ep_size": 1,
+    "experts": 256,
+    "full_bank": {
+      "available": true,
+      "first_ms": 1254.049,
+      "warm_median_ms": 18.112
+    },
+    "head_peak_bytes": 2213578240,
+    "heads": 12,
+    "measured_cuda": true,
+    "one_head": {
+      "available": true,
+      "first_ms": 14440.491,
+      "warm_median_ms": 20.0
+    },
+    "packed_bytes": 1698729984,
+    "second_path_relative_l2": 0.0026035725604742765,
+    "tile": [
+      64,
+      64,
+      32,
+      2,
+      4
+    ],
+    "top_k": 6,
+    "whole_peak_bytes": 7749731328
+  },
+  "ok": true,
+  "qwen": {
+    "checked": 262144,
+    "exact": true,
+    "layout": "low-even"
+  },
+  "synthetic_only": true,
+  "torch": "2.12.1+cu130"
+}

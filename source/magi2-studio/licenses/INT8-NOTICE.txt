@@ -1,0 +1,24 @@
+MAGI-2 Preview INT8 ConvRot · Studio workflow bridge
+Powered by Stability AI
+
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
+
+This attribution covers the separately obtained Stable Audio Open 1.0 audio
+checkpoint. See Stability-AI-Community-License.txt. Studio supplies the workflow and
+software, while end users retrieve the base checkpoints separately.
+
+The editable workflow adaptations refer to ComfyUI and contributors to the
+HiddenSwitch fork, GPL-3.0-or-later, release 0.50.0.4, revision
+bbd354d4a59212c8a725d03437cf9ea38a0f390e. The adapted workflow files are
+provided under GPL-3.0-or-later. See ComfyUI-GPL.txt. Source examples:
+https://github.com/hiddenswitch/forks-pip-and-uv-installable-ComfyUI/tree/bbd354d4a59212c8a725d03437cf9ea38a0f390e/comfy/ldm/magi2/workflows
+
+Changes from magi2-t2va-0.json and magi2-i2va-refiner-0.json include Studio Job
+mapping, separate preview and refiner paths, Studio node IDs and result locations,
+seed handling, image templates, vertical format, editable Chinese workflow layout
+and a local synthetic media test. Editable graph source and the offline compiler
+are included here. The Studio application and its probe node are separate.
+
+Sand AI MAGI-2 Preview, appmana MAGI-2 Preview INT8 ConvRot and appmana
+Qwen3.5-27B INT8 are separate materials. Their model licenses are preserved
+in the licenses folder. Names identify interoperable formats and sources only.

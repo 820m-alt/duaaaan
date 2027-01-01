@@ -1,0 +1,209 @@
+{
+  "id": "6cabb406-0054-43cd-a857-372d5821d324",
+  "revision": 0,
+  "last_node_id": 10,
+  "last_link_id": 3,
+  "nodes": [
+    {
+      "type": "EmptyMagi2Latent",
+      "id": 7,
+      "title": "01  创建测试潜变量 · 无权重",
+      "pos": [
+        45,
+        160
+      ],
+      "size": [
+        340,
+        185
+      ],
+      "order": 0,
+      "flags": {},
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        256,
+        160,
+        1.0,
+        1
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyMagi2Latent"
+      },
+      "color": "#25324a",
+      "bgcolor": "#162128"
+    },
+    {
+      "type": "LTXVSeparateAVLatent",
+      "id": 8,
+      "title": "02  拆分音画",
+      "pos": [
+        490,
+        190
+      ],
+      "size": [
+        340,
+        132
+      ],
+      "order": 1,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "av_latent",
+          "type": "LATENT",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video_latent",
+          "type": "LATENT",
+          "links": [
+            2
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "audio_latent",
+          "type": "LATENT",
+          "links": [
+            3
+          ],
+          "slot_index": 1
+        }
+      ],
+      "widgets_values": [],
+      "properties": {
+        "Node name for S&R": "LTXVSeparateAVLatent"
+      },
+      "color": "#25324a",
+      "bgcolor": "#162128"
+    },
+    {
+      "type": "SaveLatent",
+      "id": 9,
+      "title": "03  保存视频潜变量",
+      "pos": [
+        920,
+        90
+      ],
+      "size": [
+        340,
+        132
+      ],
+      "order": 2,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "int8-test/video"
+      ],
+      "properties": {
+        "Node name for S&R": "SaveLatent"
+      },
+      "color": "#25324a",
+      "bgcolor": "#162128"
+    },
+    {
+      "type": "SaveLatent",
+      "id": 10,
+      "title": "04  保存音频潜变量",
+      "pos": [
+        920,
+        330
+      ],
+      "size": [
+        340,
+        132
+      ],
+      "order": 3,
+      "flags": {},
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "widgets_values": [
+        "int8-test/audio"
+      ],
+      "properties": {
+        "Node name for S&R": "SaveLatent"
+      },
+      "color": "#25324a",
+      "bgcolor": "#162128"
+    }
+  ],
+  "links": [
+    [
+      1,
+      7,
+      0,
+      8,
+      0,
+      "LATENT"
+    ],
+    [
+      2,
+      8,
+      0,
+      9,
+      0,
+      "LATENT"
+    ],
+    [
+      3,
+      8,
+      1,
+      10,
+      0,
+      "LATENT"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.84,
+      "offset": [
+        36,
+        80
+      ]
+    }
+  },
+  "version": 0.4
+}

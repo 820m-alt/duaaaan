@@ -1,0 +1,9 @@
+# Official 482B runtime, for licensed use only. The upstream code & weights
+# must be mounted independently by the operator. Not part of the public Studio.
+ARG BASE=sandai/magi-2:latest
+FROM ${BASE}
+WORKDIR /workspace
+ENV PYTORCH_ALLOC_CONF=expandable_segments:True NCCL_NVLS_ENABLE=0 NCCL_ALGO=^NVLS \
+    MAGI2_CKPT_ROOT=/workspace/ckpt PYTHONPATH=/workspace
+ENTRYPOINT ["torchrun","--nproc_per_node=8","inference/pipeline/entry.py"]
+CMD ["--prompt", "A red fox walks across the snow, soft paw steps and the wind in the pines.", "--seconds", "5", "--resolution", "540p", "--fps", "12.5", "--output", "/workspace/output"]

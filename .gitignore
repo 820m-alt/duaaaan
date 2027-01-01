@@ -1,0 +1,43 @@
+# Local environments and caches
+.venv*/
+**/.venv*/
+**/__pycache__/
+**/node_modules/
+**/.pytest_cache/
+**/.ruff_cache/
+**/*.pyc
+
+# Runtime state and credentials
+**/runtime/
+**/models/
+**/logs/
+*.log
+!research/Preview-INT4/cpu-acceptance-*.log
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+.env
+.env.*
+*.key
+*.pem
+id_rsa
+id_ed25519
+credentials.json
+
+# Local downloads and model artefacts
+*.safetensors
+*.gguf
+*.pth
+*.pt
+*.onnx
+*.part
+*.parts
+*.download
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

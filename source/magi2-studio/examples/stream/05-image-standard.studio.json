@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。",
+    "image": "snowline.png",
+    "preset": "standard",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 42,
+    "name": "8-NFE · 雪林 · 图生",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 10.0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "夜雨中的街角，一只红色纸船在积水上轻轻摇晃。路灯在波纹中拉成暖色光带，镜头贴近水面平移。自然的雨声和远处轮胎压过湿地的声音，无旁白，无配乐。",
+    "image": "boat.png",
+    "preset": "draft",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 603,
+    "name": "8-NFE · 纸舟 · 图生试跑",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 2.0
+  }
+}

@@ -1,0 +1,28 @@
+services:
+  studio:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.studio
+      args:
+        EDITION: ${EDITION:-pro}
+    image: magi2-preview-studio:${EDITION:-pro}-1.0.0
+    platform: linux/amd64
+    init: true
+    stop_grace_period: 65s
+    shm_size: "8gb"
+    ports:
+      - "127.0.0.1:${HOST_PORT:-6006}:6006"
+    environment:
+      MAGI_HOME: /data
+      WEIGHTS_DIR: /weights
+      MAGI_READONLY: "1"
+    volumes:
+      - ${MODELS_DIR:?set MODELS_DIR}:/weights:ro
+      - ${STATE_DIR:?set STATE_DIR}:/data
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,1126 @@
+{
+  "last_node_id": 22,
+  "last_link_id": 24,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        60,
+        840
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "magi2_preview_nvfp4_comfy.safetensors",
+        "default"
+      ],
+      "title": "加载 Preview NVFP4",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 2,
+      "type": "MAGI2TextEncode",
+      "pos": [
+        534,
+        120
+      ],
+      "size": [
+        408,
+        427
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            2,
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2TextEncode"
+      },
+      "widgets_values": [
+        "清晨的雪松林中，一只赤狐向右缓步前行。低机位镜头平稳跟随，阳光照亮它背上的绒毛。它停下脚步，抖动耳朵，慢慢回头。近处是轻柔的踩雪声，远处有松涛，无配乐，无旁白。",
+        "prompt",
+        "text_encoders/qwen3.5-27b-magi2-preview-nvfp4.safetensors",
+        896,
+        512,
+        "cpu",
+        false
+      ],
+      "title": "正向描述与首帧条件",
+      "color": "#26342a",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 3,
+      "type": "MAGI2TextEncode",
+      "pos": [
+        534,
+        632
+      ],
+      "size": [
+        408,
+        302
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2TextEncode"
+      },
+      "widgets_values": [
+        "",
+        "default negative prompt",
+        "text_encoders/qwen3.5-27b-magi2-preview-nvfp4.safetensors",
+        896,
+        512,
+        "cpu",
+        false
+      ],
+      "title": "默认反向提示",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 4,
+      "type": "EmptyMAGI2Latent",
+      "pos": [
+        1008,
+        120
+      ],
+      "size": [
+        400,
+        190
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            10
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyMAGI2Latent"
+      },
+      "widgets_values": [
+        896,
+        512,
+        1,
+        10
+      ],
+      "title": "画布与时长",
+      "color": "#26342a",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 7,
+      "type": "MAGI2SamplerUniPC",
+      "pos": [
+        1008,
+        558
+      ],
+      "size": [
+        400,
+        86
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            15
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2SamplerUniPC"
+      },
+      "widgets_values": [],
+      "title": "UniPC 采样器",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 8,
+      "type": "RandomNoise",
+      "pos": [
+        1008,
+        738
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        42,
+        "fixed"
+      ],
+      "title": "固定种子",
+      "color": "#26342a",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 10,
+      "type": "VAELoader",
+      "pos": [
+        60,
+        600
+      ],
+      "size": [
+        400,
+        86
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            19
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "wan2.2_vae.safetensors"
+      ],
+      "title": "Wan 2.2 视频编解码",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 15,
+      "type": "UNETLoader",
+      "pos": [
+        1956,
+        969
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "magi2_refiner.safetensors",
+        "default"
+      ],
+      "title": "加载精修模型",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 18,
+      "type": "MAGI2Sigmas",
+      "pos": [
+        2430,
+        735
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            16
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2Sigmas"
+      },
+      "widgets_values": [
+        5,
+        5.0
+      ],
+      "title": "精修采样计划",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 19,
+      "type": "DisableNoise",
+      "pos": [
+        2430,
+        510
+      ],
+      "size": [
+        400,
+        86
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            13
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "DisableNoise"
+      },
+      "widgets_values": [],
+      "title": "禁用额外噪声",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 5,
+      "type": "StudioPreviewEight",
+      "pos": [
+        1008,
+        935
+      ],
+      "size": [
+        411,
+        161
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "slot_index": 0,
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "euler_8nfe",
+          "type": "SAMPLER",
+          "slot_index": 1,
+          "links": [
+            8
+          ]
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "slot_index": 2,
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StudioPreviewEight"
+      },
+      "widgets_values": [],
+      "title": "8-NFE · 蒸馏 LoRA + 单分支 Euler",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 17,
+      "type": "CFGGuider",
+      "pos": [
+        2430,
+        970
+      ],
+      "size": [
+        400,
+        164
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 3
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 4
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            14
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CFGGuider"
+      },
+      "widgets_values": [
+        2.0
+      ],
+      "title": "精修引导",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 9,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        1482,
+        478
+      ],
+      "size": [
+        400,
+        190
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 6
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 7
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 8
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 9
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            24
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "音画联合采样",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 12,
+      "type": "MAGI2AudioDecode",
+      "pos": [
+        3378,
+        668
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "AUDIO",
+          "type": "AUDIO",
+          "links": [
+            22
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2AudioDecode"
+      },
+      "widgets_values": [
+        "vae/stable-audio-open-1_magi2-preview_audio_vae.safetensors"
+      ],
+      "title": "解码音频",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 16,
+      "type": "MAGI2RefinerLatent",
+      "pos": [
+        1956,
+        168
+      ],
+      "size": [
+        400,
+        216
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            17
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": [
+            21
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2RefinerLatent"
+      },
+      "widgets_values": [
+        1920,
+        1088,
+        42,
+        "fixed",
+        220
+      ],
+      "title": "精修尺寸与种子",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 20,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        2904,
+        390
+      ],
+      "size": [
+        400,
+        190
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 13
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 14
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 15
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 16
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null,
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      },
+      "widgets_values": [],
+      "title": "精修采样",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 11,
+      "type": "VAEDecode",
+      "pos": [
+        3378,
+        324
+      ],
+      "size": [
+        400,
+        112
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 18
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 19
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            20
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "title": "解码画面",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 13,
+      "type": "CreateVideo",
+      "pos": [
+        3852,
+        370
+      ],
+      "size": [
+        400,
+        268
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 20
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": 21,
+          "widget": {
+            "name": "fps"
+          }
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 22
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "links": [
+            23
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CreateVideo"
+      },
+      "widgets_values": [
+        25.0,
+        "auto",
+        "sRGB",
+        "auto",
+        "none"
+      ],
+      "title": "音画合成 · 跟随上游帧率",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 14,
+      "type": "SaveVideo",
+      "pos": [
+        4326,
+        370
+      ],
+      "size": [
+        412,
+        360
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": null,
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "PreviewStudio/04-refine",
+        "mp4",
+        "auto"
+      ],
+      "title": "保存 MP4",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    },
+    {
+      "id": 22,
+      "type": "MAGI2UnloadModel",
+      "pos": [
+        1482,
+        790
+      ],
+      "size": [
+        400,
+        130
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "anything",
+          "type": "*",
+          "link": 24
+        }
+      ],
+      "outputs": [
+        {
+          "name": "anything",
+          "type": "*",
+          "links": [
+            11,
+            12
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MAGI2UnloadModel"
+      },
+      "widgets_values": [
+        true,
+        false
+      ],
+      "title": "释放基础模型",
+      "color": "#232937",
+      "bgcolor": "#171b23"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      5,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      3,
+      15,
+      0,
+      17,
+      0,
+      "MODEL"
+    ],
+    [
+      4,
+      2,
+      0,
+      17,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      3,
+      0,
+      17,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      8,
+      0,
+      9,
+      0,
+      "NOISE"
+    ],
+    [
+      7,
+      5,
+      0,
+      9,
+      1,
+      "GUIDER"
+    ],
+    [
+      8,
+      5,
+      1,
+      9,
+      2,
+      "SAMPLER"
+    ],
+    [
+      9,
+      5,
+      2,
+      9,
+      3,
+      "SIGMAS"
+    ],
+    [
+      10,
+      4,
+      0,
+      9,
+      4,
+      "LATENT"
+    ],
+    [
+      11,
+      22,
+      0,
+      12,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      22,
+      0,
+      16,
+      0,
+      "LATENT"
+    ],
+    [
+      13,
+      19,
+      0,
+      20,
+      0,
+      "NOISE"
+    ],
+    [
+      14,
+      17,
+      0,
+      20,
+      1,
+      "GUIDER"
+    ],
+    [
+      15,
+      7,
+      0,
+      20,
+      2,
+      "SAMPLER"
+    ],
+    [
+      16,
+      18,
+      0,
+      20,
+      3,
+      "SIGMAS"
+    ],
+    [
+      17,
+      16,
+      0,
+      20,
+      4,
+      "LATENT"
+    ],
+    [
+      18,
+      20,
+      0,
+      11,
+      0,
+      "LATENT"
+    ],
+    [
+      19,
+      10,
+      0,
+      11,
+      1,
+      "VAE"
+    ],
+    [
+      20,
+      11,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      21,
+      16,
+      1,
+      13,
+      1,
+      "FLOAT"
+    ],
+    [
+      22,
+      12,
+      0,
+      13,
+      2,
+      "AUDIO"
+    ],
+    [
+      23,
+      13,
+      0,
+      14,
+      0,
+      "VIDEO"
+    ],
+    [
+      24,
+      9,
+      0,
+      22,
+      0,
+      "LATENT"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "studio": {
+      "name": "8-NFE · 雪林 · 精修",
+      "edition": "stream",
+      "changes": "Layout, titles, assets, presets, file names and controls updated by Studio. Based on comfyui-nd-magi2-offload/workflows/magi2_model_1080p.json (Apache-2.0)",
+      "adapter": "feifeibear 8NFE v2 · unmodified weights, custom ComfyUI integration"
+    }
+  },
+  "version": 0.4
+}

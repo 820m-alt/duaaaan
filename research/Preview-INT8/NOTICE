@@ -1,0 +1,23 @@
+MAGI-2 Preview INT8 ConvRot · independent ComfyUI workflow kit
+Powered by Stability AI
+
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
+
+That attribution applies to the separately downloaded Stable Audio Open 1.0
+decoder checkpoint. Its license is included as licenses/Stable-Audio-Open-LICENSE.md.
+This kit does not bundle, convert or modify the decoder checkpoint.
+
+ComfyUI — Contributors of ComfyUI / HiddenSwitch fork, GPL-3.0-or-later.
+Revision bbd354d4a59212c8a725d03437cf9ea38a0f390e, release 0.50.0.4.
+https://github.com/hiddenswitch/forks-pip-and-uv-installable-ComfyUI/tree/bbd354d4a59212c8a725d03437cf9ea38a0f390e
+
+The workflow examples are adaptations of the fork's magi2-t2va-0.json
+and magi2-i2va-refiner-0.json, supplied under GPL-3.0-or-later. The editable
+workflow source is included. Changes include new prompts, presets, Chinese
+labels and layout, a preview-only image path, explicit MP4 settings, and a
+no-weights latent diagnostic. The fork itself is fetched unmodified at setup.
+See licenses/GPL-3.0.txt and the exact upstream source link above.
+
+The model manifest references Sand AI MAGI-2 Preview, appmana's INT8 ConvRot
+conversion and Qwen3.5-27B INT8. The relevant source model licenses are
+included under licenses/. These references do not imply endorsement.

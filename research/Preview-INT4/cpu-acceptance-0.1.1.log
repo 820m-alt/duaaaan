@@ -1,0 +1,30 @@
+magi2-preview-s4-g16-lab-0.1.1.tar.gz 8c2df7f3b0ba07516aeda3ca41fc4ad80907bcd658197ac6e1435e9120aea7a2 198363
+native OK
+portable OK
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 3.467s
+
+OK
+One-head diagnostic running on cpu
+{
+  "source": "synthetic",
+  "io": "map",
+  "ok": true,
+  "device": "cpu",
+  "torch": "2.12.1+cpu",
+  "tokens": 128,
+  "token_chunk": 64,
+  "threads": 4,
+  "router_top_k": 6,
+  "original_head_views_match": true,
+  "reference_cpu_full_mm": true,
+  "relative_l2": 0.0,
+  "repeat_l2": 0.0,
+  "native_s": 8.732469713002502,
+  "paged_first_s": 5.6808216589997755,
+  "paged_second_s": 5.331143693998456,
+  "peak_native_allocated": null,
+  "peak_paged_allocated": null,
+  "scope": "same restored INT8 values, one head, no clip or model quality claim"
+}
