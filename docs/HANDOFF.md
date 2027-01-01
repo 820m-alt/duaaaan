@@ -48,7 +48,7 @@ python -m pip install -r backend/requirements.txt pytest
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-2027-01-01 的包裝稽核結果是 200 項通過，只有 Starlette 的棄用警告。這裡檢查後端、佇列、請求驗證、工作流與工具行為，沒有下載模型，也不等於實際 GPU 成片。完成後可執行 `deactivate`。`.venv-review`、快取與執行產物都在忽略清單。
+若系統的 `python3.12 -m venv` 回報 `ensurepip is not available`，先安裝發行版的 `python3.12-venv` 套件。2027-01-01 從公開倉庫全新克隆，再用 Python 3.12、鎖定的後端依賴及 pytest 9.2.0 重跑，結果是 **226 passed、90 subtests passed**，只有依賴的棄用警告。其他 pytest 版本可能以不同方式計算子測試。這裡檢查後端、佇列、請求驗證、工作流與工具行為，沒有下載模型，也不等於實際 GPU 成片。完成後可執行 `deactivate`。`.venv-review`、快取與執行產物都在忽略清單。
 
 ## 接回遠端資料
 
