@@ -85,4 +85,6 @@ Stream 包含约 94.34 GB 的 Lite 基础文件。没有内置适配器时还需
 
 使用与推理相同的 Python 环境运行 `python tools/exposure.py /path/to/video.mp4`。新版的 benchmark 和样片打包也会检查曝光。全片平均灰阶不超过 8 且至少 95% 像素低于 16，标记 near_black。全片平均至少 247 且至少 95% 像素高于 239，标记 near_white。这是针对极端异常的筛查阈值。夜景、淡出或白底商品可能需要人工解释。标记会阻止本次结果自动作为合格样片，保留 MP4 和报告用于排查。普通创作可以自由输出黑场或白场。未被标记也要看主体、镜头、动作及声音。
 
+如果出现近黑画面，先保存输出，随后可选用 [同次采样的 VAE 解码对照](../ops/stream-ab/README.md)。工具离线生成图，运行图会另耗一次 GPU 任务。该图不提供画质保证。
+
 **Powered by Stability AI** · [音频解码器条款](../source/magi2-studio/licenses/Stability-AI-Community-License.txt) · [版权及范围](../NOTICE.md)。独立社区集成。Preview 的 Apache-2.0 标识不覆盖独立音频组件。商业使用前核对登记、营收与企业许可要求。正式版另见 [MAGI Model Community License](https://huggingface.co/sand-ai/MAGI-2/blob/main/LICENSE)。
