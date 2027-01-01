@@ -52,6 +52,10 @@ Stream 包含约 94.34 GB 的 Lite 基础文件。没有内置适配器时还需
 - 已有 Lite 文件可用 `./studio weights --reuse /path/to/lite/models --verify`。遇到缺少 LoRA 时查看 `--plan`，仅缺适配器可运行 `./studio weights --only adapter`。
 - 需要补齐剩余权重时运行 `./studio weights --source cn`，官方站用 `--source hf`。中断后保持目标目录、版本和分段元数据不变。续传只计入匹配 SHA 和块大小的完整区间，禁止把 .part 更名当成品。之后再执行 `./studio weights --verify` 及 `./studio weights --plan`。
 
+### 跨机器接续
+
+如果磁盘上只有断点，先用技能脚本检查分段数与剩余空间。当前源码可用 `./studio weights --only core --resume-min-blocks N --source cn` 限制至少已有 N 个已记录区段，N 必须是核对后的正整数，不能把示例值照搬。若有可信完整同版文件，可用[分块核对和按需传输工具](../ops/preview-transfer/)核验已有数据并只补缺失区段。这个操作不是运行视频的前置条件。旧镜像请先核对版本，详见 [部署清单](../source/magi2-studio/docs/commands-checklist.md)。
+
 ## 3 · 快捷界面与 ComfyUI
 
 ```bash

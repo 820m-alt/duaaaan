@@ -49,7 +49,8 @@ Stream 新工作區會帶入「雪林赤狐」首幀，896×512、目標 5 秒�
 
 | 路徑 | 內容 | 目前可信範圍 |
 |---|---|---|
-| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **252 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **267 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`ops/preview-transfer`](ops/preview-transfer/) | 同帳號異機間核對 NVFP4 模型與斷點 | 唯讀舊檔、另建新目錄，只有缺段才需要傳送 |
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
 | [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片覆核 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
@@ -85,7 +86,7 @@ python -m pip install -r requirements-review.txt
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `252 passed` 與 `90 subtests passed`，未安裝這兩項時略過依賴媒體程式庫的測試。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
+撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `267 passed` 與 `90 subtests passed`，未安裝這兩項時略過依賴媒體程式庫的測試。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
 
 原 AutoDL 帳號的資料仍留在平台上。新電腦登入同一個帳號，打開容器實例列表，再依 [交接手冊的遠端章節](docs/HANDOFF.md#接回遠端資料) 先做只讀檢查。GitHub 不包含那批資料，也不包含本次使用過的 SSH 密碼。
 

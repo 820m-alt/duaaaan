@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -60,9 +61,18 @@ def sha256(p):
 
 
 def atomic(path, obj):
-    tmp = path.with_suffix(path.suffix + ".new")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
+    # Use a unique file on the same disk. Never follow an old .new link.
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8", delete=False) as fp:
+        tmp = Path(fp.name)
+        try:
+            json.dump(obj, fp, ensure_ascii=False)
+            fp.write("\n")
+            fp.flush()
+            os.fsync(fp.fileno())
+            fp.close()
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
 
 
 def match(p, rec):
@@ -76,9 +86,17 @@ def match(p, rec):
 
 
 def check(p, rec):
-    if not p.is_file() or p.stat().st_size != rec["bytes"] or sha256(p) != rec["sha256"]:
-        raise ValueError(f"校验未通过 {p.name}，请移走有问题的文件后重试")
-    atomic(p.with_name(p.name + ".ok"), [rec["sha256"], p.stat().st_mtime_ns])
+    marker = p.with_name(p.name + ".ok")
+    first = p.stat() if p.is_file() else None
+    valid = first is not None and first.st_size == rec["bytes"] and sha256(p) == rec["sha256"]
+    last = p.stat() if p.is_file() else None
+    if (not valid or last is None or not os.path.samestat(first, last)
+            or first.st_size != last.st_size or first.st_mtime_ns != last.st_mtime_ns):
+        # Invalidate a matching but untrustworthy claim. Preserve the actual checkpoint.
+        if match(p, rec):
+            atomic(marker, {"status": "verification_failed"})
+        raise ValueError(f"校验未通过 {p.name}，请核对内容及是否仍有进程写入")
+    atomic(marker, [rec["sha256"], last.st_mtime_ns])
 
 
 def source_urls(f, source):
@@ -192,6 +210,40 @@ def job_inventory(root, job, edition):
     return inventory(root, job.preset == "refine")
 
 
+def resume_guard(path, rec, minimum):
+    """No network or writes. Run under the downloader lock, never on a shared writable replica."""
+    if path.is_symlink():
+        raise ValueError("严格续传不接受软链接目标")
+    marker = path.with_name(path.name + ".ok")
+    tmp = path.with_name(path.name + ".part")
+    meta = path.with_name(path.name + ".parts")
+    for item in (marker, tmp, meta):
+        if item.is_symlink() or (item.exists() and (not item.is_file() or item.stat().st_nlink != 1)):
+            raise ValueError("续传元数据或临时文件不是独立普通文件，已停止")
+    if path.exists():
+        if not path.is_file():
+            raise ValueError("目标不是普通文件")
+        return None  # Always rehash the final file below; do not rely on .ok.
+    if not tmp.is_file() or not meta.is_file() or tmp.stat().st_size != rec["bytes"]:
+        raise ValueError("严格续传需要原 .part 和 .parts 及正确的预分配长度")
+    if meta.stat().st_size > 8 * MiB:
+        raise ValueError("分段记录过大")
+    info = json.loads(meta.read_text())
+    if (not isinstance(info, dict) or info.get("sha") != rec["sha256"]
+            or type(info.get("unit")) is not int or info["unit"] != PART
+            or not isinstance(info.get("starts"), list)):
+        raise ValueError("分段记录不匹配，拒绝从头下载")
+    offsets = info["starts"]
+    if any(type(i) is not int or not 0 <= i < rec["bytes"] or i % PART for i in offsets):
+        raise ValueError("分段起点异常")
+    done = set(offsets)
+    if len(done) != len(offsets) or len(done) < minimum:
+        raise ValueError("已记录区段数不足或重复，保留原文件并停止")
+    progress = sum(min(PART, rec["bytes"] - i) for i in done)
+    print(f"仅续传，记录 {len(done)} 段，待补 {rec['bytes'] - progress} bytes，最终仍以完整 SHA-256 为准")
+    return done
+
+
 class Fetch:
     """Write only validated byte ranges. A .parts file survives interrupted downloads."""
 
@@ -277,11 +329,17 @@ class Fetch:
 
     def fetch(self, rec):
         p = self.root / rec["path"]
-        p.parent.mkdir(parents=True, exist_ok=True)
+        minimum = getattr(self.args, "resume_min_blocks", 0)
+        if minimum:
+            if p.parent.resolve() != p.parent.absolute():
+                raise ValueError("严格续传拒绝间接目录链接")
+            guarded = resume_guard(p, rec, minimum)
+        else:
+            p.parent.mkdir(parents=True, exist_ok=True)
         if p.is_symlink() and not p.exists():
             raise ValueError(f"软链接目标不存在 {p.name}，请先挂载原目录")
         if p.exists():
-            if self.args.verify or not match(p, rec):
+            if minimum or self.args.verify or not match(p, rec):
                 self.report("校验", p.name, True)
                 check(p, rec)
             self.got += rec["bytes"]
@@ -294,7 +352,11 @@ class Fetch:
         done = set()
         if tmp.is_symlink() or meta.is_symlink():
             raise ValueError("临时文件不能为符号链接")
-        if tmp.is_file() and meta.is_file():
+        if minimum:
+            if guarded is None:
+                raise ValueError("文件在检查期间发生变化，已停止")
+            done = guarded
+        elif tmp.is_file() and meta.is_file():
             saved = json.loads(meta.read_text())
             if saved["sha"] == rec["sha256"] and saved["unit"] == PART:
                 done = {
@@ -304,8 +366,11 @@ class Fetch:
                 }
         self.got += sum(min(PART, total - i) for i in done)
         self.report("下载", p.name, True)
-        with tmp.open("r+b" if tmp.exists() else "w+b") as out:
-            out.truncate(total)
+        with tmp.open("r+b" if minimum or tmp.exists() else "w+b") as out:
+            if not minimum:
+                out.truncate(total)
+            elif os.fstat(out.fileno()).st_size != total:
+                raise ValueError("文件在检查期间发生变化，已停止")
 
             def block(start):
                 if self.stop.is_set():
@@ -315,6 +380,8 @@ class Fetch:
                 if self.stop.is_set():
                     return
                 with self.lock:
+                    if minimum:
+                        os.fsync(out.fileno())
                     done.add(start)
                     atomic(meta, dict(sha=rec["sha256"], unit=PART, starts=sorted(done)))
                     self.report("下载", p.name)
@@ -332,8 +399,9 @@ class Fetch:
             os.fsync(out.fileno())
         self.report("校验", p.name, True)
         if sha256(tmp) != rec["sha256"]:
-            meta.unlink(missing_ok=True)
-            raise ValueError(f"SHA-256 校验不符 {p.name}。未启用此文件，重跑可重新下载")
+            raise ValueError(
+                f"完整 SHA-256 不符 {p.name}，保留两个断点文件，不自动重下。请比对可信分块清单"
+            )
         os.replace(tmp, p)
         atomic(p.with_name(p.name + ".ok"), [rec["sha256"], p.stat().st_mtime_ns])
         meta.unlink(missing_ok=True)
@@ -422,6 +490,8 @@ def main():
     ap.add_argument("--workers", type=int, default=6, choices=range(1, 17))
     ap.add_argument("--retries", type=int, default=12, choices=range(1, 21))
     ap.add_argument("--refiner", action="store_true", help="另下高分辨率精修模型")
+    ap.add_argument("--resume-min-blocks", type=int, metavar="N",
+                    help="仅续传一个主模型，至少已有 N 个已记录分段。拒绝新建或重置断点")
     ap.add_argument("--verify", action="store_true", help="仅做完整的 SHA-256 校验，标记可用文件")
     ap.add_argument(
         "--reuse",
@@ -461,6 +531,10 @@ def main():
         )
     ]
     root = args.root.expanduser().resolve()
+    if args.resume_min_blocks is not None:
+        if (args.resume_min_blocks < 1 or args.only != "core" or len(files) != 1 or args.refiner
+                or args.verify or args.link_cache or args.reuse or args.plan or not root.is_dir()):
+            ap.error("--resume-min-blocks 需为正整数，配合 --only core 和现有目录，仅支持单个主模型续传")
     if args.plan:
         details = inventory(root, args.refiner, files=files)
         details["possible_cache"] = list(mounted_candidates(root, files))

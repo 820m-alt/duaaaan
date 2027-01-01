@@ -63,3 +63,16 @@ MAGI_EDITION=lite ./studio weights --root /root/autodl-tmp/verified-preview/mode
 ## 離線驗證
 
 `python3 -B -m unittest -v test_bridge` 共 20 項測試，僅使用本機合成資料和匿名雙向管道。獨立卷的限額以模擬方式檢查。未以真實帳號、SSH、跨區網路或完整模型實測。Bash 範例供實例終端操作，不是已執行的操作紀錄。
+
+
+## 只讀分塊核對
+
+以下工具只讀資料，會輸出 JSON，不會修改模型或傳輸檔案。先在有完整 NVFP4 主模型的電腦執行第一個命令，保存標準錯誤中顯示的摘要。在另一台機器使用該摘要與參照表。兩邊要使用相同的受信任清單。避免對正在寫入中的檔案計算摘要。
+
+```bash
+python3 verify_ranges.py --full /path/to/model.safetensors > blocks.json
+python3 verify_ranges.py --part /path/to/model.safetensors.part \
+  --catalog blocks.json --catalog-sha256 SHA256_FROM_SOURCE > comparison.json
+```
+
+`valid_blocks` 和 `missing_blocks` 是比對後的結果。查 `bad_recorded_offsets` 可找出記錄過但已損壞的區段，查 `recovered_offsets` 可找到舊表漏記的有效內容。退出碼 0 代表全檔驗證通過，1 表示尚有缺段，2 代表輸入或讀取失敗。舊表缺失時不自動重寫。核對工具與雙向傳輸工具可分別使用。
