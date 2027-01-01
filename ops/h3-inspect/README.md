@@ -1,0 +1,52 @@
+# H3 选模与 ComfyUI 工作流盘点
+
+[两份原生画布及用法](templates/README.md) · [模型文件、体积、完整哈希](templates/models-and-source.json) · [作者发布的原版 H3](https://github.com/MiniMax-AI/MiniMax-H3) · [返回 MAGI-2](../../README.md)
+
+**先看工作流里的加载器。** 云平台左侧的应用决定环境和预装工作流，右侧配置决定分配的硬件及价格。应用可以按硬件选择另一份权重。要比较两种配置，先记下应用版本、模板、主模型、编码器、VAE、LoRA 和采样配置。仅看「H3」或显存容量无法判断效果。
+
+## 用公开模板开始
+
+1. 在兼容的 ComfyUI 中打开 [首尾帧 I2V](templates/video_minimax_h3_i2v.json) 或 [多参考 R2V](templates/video_minimax_h3_r2v.json)。用有权使用的图片替换模板输入和示例文字。需要 API 时从界面导出 API 格式。原生图无需下表中某个特定作者的私有加载器。
+2. 在本目录用 Python 3.10 或更新版本运行以下命令。第二条会读取模型全档，云盘、挂载盘可能产生实际流量和租机费用。确保文件已停止写入。
+3. 先试首帧和短时长，再单独切 Turbo。首尾帧和多参考使用不同的变换器及 LoRA，不能随意交换。根据 [Comfy 官方说明](https://docs.comfy.org/tutorials/video/minimax/minimax-h3) 选择完整、剪枝和量化系列。模型文件大小只代表存储占用。
+
+```bash
+python3 -B check.py --models /root/ComfyUI/models --template i2v
+python3 -B check.py --models /root/ComfyUI/models --template both --verify --json
+```
+
+本工具只核对这两张固定版本的模板。无网络、无自动下载、没有写标记或启动服务。缺件退出 1，参数或清单错误退出 2。未加 --verify 时退出 0 仅表示预期位置和大小相符。全档成功要看 all_hashes_verified。使用可信目录，本工具会读取文件软链接。
+
+- 同名同长度文件出现在下层目录会列为 nested_candidate。先在相应加载器选择实际路径并手工比对完整 SHA-256。只要默认位置仍缺失，原始模板的检查仍会报告缺件。按实际路径修正自己的副本，不要盲目重复下载。
+- 没有自动扫描 extra_model_paths.yaml、外部公共模型挂载与自定义插件的动态替换。清单缺件字节数也不等于你需要下载的字节数。首尾帧和多参考各自声明 6 项，两套去重为 8 项。
+- `python3 -B -m unittest test_check` 是离线测试。模板做了静态核对，以下在第三方应用内打开的画布另有其图和版本。
+
+## 一次付费环境核对
+
+2027-01-01 UTC 在 AutoDL.Art [zealman 应用 252](https://www.autodl.art/app/market/252) v9.56 的新实例上，通过远程终端检查工作流 JSON、从输出回溯连线，并查询 ComfyUI 的 system_stats 和 object_info。实机 RTX 5090 D，32,607 MiB，驱动 595.71.05，主存上限 62 GiB。ComfyUI 实报 0.50.0，PyTorch 2.12.1+cu130，Triton 3.7.1。6006 可见原生画布，按 W 能打开 U03 加速版。6008 首页与入口脚本返回 200，本次未确认面板交互。共有 122 份工作流 JSON，其中 36 份在 U 视频 H3 专区。未运行生成，不提供任何提速比或画质结论。
+
+| 工作流 | 普通版主模型和编码器 | 加速版主模型和编码器 |
+|---|---|---|
+| U01 多参考 | Ref2VA 剪枝 INT8 ConvRot，Qwen3-VL 32B NVFP4 AWQ | Ref2VA 未标 pruned 的 INT8 ConvRot，Qwen3-VL 32B INT8 ConvRot |
+| U02 图生与首尾帧 | FL2VA 剪枝 INT8 ConvRot，Qwen3-VL 32B NVFP4 AWQ | 同左 |
+| U03 文生 | FL2VA 剪枝 INT8 ConvRot，Qwen3-VL 32B NVFP4 AWQ | 同左 |
+
+- U01 普通与加速主模型分别为 20,970,379,616 和 34,038,894,550 字节。两个编码器分别为 15,687,142,551 和 27,141,342,152 字节。以上只核对挂载文件名及字节数，没有重读整个权重。U02 与 U03 复用同名主模型。六份模板均用 FP16 视频 VAE 和 FP32 音频 VAE。附带的两张 Comfy-Org 公开图选择 INT8 视频 VAE。
+- 三个普通版都选 res_multistep、simple、25 步。加速版都选 Euler、beta、10 步，再接 H3SigmaRefiner，额外步数为 2，区间 0.65 至 0，cosine。加载器内的 FL2V Turbo 8step LoRA 强度为 1.0。文件名的 8step 不能当作这三份工作流的实际调用次数。尤其 U01 是跨任务 LoRA 配置，尚未做画质验证。原生图优先用各自配套的 FL2V 和 Ref2V LoRA。
+- 六个图均可见 KJNodes 的 MiniMaxLowVRAMAttention 与 MiniMaxChunkFeedForward。注意力分 4 块，前馈阈值为 4096，U03 普通版 2 块，其余 4 块。加载器显示 comfy kitchen attention。该应用使用自定义加载器，[原生文档](https://docs.comfy.org/tutorials/video/minimax/minimax-h3) 对 INT8 ConvRot 与这个后端有不兼容提示，不要照抄到原生模板。没有确认实际执行内核。安装了 SageAttention 2.2.0 和 FlashAttention 2.8.3 也不能说明正在用。
+- U00 的提示辅助选择了 Qwen3.8-27B-Q4_K_M.gguf。它和视频加载器中的专用 Qwen3-VL-32B 各有用途。普通对话 8B 模型不能直接替换视频编码器。U21 使用 Raylight 双卡节点，U22 有混合主模型，U30 有 Singularity 权重与稀疏注意力。其他应用或版本应重新核对。
+
+## 可以独立评估的开源项目
+
+| 目标 | 公开项目 | 适用边界 |
+|---|---|---|
+| 基础与蒸馏 | [原生 H3](https://docs.comfy.org/tutorials/video/minimax/minimax-h3)、[FastH3](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-fastvideo)、[LightX2V Turbo](https://huggingface.co/lightx2v/Minimax-h3-Turbo) | 蒸馏检查点和外加 LoRA 分开测试。同一蒸馏补丁不要给已合并版本重复加载 |
+| 分块和排程 | [KJNodes](https://github.com/kijai/ComfyUI-KJNodes)、[YCNodes](https://github.com/yichengup/ComfyUI-YCNodes-MiniMax-H3) | 逐一测峰值、失败阶段、帧数、耗时和画面，额外加步也会增加算量 |
+| 换更小的文字编码器 | [ClipProj 节点](https://github.com/nicolab28/ComfyUI-ClipProj) 与 [H3 投影](https://huggingface.co/NicoLab28/ClipProj-MiniMax-H3) | 指定 Qwen3-VL 4B 或 8B 与对应投影。未在本次应用实测，不能移用到 MAGI-2 |
+| 多卡同任务 | [Raylight](https://github.com/komikndr/raylight)、[Comfy-H3-MultiStream](https://github.com/martonsagi/Comfy-H3-MultiStream) | 前者已见于 U21。后者[上游有三卡记录](https://github.com/martonsagi/Comfy-H3-MultiStream/blob/master/docs/performance.md)，未在本地复现 3×32 GB。MAGI-2 Stream 另用分镜头并行 |
+
+测试加速时先用同一提示词、输入、随机种子、画幅、帧数及相同硬件做基准，分别报告首次运行和预热运行，检查输出有效且没有命中生成节点缓存。U01 同时换了多项参数，不适合直接做单因素比较。
+
+## 版权
+
+原创检查脚本与本说明采用 [MIT](LICENSE)。原始画布按 [Comfy Org MIT](templates/LICENSE) 保留，未包含第三方应用源码、私有流程、权重、账户或历史。[MiniMax H3 社区协议](templates/MiniMax-H3-COMMUNITY-LICENSE.txt) 另有限定地区、输出用途及商业授权条件。获取模板不会自动取得模型或商用许可。请先看[版本和许可说明](templates/README.md)。

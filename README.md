@@ -26,6 +26,10 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
+## 也在用 H3 時
+
+[兩張原生 H3 工作流、權重檢查工具與六份雲端模板對照](ops/h3-inspect/)獨立提供。H3 與 Preview 的模型、編碼器、蒸餾和授權分開處理。
+
 ## 已完成的實體單卡測量
 
 同一個 06 雪林首幀，896×512、目標 5 秒、61 幀、輸出 4.88 秒。點選機型查看配置與限制。
