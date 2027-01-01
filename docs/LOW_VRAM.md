@@ -21,6 +21,8 @@
 
 ## 2 · 从已有镜像或干净 Linux 开始
 
+**只做离线盘点**可下载 [独立技能包](https://github.com/820m-alt/duaaaan/releases/download/magi2-low-vram-v1.0.0/magi2-low-vram.zip)，在解压后的 magi2-low-vram 目录里运行 `python3 scripts/preflight.py --edition stream --models /path/to/models`。包含五份清单。若用 RC4 当时的旧技能包，加 `--studio /path/to/magi2-studio` 指向已有 Studio 源码或完整升级包解压目录。
+
 **已装社区镜像**时跳过克隆及 setup，在 `/root/magi2-studio` 检查 `cat edition.txt`、`./studio doctor`、`./studio weights --plan`。旧版镜像与 GitHub 最新功能可能不同。不要在原安装目录叠加另一套同名节点。
 
 **新主机**使用 Linux x86_64、Python 3.12、Git、Bash。优先选择已带 PyTorch 2.12.1+cu130、TorchVision 0.27.1+cu130 的镜像。核对主机驱动和运行时。安装会在 Studio 同级目录创建 ComfyUI 和所需仓库，在空白父目录操作。只有权重清单检查可以在无卡、无 Torch 的机器上单独运行。

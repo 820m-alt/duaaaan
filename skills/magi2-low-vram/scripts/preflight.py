@@ -252,6 +252,18 @@ def gpus():
         return [], "無法查詢 NVIDIA 驅動，已略過顯卡盤點"
 
 
+def default_studio():
+    """Published skill bundles carry manifests. Repository copies use the canonical source."""
+    skill = Path(__file__).resolve().parents[1]
+    if (skill / "resources").is_dir():
+        return skill
+    repo_studio = skill.parent.parent / "source/magi2-studio"
+    if (repo_studio / "resources").is_dir():
+        return repo_studio
+    # Backwards compatibility for a loose script invoked from the repository root.
+    return Path("source/magi2-studio")
+
+
 def check(args):
     studio, root = args.studio.expanduser(), args.models.expanduser()
     if root.exists() and not root.is_dir():
@@ -267,6 +279,8 @@ def check(args):
     memory = host_memory()
     model_disk = disk(root)
     notes = [message] if message else []
+    if studio.resolve() == Path(__file__).resolve().parents[1]:
+        notes.append("使用技能隨附的清單。要核對實際安裝版本和內置適配器，請用 --studio 指定 Studio 目錄。")
     if model_disk["checked_path"] != str(root.absolute()):
         notes.append("模型目錄尚不存在，容量取自已存在的上層目錄。請確認資料盤掛載。")
     if model_disk["free_bytes"] is not None and model_disk["free_bytes"] < reserve:
@@ -286,9 +300,11 @@ def check(args):
         notes.append("續傳量按 .parts 記錄估計，不代表已通過校驗。稀疏檔案的標示大小不能作為下載進度。")
     if devices:
         notes.append("逐卡查看剩餘顯存。多張卡不會自動合併顯存，還需核對運行環境實際可見裝置。")
-    notes.append(("Pro 先試單條 10 秒 draft。" if args.edition == "pro"
-                  else "先以固定種子、單任務、2 秒 draft 試跑。") +
-                 "檔案盤點無法證明顯卡相容、成片速度或音畫品質。")
+    suggestion = {
+        "pro": "Pro 先試單條 10 秒 draft。",
+        "stream": "2 秒文生只測通路。建議用 06 雪林首幀、5 秒、種子 42 檢查畫面。",
+    }.get(args.edition, "先以固定種子、單任務、2 秒 draft 試跑。")
+    notes.append(suggestion + "檔案盤點無法證明顯卡相容、成片速度或音畫品質。")
     return dict(edition=args.edition, models=str(root), refiner=args.refiner,
                 text_only=args.text_only, verify=args.verify, adapter=adapter,
                 count=len(files), bytes=sum(f["bytes"] for f in files),
@@ -341,12 +357,16 @@ def main(argv=None):
         epilog="結束碼 0 所選檔案檢查通過，1 缺件或未通過，2 參數或清單錯誤。硬體只做提示。")
     parser.add_argument("--edition", required=True, choices=MANIFESTS)
     parser.add_argument("--models", type=Path, required=True, help="模型根目錄")
-    parser.add_argument("--studio", type=Path, default=Path("source/magi2-studio"), help="Studio 原始碼目錄")
+    parser.add_argument("--studio", type=Path, help="指向已安裝的 Studio，可省略以使用隨附或倉庫清單")
     parser.add_argument("--refiner", action="store_true", help="另查精修")
     parser.add_argument("--text-only", action="store_true", help="只查 INT8 文生影片")
     parser.add_argument("--verify", action="store_true", help="完整 SHA-256 校驗，不寫入 .ok")
     parser.add_argument("--json", action="store_true", help="以 JSON 輸出")
     args = parser.parse_args(argv)
+    if args.studio is None:
+        args.studio = default_studio()
+        if not (args.studio / "resources").is_dir():
+            parser.error("找不到清單。請使用完整的技能 ZIP，或加 --studio 指向 Studio 目錄")
     try:
         result = check(args)
     except (ValueError, OSError, RuntimeError) as exc:

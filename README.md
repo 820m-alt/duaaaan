@@ -12,7 +12,17 @@ cd duaaaan
 python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /path/to/models
 ```
 
-將最後一行的路徑換成自己的模型目錄。此檢查不下載檔案，空目錄會回報缺檔。需要逐檔重算 SHA-256 時加 `--verify`。可將 `skills/magi2-low-vram` 作為獨立技能安裝，單獨使用時加 `--studio /path/to/magi2-studio` 指向原始碼。完整安裝和兩個入口的驗收步驟見 [操作指南](docs/LOW_VRAM.md)。
+將最後一行的路徑換成自己的模型目錄。空目錄回報缺件是正常行為。加入 `--verify` 可重算 SHA-256。此工具只讀取本機資訊，不下載、啟動服務或租用 GPU。
+
+### 不想克隆整個倉庫時
+
+下載 [獨立技能 ZIP](https://github.com/820m-alt/duaaaan/releases/download/magi2-low-vram-v1.0.0/magi2-low-vram.zip) 並解壓。進入 `magi2-low-vram`，執行下列指令，路徑可替換。這份包自帶五份版本清單和原創 MIT 授權，只有 Python 標準庫依賴。若已有 AutoDL 鏡像，另加 `--studio /root/magi2-studio`，可以核對該機內置 LoRA。舊 RC4 的同名 ZIP 需要自行指定 Studio，建議改用此獨立版。
+
+```bash
+python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/models
+```
+
+[操作指南](docs/LOW_VRAM.md) · [技能源碼](skills/magi2-low-vram/) · [RC4 升級說明](source/magi2-studio/docs/update.md)
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
