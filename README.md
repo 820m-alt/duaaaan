@@ -4,7 +4,7 @@
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。[RTX 5090 32 GB](evidence/rtx5090-stream/) 已完成兩個入口。3090、非 D 版 4090 仍需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。[RTX 5090 32 GB](evidence/rtx5090-stream/) 已完成兩個入口。[RTX 3090 24 GB](evidence/rtx3090-stream/) 已用[獨立的 Ampere 相容層](ops/stream-ampere/)完成實測。非 D 版 4090 仍需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -36,10 +36,13 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 
 | 實卡 | 快捷任務 | 原生 API | 兩次中較高的設備採樣峰值 | 樣片 |
 |---|---:|---:|---:|---|
+| [RTX 3090](evidence/rtx3090-stream/) | 355.755 秒 | 303.630 秒 | 15,706 MiB | [無聲 MP4](evidence/rtx3090-stream/fox-silent.mp4) |
 | [RTX 4090 D](evidence/rtx4090d-stream/) | 291.071 秒 | 271.801 秒 | 15,514 MiB | [無聲 MP4](evidence/rtx4090d-stream/fox-silent.mp4) |
 | [RTX 5090](evidence/rtx5090-stream/) | 222.263 秒 | 165.241 秒 | 16,072 MiB | [無聲 MP4](evidence/rtx5090-stream/fox-silent.mp4) |
 
-時間採引擎事件，每項只有一次。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。兩種卡都可能產生額外人聲。
+時間採引擎事件，每項只有一次。節點快取關閉，硬體和熱身狀態有差異，不推算介面加速比。部分樣本有額外人聲，剪輯時可下載無聲副本。
+
+在倉庫根目錄執行 `python3 evidence/build_compare.py --out compare.html`，再用瀏覽器開啟 compare.html。需要 ffprobe 和 Python 3.10 以上。離線頁可挑任意兩張實卡逐幀查看，輸入實際時租計算引擎階段的成本。
 
 [下載可安裝版本](https://github.com/820m-alt/duaaaan/releases/tag/preview-tools-v1.1.0-rc.4) · [操作手冊](docs/LOW_VRAM.md) · [AutoDL 公開頁](https://www.autodl.art/i/feifeibear/MAGI-2-Preview-Distill/MAGI-2-Preview-Stream-8NFE)（以實際可選版本為準）
 
@@ -58,7 +61,7 @@ Stream 新工作區會帶入「雪林赤狐」首幀，896×512、目標 5 秒�
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
 | [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片覆核 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
-| [`evidence/rtx3090-synthetic`](evidence/rtx3090-synthetic/) | RTX 3090 的真實 CUDA 合成張量檢查 | 只驗證量化格式、Triton 解碼與專家路徑的一部分，沒有完成 3090 全模型成片 |
+| [`evidence/rtx3090-synthetic`](evidence/rtx3090-synthetic/) | RTX 3090 的真實 CUDA 合成張量檢查 | 此目錄只驗算子，完整推理另見 [3090 實測](evidence/rtx3090-stream/) |
 | [`research`](research/) | Preview INT8、INT4 重新打包、正式版 24 GB 配置、SGLang 配置與技術核查 | 包含可審閱原型和配置產生器，缺少必要模型與部分執行環境，不能當成開箱即用產品 |
 
 ## 產品邊界

@@ -2,6 +2,8 @@
 
 這個工具將倉庫已有的 [ND24 修正](../../source/magi2-studio/tools/prepare_nd24.py) 接到 **Preview 114B Stream 8-NFE**，保留原版單卡設定和時間表。它在獨立目錄建立一份 ComfyUI 及 ND 節點，連到既有虛擬環境與已驗內置 LoRA。使用原版 Stream 的虛擬環境與四個權重，不需要再裝 Torch 或下載另一份主模型。工具不啟動服務，不操作雲端帳單。
 
+已用相同路徑完成 [RTX 3090 實卡首幀出片](../../evidence/rtx3090-stream/)。先核對該次主存、版本和限制。
+
 ### 為什麼要這一步
 
 一般 RC4 更新沿用舊機的 ND 節點和執行環境。若兩個檔案仍是上游原版，Triton 在 SM 8.6 上處理 E4M3 縮放時有相容性風險。已經有的合成測試來自帶修正的程式。這裡同時選用相容版的專家解碼與 Qwen 解碼，Ampere 以原始位元組查表。這個改動也會套用 ND24 其他修改，見安裝後的 `comfyui-nd-magi2-offload/STUDIO_CHANGES.json`。沒有開啟實驗性注意力、分配器顯存上限或三卡分片。
