@@ -1,6 +1,6 @@
 # MAGI-2 Preview Studio · 快捷創作與 ComfyUI
 
-[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
+[小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 相容環境](ops/stream-ampere/) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
