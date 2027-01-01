@@ -2,6 +2,10 @@
 
 [小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 相容環境](ops/stream-ampere/) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
+**直接下載**　[單卡實測工具包](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/MAGI2-Stream-kit.zip) · [一頁說明](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/quickstart.pdf) · [三卡試片離線比較](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/compare.html) · [H3 原生模板及檢查](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/H3-ComfyUI.zip) · [SHA-256](https://github.com/820m-alt/duaaaan/releases/download/preview-stream-kit-v1.0.0/SHA256SUMS.txt)
+
+工具包供已有 Stream 的機器更新及離線核對。解壓先讀 START.md。全新安裝請看[部署頁](docs/LOW_VRAM.md)。下載包不含預訓練權重。
+
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
 **先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。[RTX 4090 D 24 GB 首幀實測](evidence/rtx4090d-stream/)已完成。[RTX 5090 32 GB](evidence/rtx5090-stream/) 已完成兩個入口。[RTX 3090 24 GB](evidence/rtx3090-stream/) 已用[獨立的 Ampere 相容層](ops/stream-ampere/)完成實測。非 D 版 4090 仍需要獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。

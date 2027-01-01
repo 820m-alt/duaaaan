@@ -2,6 +2,8 @@
 
 [回到首页](../README.md) · [可安装技能](../skills/magi2-low-vram/SKILL.md) · [Stream 工作流](../source/magi2-studio/examples/stream/) · [已有实测记录](../source/magi2-studio/docs/verification.md)
 
+[下载三卡配套包](https://github.com/820m-alt/duaaaan/releases/tag/preview-stream-kit-v1.0.0)，解压后先读 START.md。新环境仍需安装完整 Studio 和配套模型。
+
 **先做离线检查，再开 GPU。** 这套快捷创作台和 ComfyUI 工作流针对 **MAGI-2 Preview 114B**。[Pro 旧试片](../evidence/pro-pilot/)能解码，但画面几乎全黑，未通过内容验收。单卡实测已覆盖 [RTX 3090](../evidence/rtx3090-stream/)、[RTX 4090 D](../evidence/rtx4090d-stream/) 和 [RTX 5090](../evidence/rtx5090-stream/)。其余型号要单独复验。H3 的 LoRA、编码器、加速节点及基准不能直接套用。482B 正式版与它的量化权重使用另一条技术和授权路线。
 
 **先试 06 首帧模板。** [实测对照](../evidence/stream-96-cap24/)里，文生版出现额外字幕和变形，2 秒文生仅供流程测试。新版本的初始设置保留首帧、896×512、5 秒和种子 42。首帧更换或取消后，检查描述也已同步调整。若只要画面，用快捷台的「下载无声 MP4」，保留原有声母版。
