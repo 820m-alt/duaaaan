@@ -593,3 +593,159 @@ def test_native_movie_disconnect_closes_stream(native_video):
     with pytest.raises(ClientDisconnect):
         asyncio.run(result(scope, None, fail))
     assert stream.closed
+
+
+def _silent_source(mod, *, kind="generation", status="done", valid=True):
+    from fractions import Fraction
+
+    av = pytest.importorskip("av")
+
+    jid = uuid.uuid4().hex
+    path = mod.OUTPUT / "Studio" / (jid + "_00001_.mp4")
+    path.parent.mkdir(exist_ok=True)
+    if valid:
+        with av.open(str(path), "w") as movie:
+            track = movie.add_stream("libx264", rate=Fraction(25, 2))
+            track.width, track.height, track.pix_fmt = 64, 32, "yuv420p"
+            movie.metadata["comment"] = "sensitive container note"
+            track.metadata["handler_name"] = "sensitive track note"
+            audio = movie.add_stream("aac", rate=44100)
+            for i in range(4):
+                frame = av.VideoFrame(64, 32, "yuv420p")
+                for plane in frame.planes:
+                    plane.update(bytes([i * 10 + 70]) * plane.buffer_size)
+                frame.pts = i
+                movie.mux(track.encode(frame))
+            movie.mux(track.encode())
+            frame = av.AudioFrame(format="fltp", layout="stereo", samples=1024)
+            frame.sample_rate = 44100
+            for plane in frame.planes:
+                plane.update(bytes(plane.buffer_size))
+            movie.mux(audio.encode(frame))
+            movie.mux(audio.encode())
+    else:
+        path.write_bytes(b"invalid")
+    mod.jobs.create(jid, kind, {}, {})
+    mod.jobs.update(
+        jid, status=status, media={"filename": path.name, "bytes": path.stat().st_size, "video": "h264"}
+    )
+    return path, "/api/tasks/" + jid + "/output"
+
+
+def test_silent_download_preserves_video_and_omits_audio_and_tags(api):
+    av = pytest.importorskip("av")
+
+    client, mod = api
+    path, url = _silent_source(mod)
+    original = path.read_bytes()
+    silent = url + "/silent"
+    assert client.get(silent).status_code == 401
+    auth(client, mod)
+    assert client.get(silent, headers={"origin": "https://elsewhere.invalid"}).status_code == 403
+    assert client.get(silent, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    before = set(mod.STATE.iterdir())
+    response = client.get(silent)
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "video/mp4"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["content-disposition"].endswith('-silent.mp4"')
+    assert int(response.headers["content-length"]) == len(response.content)
+    assert not set(mod.STATE.iterdir()) - before
+    assert b"sensitive" in original and b"sensitive" not in response.content
+
+    def video(data, tracks):
+        with av.open(io.BytesIO(data)) as movie:
+            assert len(movie.streams) == tracks
+            assert len(movie.streams.audio) == tracks - 1
+            stream = movie.streams.video[0]
+            packets = [
+                (p.pts, p.dts, p.duration, p.time_base, bytes(p)) for p in movie.demux(stream) if p.size
+            ]
+            assert len(packets) == 4
+            return stream.average_rate, stream.time_base, stream.duration, packets
+
+    assert video(response.content, 1) == video(original, 2)
+    assert original == client.get(url + "?download=true").content == path.read_bytes()
+    assert client.get(url, headers={"Range": "bytes=0-1"}).content == original[:2]
+    assert client.get(silent).status_code == 200
+    assert client.delete(url.removesuffix("/output")).status_code == 200
+    assert client.get(silent).status_code == 404
+
+
+def test_silent_download_only_allows_completed_owned_files(api, tmp_path):
+    client, mod = api
+    auth(client, mod)
+    for status in ("queued", "error", "running", "canceled"):
+        _, url = _silent_source(mod, status=status, valid=False)
+        assert client.get(url + "/silent").status_code == 404
+    _, url = _silent_source(mod, kind="probe", valid=False)
+    assert client.get(url + "/silent").status_code == 404
+    path, url = _silent_source(mod, valid=False)
+    assert client.get(url + "/silent").status_code == 422
+    other = tmp_path / "elsewhere.mp4"
+    path.rename(other)
+    path.symlink_to(other)
+    assert client.get(url + "/silent").status_code == 410
+    path.unlink()
+    path.hardlink_to(other)
+    assert client.get(url + "/silent").status_code == 410
+    path.unlink()
+    assert client.get(url + "/silent").status_code == 410
+    jid = uuid.uuid4().hex
+    mod.jobs.create(jid, "generation", {}, {})
+    mod.jobs.update(jid, status="done", media={"filename": path.name})
+    assert client.get("/api/tasks/" + jid + "/output/silent").status_code == 410
+
+
+def test_silent_download_busy_size_and_cleanup(api, monkeypatch):
+    client, mod = api
+    auth(client, mod)
+    path, url = _silent_source(mod)
+    silent = url + "/silent"
+    opened = []
+    actual = mod.silent_video.tempfile.TemporaryFile
+
+    def capture(*args, **kwargs):
+        assert kwargs["dir"] == mod.STATE
+        opened.append(actual(*args, **kwargs))
+        return opened[-1]
+
+    with monkeypatch.context() as patch:
+        patch.setattr(mod.silent_video, "MAX_BYTES", 1)
+        assert client.get(silent).status_code == 413
+        with pytest.raises(OSError):
+            mod.silent_video._LimitedOutput(io.BytesIO()).write(b"123")
+    with mod.silent_video.SLOT:
+        assert client.get(silent).status_code == 429
+    monkeypatch.setattr(mod.silent_video.tempfile, "TemporaryFile", capture)
+    assert client.get(silent).status_code == 200 and opened[-1].closed
+
+    def fail(*args):
+        raise ValueError("private error")
+
+    monkeypatch.setattr(mod.silent_video, "_remux", fail)
+    response = client.get(silent)
+    assert response.status_code == 422 and opened[-1].closed and len(opened) == 2
+    assert "private error" not in response.text
+    assert mod.silent_video.SLOT.acquire(blocking=False)
+    mod.silent_video.SLOT.release()
+
+
+def test_silent_download_disconnect_cleanup(api, monkeypatch):
+    client, mod = api
+    auth(client, mod)
+    path, url = _silent_source(mod)
+    held = []
+
+    async def abort(self, scope, receive, send):
+        held.append(self.stream)
+        assert not self.stream.closed
+        assert not mod.silent_video.SLOT.acquire(blocking=False)
+        raise RuntimeError("simulated disconnect")
+
+    monkeypatch.setattr(mod.NativeMovieResponse, "__call__", abort)
+    with pytest.raises(RuntimeError, match="simulated disconnect"):
+        client.get(url + "/silent")
+    assert len(held) == 1 and held[0].closed
+    assert mod.silent_video.SLOT.acquire(blocking=False)
+    mod.silent_video.SLOT.release()

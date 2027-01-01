@@ -88,3 +88,16 @@ def test_estimate_for_selected_subset(tmp_path):
     subset = [f for f in FILES if f["path"].startswith("diffusion_models/")]
     assert inventory(tmp_path, files=subset)["count"] == 1
     assert inventory(tmp_path, True, files=subset)["count"] == 2
+
+
+def test_stream_fox_preset_preserves_reference():
+    examples = ROOT / "examples/stream"
+    old = json.loads((examples / "05-image-standard.studio.json").read_text())["request"]
+    new = json.loads((examples / "06-snow-five.studio.json").read_text())["request"]
+    assert old["seconds"] == 10 and new["seconds"] == 5
+    assert new == dict(old, seconds=5, name="8-NFE · 雪林 · 五秒首帧")
+    assert new["image"] == "snowline.png" and new["seed"] == 42
+    ui = json.loads((examples / "06-snow-five.ui.json").read_text())
+    widgets = {str(n["id"]): n["widgets_values"] for n in ui["nodes"]}
+    assert widgets["4"] == [896, 512, 1, 5]
+    assert widgets["14"][0] == "PreviewStudio/06-snow-five"

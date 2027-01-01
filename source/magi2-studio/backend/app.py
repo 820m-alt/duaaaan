@@ -21,6 +21,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import (
+    Depends,
     FastAPI,
     File,
     Header,
@@ -40,7 +41,7 @@ from starlette.concurrency import run_in_threadpool
 from tools import int4_mode
 from tools.models import BUNDLED, EDITION, FILES, PAGED, inventory, job_inventory, mounted_candidates
 
-from . import native_files, prompt_director
+from . import native_files, prompt_director, silent_video
 from .editor import Drafts, editable
 from .graph import Batch, Submission, graph, probe_graph
 from .native import attach
@@ -57,7 +58,7 @@ WEIGHTS = Path(os.getenv("WEIGHTS_DIR", HOME / "models")).resolve()
 COMFY_URL = os.getenv("COMFY_URL", "http://127.0.0.1:8188")
 LOCAL = os.getenv("MAGI_LOCAL", "0") == "1"
 MAX_UPLOAD = 16 * 1024 * 1024
-VERSION = "1.1.0-rc.3"
+VERSION = "1.1.0-rc.4"
 assert EDITION in ("pro", "lite", "stream", "int8", "fitq", "24g")
 for d in (INPUT, OUTPUT, STATE, HOME / "logs"):
     d.mkdir(parents=True, exist_ok=True)
@@ -757,6 +758,24 @@ def output(jid: str, download: bool = False):
         filename=name,
         content_disposition_type="attachment" if download else "inline",
     )
+
+
+def silent_export(request: Request, jid: str):
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        raise HTTPException(403, "请从当前工作区访问")
+    with silent_video.export(OUTPUT, STATE, get_job(jid)) as prepared:
+        yield prepared
+
+
+@app.get("/api/tasks/{jid}/output/silent")
+def silent_download(jid: str, prepared=Depends(silent_export)):
+    stream, size = prepared
+    headers = {
+        "Content-Length": str(size),
+        "Content-Disposition": f'attachment; filename="MAGI-2-{EDITION}-{jid[:8]}-silent.mp4"',
+        "Cross-Origin-Resource-Policy": "same-origin",
+    }
+    return NativeMovieResponse(stream, 0, size, 200, headers)
 
 
 @app.post("/api/tasks/{jid}/cancel")

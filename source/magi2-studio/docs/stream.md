@@ -2,6 +2,10 @@
 
 这个版本在 114B Preview 的 NVFP4 专家权重上使用分层加载，并给非专家线性层增加专用蒸馏 LoRA。适配器来自 [feifeibear/MAGI-2-Preview-Distill-LoRA](https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA)，与原项目 [MAGI-2-Preview-Distill](https://github.com/feifeibear/MAGI-2-Preview-Distill/tree/9a7c89b0109ef2983ded1a233b198205df4ec7f2) 同样固定基座修订。本项目新增了适用于原生 ComfyUI 的实验性接入。上游多卡耗时不能当作这套单卡实现的成绩。
 
+## 推荐首帧试片
+
+快捷台新工作区或原生 06 模板使用 snowline.png，目标 5 秒，实际常为 61 帧、4.88 秒。已有工作区可从「高级参数」导入 examples/stream/06-snow-five.studio.json。旧版选 05 后将时长改为 5 秒。原声可能出现非预期人声，先预览，再决定是否导出无声版。短文生模板用于验证流程，不能作为画质示例。实测和失败样本说明见 [单卡记录](https://github.com/820m-alt/duaaaan/tree/main/evidence/stream-96-cap24)。
+
 ## 内存与操作方式
 
 - 基础模型与 Lite 共享四份约 94.34GB 文件，精修共五份约 107.82GB。额外适配器 197,150,877 字节。若系统内已含这个适配器，会先检查 SHA-256，普通源码和 Docker 构建可用下载器获取。
@@ -37,7 +41,7 @@ python3 tools/nd_profiles.py 8 12 16 24 32 60 80 --distilled
 ./studio run --seconds 2 --preset draft --steps 8 --seed 42 --prompt '清晨的雪松林里，赤狐轻轻转头，远处传来松涛，无配乐。' --wait
 ```
 
-云端预装镜像跳过 setup。若已有外部 Lite 目录，可用 `./studio weights --reuse /已有的Lite目录 --source cn` 链接校验符合的文件，补齐适配器。只需要适配器时运行 `./studio weights --only adapter`。检查通过后从 6006 进入，点击 ComfyUI 即可打开原生画布。用 00 号工作流做免权重自检，01–05 为真实生成任务。
+云端预装镜像跳过 setup。若已有外部 Lite 目录，可用 `./studio weights --reuse /已有的Lite目录 --source cn` 链接校验符合的文件，补齐适配器。只需要适配器时运行 `./studio weights --only adapter`。检查通过后从 6006 进入，点击 ComfyUI 即可打开原生画布。用 00 号工作流做免权重自检，01–06 为真实生成任务。
 
 ## 如何减小峰值
 

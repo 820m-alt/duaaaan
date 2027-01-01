@@ -1,3 +1,4 @@
+import { SilentDownload } from "./SilentDownload"
 import { useRef, useState } from "react"
 import {
   ArrowUpRight,
@@ -217,7 +218,9 @@ export function Fields() {
       )}
       {stream && (
         <p className="hint">
-          8-NFE 实验版 · 单分支 Euler 与专用 LoRA。低于 16GB 建议只用 2 秒试跑，显存和内存需求以实测为准。
+          {p.image
+            ? "8-NFE · 先试标准 512p、5 秒。原声音轨可能出现额外人声，剪辑可下载无声版。"
+            : "8-NFE · 纯文字可能产生异常字幕与形变，建议先用首帧。272p 短片仅供流程检查。"}
         </p>
       )}
       <div className="steps-seed">
@@ -545,6 +548,7 @@ export function Monitor({ node = false }) {
                 下载 MP4
               </a>
             )}
+            {show && <SilentDownload job={j} />}
           </div>
         </div>
       ) : (

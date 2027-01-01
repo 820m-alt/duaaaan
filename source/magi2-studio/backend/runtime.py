@@ -77,6 +77,8 @@ def inspect_mp4(p):
 class Worker:
     def __init__(self, jobs: Jobs, url: str, outputs: Path, edition: str = "pro"):
         self.stages = STAGES
+        if edition == "stream":
+            self.stages = {**STAGES, "5": "加载 8-NFE 适配器与单分支引导"}
         if edition=="24g":
             self.stages={**STAGES,"5":"准备 24GB 采样模式"}
         if edition == "fitq":
@@ -238,7 +240,7 @@ class Worker:
                 except Exception as e:
                     self.jobs.update(jid, status="error", step="视频核验失败", error=str(e)[:360])
                     return
-                self.jobs.update(jid, status="done", step="音画核验通过", progress=100, media=media)
+                self.jobs.update(jid, status="done", step="已封装音画，请预览", progress=100, media=media)
                 return
         q = (await self.client.get("/queue")).raise_for_status().json()
         in_queue = any(

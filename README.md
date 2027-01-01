@@ -4,7 +4,7 @@
 
 在同一個 6006 入口編輯三段分鏡、提交任務、查看進度和下載影片，也可以切到原生 ComfyUI。分鏡助手預設離線，可選用已部署的本機 Qwen 相容服務。影片編碼器仍採用該版指定的 Qwen3.5-27B。
 
-**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請從 Stream 的兩秒測試開始。這幾款卡的完整生成均待獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
+**先確認你需要哪一版。** 本專案提供 Preview 114B 社群整合。若手邊是 3090、4090 或 5090，請先看下方的首幀測試。這幾款卡的完整生成均待獨立驗證。舊 96 GB Pro 8 步試片[近乎全黑，未通過畫面驗收](evidence/pro-pilot/exposure.json)。正式 482B 為 [獨立研究](research/)，不包含於此工作流。
 
 ```bash
 git clone https://github.com/820m-alt/duaaaan.git
@@ -16,11 +16,17 @@ python3 skills/magi2-low-vram/scripts/preflight.py --edition stream --models /pa
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
+## 先做一支能判斷效果的片
+
+Stream 新工作區會帶入「雪林赤狐」首幀，896×512、目標 5 秒、種子 42、固定 8 次前向。已有草稿不會被覆蓋。確認權重就緒後，點擊生成。ComfyUI 按 W 開 **06 首幀起步**。原生畫布可單獨下載 [06 的節點圖](source/magi2-studio/examples/stream/06-snow-five.ui.json)，快捷台可匯入 [06 的配方](source/magi2-studio/examples/stream/06-snow-five.studio.json)。較早的鏡像以 05 為起點，把時長改成 5 秒。兩種入口都需要配套模型。
+
+[實際無聲樣片與測速記錄](evidence/stream-96-cap24/)來自 96GB 實卡、PyTorch 分配器上限 24 GiB。這組對照中，移除首幀後出現肢體變形和假字幕，480×272 的兩秒文生也未通過。原音可能出現額外人聲。完成的快捷台 H.264 生成任務可另外「下載無聲 MP4」再剪輯，保留原片。單檔上限 256 MiB。
+
 ## 現在有什麼
 
 | 路徑 | 內容 | 目前可信範圍 |
 |---|---|---|
-| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **246 passed、90 subtests passed**。這組測試不執行完整模型推理 |
+| [`source/magi2-studio`](source/magi2-studio/) | 可安裝的 Preview Studio，提供快捷創作台、原生 ComfyUI、工作流、任務佇列、SQLite 歷史、CLI 與 API | 含分鏡功能的隔離軟體測試 **252 passed、90 subtests passed**。這組測試不執行完整模型推理 |
 | [`ops/d36`](ops/d36/) | 多版本模型下載、配對與硬連結腳本快照 | 只適用於原本的 AutoDL 資料目錄。進度是快照，使用前必須重查 |
 | [`ops/d55`](ops/d55/) | 四個固定 INT8 分片的續傳腳本 | 已有部分分片，尚未在此輪實跑續傳。腳本不含權重 |
 | [`evidence/pro-pilot`](evidence/pro-pilot/) | RTX PRO 6000 96 GB 上的一次真實 Pro 技術試片覆核 | 480×272、10 秒、8 步，耗時 70.39 秒，峰值 79,917 MiB。沒有做美學或爆款評測 |
@@ -52,11 +58,11 @@ sha256sum --check --quiet SHA256SUMS.txt
 cd source/magi2-studio
 python3.12 -m venv .venv-review
 source .venv-review/bin/activate
-python -m pip install -r backend/requirements.txt pytest==9.2.0 av==18.1.1 numpy
+python -m pip install -r backend/requirements.txt pytest av==18.1.1 numpy==1.26.4==9.2.0 av==18.1.1 numpy
 PYTHONDONTWRITEBYTECODE=1 python -m pytest -p no:cacheprovider
 ```
 
-撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `246 passed` 與 `90 subtests passed`，未安裝這兩項時略過影片曝光回歸。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
+撰寫時以 pytest 9.2.0 重跑，含 PyAV 18.1.1 與 NumPy 1.26.4 時實測 `252 passed` 與 `90 subtests passed`，未安裝這兩項時略過依賴媒體程式庫的測試。其他 pytest 版本可能以不同方式計算子測試。這個環境只用於軟體審閱，不能拿來生成影片。deactivate 後可刪除 `.venv-review`，它已被忽略。
 
 原 AutoDL 帳號的資料仍留在平台上。新電腦登入同一個帳號，打開容器實例列表，再依 [交接手冊的遠端章節](docs/HANDOFF.md#接回遠端資料) 先做只讀檢查。GitHub 不包含那批資料，也不包含本次使用過的 SSH 密碼。
 

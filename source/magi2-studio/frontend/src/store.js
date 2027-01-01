@@ -1,3 +1,4 @@
+import snowStart from "../../examples/stream/06-snow-five.studio.json"
 import { create } from "zustand"
 import { api, closed, saveJSON } from "./lib/api"
 export const scenes = [
@@ -84,8 +85,10 @@ const layout = {
 export const channels = Object.keys(paths)
 function workspaceState(status) {
   const saved = load(workspaceKey(status))
+  const firstStream = !saved.p && status?.edition === "stream"
   const p = { ...defaults, ...(saved.p || {}) }
   if (!saved.p && status?.edition !== "pro") p.seconds = 2
+  if (firstStream) Object.assign(p, snowStart.request)
   if (status?.edition === "stream") {
     p.steps = 8
     p.guidance_audio = 1
@@ -94,7 +97,7 @@ function workspaceState(status) {
   const wires = Array.isArray(saved.wires) ? saved.wires.filter((id) => channels.includes(id)) : channels
   return {
     p,
-    mode: saved.mode === "image" ? "image" : "text",
+    mode: firstStream || saved.mode === "image" ? "image" : "text",
     scene: Number.isInteger(saved.scene) && scenes[saved.scene] ? saved.scene : 0,
     nodes: Object.entries(layout).map(([id, defaults]) => {
       const pos = saved.layout?.[id]

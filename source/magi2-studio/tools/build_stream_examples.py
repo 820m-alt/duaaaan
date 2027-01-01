@@ -16,15 +16,22 @@ def run():
     stream.mkdir(exist_ok=True)
     for p in lite.glob("00-*.json"):
         shutil.copyfile(p, stream / p.name)
-    for path in sorted(lite.glob("*.studio.json")):
-        name = path.name.split(".")[0]
+    standard = lite / "05-image-standard.studio.json"
+    cases = [(item, item.name.split(".")[0]) for item in sorted(lite.glob("*.studio.json"))]
+    cases.append((standard, "06-snow-five"))
+    for path, name in cases:
         spec = json.loads(path.read_text())["request"]
         spec.update(steps=8, guidance_audio=1.0, guidance_video=1.0, name="8-NFE · " + spec["name"])
+        if name == "06-snow-five":
+            spec.update(seconds=5.0, name="8-NFE · 雪林 · 五秒首帧")
         job = Job.model_validate(spec)
         g = graph(job, "sample", "stream")
         g["14"]["inputs"]["filename_prefix"] = "PreviewStudio/" + name
-        ui = json.loads((lite / (name + ".ui.json")).read_text())
+        ui = json.loads((lite / (path.name.split(".")[0] + ".ui.json")).read_text())
         nodes = {str(row["id"]): row for row in ui["nodes"] if str(row["id"]) in g}
+        if name == "06-snow-five":
+            nodes["4"]["widgets_values"][-1] = 5
+            nodes["14"]["widgets_values"][0] = "PreviewStudio/" + name
         new = nodes["5"]
         new.update(
             type="StudioPreviewEight",

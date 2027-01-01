@@ -1,3 +1,4 @@
+import { SilentDownload } from "./SilentDownload"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Archive,
@@ -86,6 +87,7 @@ function JobCard({ job: j, compact = false, onArchived }) {
                 下载
               </a>
             )}
+            {media && <SilentDownload job={j} />}
             {!closed(j) ? (
               <button onClick={() => manage(j, "cancel")} disabled={j.status === "canceling"}>
                 <Square />
