@@ -1,0 +1,42 @@
+{
+  "source_sha256": "e8f6964d4840d07f7aa6d9794e3761feac665ba3471f3d2e77eef7cae7fb5753",
+  "second_source_sha256": "e623c2b543f4c3767748e93cd1a93d5c510e73123124a8df20a920814cc653c3",
+  "input_png_sha256": "5fc47314203abd614aeef19884377c8f550ff26cc26887b05092dfd0962813ec",
+  "input_last_rgb_exact": true,
+  "joined_sha256": "68901f7cad0b9f78754acc69b44552b4bba26ef57c53a33c1fa5e5c1b02f82e5",
+  "boundary_frame_1_based": [
+    61,
+    62
+  ],
+  "boundary_seconds": 4.88,
+  "ffmpeg_gray_mae_0_255": {
+    "first_median": 10.7986,
+    "boundary": 2.2149,
+    "second_median": 5.4691,
+    "local_3_before_and_after": [
+      13.0572,
+      11.283,
+      13.0777,
+      2.2149,
+      2.3044,
+      3.4898,
+      4.7502
+    ]
+  },
+  "assembly": {
+    "output": "fox-pair-silent.mp4",
+    "last_frame": null,
+    "source_frames": [
+      61,
+      61
+    ],
+    "frames": 122,
+    "fps": "25/2",
+    "seconds": 9.76,
+    "time_base": "1/12800",
+    "frame_ticks": 1024,
+    "audio_tracks": 0,
+    "packets_identical": true,
+    "decoded_frames_identical": true
+  }
+}

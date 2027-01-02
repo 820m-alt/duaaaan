@@ -1,0 +1,80 @@
+{
+  "edition": "stream",
+  "interface": "Studio",
+  "timing": "studio_events",
+  "cache_audit": {
+    "accepted": true,
+    "reason": "",
+    "cached_nodes": [],
+    "cached_generation_nodes": [],
+    "engine_duration_s": 183.942
+  },
+  "require_no_cache": true,
+  "wall_to_poll_s": 184.835,
+  "storage_mode": "stream",
+  "version": "1.1.0-rc.4",
+  "comfy_version": "0.46.0",
+  "duration_s": 184.33,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "peak_device_used_mib": 17235,
+  "driver": "595.71.05",
+  "sample_interval_s": 0.5,
+  "gpu_samples": 369,
+  "total_device_mib": 97887,
+  "idle_device_used_mib": 559,
+  "allocator_limit_gib": null,
+  "layer_profile": "48 GB",
+  "host_ram_limit_mib": 122880,
+  "host_peak_anon_mib": 12694,
+  "host_peak_with_cache_mib": 31252,
+  "params": {
+    "prompt": "承接雪地里赤狐的方向，它轻抬前爪，缓慢越过雪地上的树枝。",
+    "image": "5fc47314203abd614aeef19884377c8f.png",
+    "preset": "standard",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 46,
+    "name": "尾幀接鏡 · 鏡02 版1",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": {
+      "beats": [
+        "承接雪地里赤狐的方向",
+        "它轻抬前爪",
+        "缓慢越过雪地上的树枝。"
+      ],
+      "ambience": ""
+    },
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 5.0
+  },
+  "media": {
+    "bytes": 1008124,
+    "sha256": "e623c2b543f4c3767748e93cd1a93d5c510e73123124a8df20a920814cc653c3",
+    "video": "h264",
+    "audio": "aac",
+    "width": 896,
+    "height": 512,
+    "frames": 61,
+    "fps": 12.5,
+    "video_s": 4.88,
+    "audio_hz": 44100,
+    "audio_s": 4.899,
+    "delta_s": 0.019,
+    "avg_frame_stddev": 41.463,
+    "avg_adjacent_diff": 3.575,
+    "audio_rms_dbfs": -29.37,
+    "audio_peak": 0.17842,
+    "exposure": {
+      "method": "pyav-full-gray8-v1",
+      "frames": 61,
+      "mean_gray": 70.531595,
+      "min_frame_mean": 67.840862,
+      "max_frame_mean": 76.185096,
+      "fraction_below_16": 0.06362908,
+      "fraction_above_239": 0.0,
+      "review_flag": null
+    }
+  }
+}

@@ -82,6 +82,10 @@
 2. 同一配方先发 `POST /api/recipe` 查看规范化结果，再发 `POST /api/workflow` 获取可执行图，或发 `POST /api/editor` 获取可编辑画布。三者均不入队。`.studio.json` 用于快捷台，`.ui.json` 用于画布，`.api.json` 用于原生接口。
 3. `POST /api/tasks` 收到 202 表示入队。超时重试沿用相同请求和 `Idempotency-Key`。轮询 `GET /api/tasks/{id}` 至 `done`，从 `GET /api/tasks/{id}/output` 下载。新版可用 `GET /api/tasks/{id}/output/silent` 直接拷贝画面并移除全部音轨，限符合条件的已完成 H.264 生成任务，最大 256 MiB。原生画布影片另查 `GET /api/native-files`，找回 MP4 不会恢复画布。 [接口实现](https://github.com/820m-alt/duaaaan/blob/main/source/magi2-studio/backend/app.py) · [无声封装](https://github.com/820m-alt/duaaaan/blob/main/source/magi2-studio/backend/silent_video.py) · [抽尾帧与快剪](https://github.com/820m-alt/duaaaan/blob/main/ops/shot-lanes/EDIT.md)
 
+## 已试过的接镜方案
+
+从 06 雪林的最后一帧接拍，[下载包](https://github.com/820m-alt/duaaaan/releases/tag/stream-presets-v1.0.0)中 follow/next 取种子 46。96 GB 上 Studio API 单次引擎 183.942 秒，设备峰值 17,235 MiB。实测抬爪和右行可见，跨枝不明显，原声朗读了提示词。建议先检查无声双镜，再自行决定是否使用第二镜音轨。[原片测量、接缝与限制](https://github.com/820m-alt/duaaaan/tree/main/evidence/rtxpro6000-stream)
+
 ## 如何判断迁移成功
 
 本次离线重建仓库 Stream 01–07 共七份执行图，除 14 号保存文件前缀外，均与随包原生图一致。实际运行请逐项验收画面、动作、声音和计时。色条自检只检查媒体链路。单卡测速时固定输入与种子，以 `STUDIO_COMFY_CACHE_NONE=1` 启动 Stream，再用 [benchmark.py](https://github.com/820m-alt/duaaaan/blob/main/source/magi2-studio/tools/benchmark.py) 加 `--require-no-cache` 验证。磁盘页缓存仍可能影响耗时，分开记录首次和后续任务。

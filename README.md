@@ -32,6 +32,10 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 
 ## 六套分鏡預設
 
+[直接看雪林雙鏡無聲樣片](evidence/rtxpro6000-stream/fox-pair-silent.mp4) · [原生檢查與第二鏡測量](evidence/rtxpro6000-stream/)
+
+RTX PRO 6000 96GB 已從下方公開 ZIP 安裝六張畫布，並經快捷台 API 實跑 next 接鏡。第二鏡單次引擎 183.942 秒，設備採樣峰值 17,235 MiB。兩鏡總長 9.76 秒，接點在 4.88 秒。原聲有朗讀，已另存無聲樣片。
+
 [下載 Stream 預設包](https://github.com/820m-alt/duaaaan/releases/download/stream-presets-v1.0.0/Stream-Presets.zip) · [安裝說明](ops/stream-presets/INSTALL.md) · [自製分鏡](ops/stream-presets/) · [H3 與三呆的參數對照](docs/H3-to-MAGI2-Stream.md)
 
 已有 Stream 時，先用 quick 檢查構圖，再選 wide 雪林、rain 紙舟、tall 直幅商品或 story 三段動作。next 已用公開雪林樣片尾幀作為第二鏡首幀。每套都有快捷配方、可編輯畫布及原生 API 圖。這是獨立匯入包，未捆綁第三方雲端畫布或模型。

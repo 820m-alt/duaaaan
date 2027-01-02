@@ -23,7 +23,7 @@ python3 -B ops/stream-presets/presets.py --out shots
 | tall | 512×896，5 秒 | 120 | 以茶杯首帧测试竖屏微距 |
 | story | 896×512，5 秒 | 42 | 用本地规则整理三段动作和环境声 |
 
-如果程序目录单独解压，可加 `--studio /root/magi2-studio-update`。部分旧 RC4 更新包只有 06，整套导出会略过缺失的 07。已完成的旧测试见 [06 与 07 的实测记录](../../evidence/rtxpro6000-stream/)。本次新生成的配方只经过离线检查。5 秒是请求值，已有样片为 61 帧、12.5 fps、4.88 秒。预览时也请检查原声是否混入额外人声。
+如果程序目录单独解压，可加 `--studio /root/magi2-studio-update`。部分旧 RC4 更新包只有 06，整套导出会略过缺失的 07。已完成的旧测试见 [06 与 07 的实测记录](../../evidence/rtxpro6000-stream/)。六套配方已在既有云端工作区通过 CPU 原生结构检查，next 另经 Studio API 实卡生成，见[接镜原始测量](../../evidence/rtxpro6000-stream/next46.json)。5 秒是请求值，已有样片为 61 帧、12.5 fps、4.88 秒。预览时也请检查原声是否混入额外人声。
 
 ## 怎样使用每组文件
 
@@ -72,4 +72,4 @@ python3 -B ops/stream-presets/validate_comfy.py shots \
   --studio source/magi2-studio --comfy /root/ComfyUI
 ```
 
-请使用与生成时相同版本的模板和代码。此处提供的原生检查须在具备 PyTorch 和 ComfyUI 依赖的环境另行执行。工作流导入、实卡速度、主体一致性和声音仍须分开验收。组件许可见 [项目说明](../../NOTICE.md)。Powered by Stability AI
+请使用与生成时相同版本的模板和代码。在本次 96GB 实例的无卡模式，上述检查对 demo 和 follow 均已通过。其他机器仍需分别核对安装的节点。工作流导入、实卡速度、主体一致性和声音仍须分开验收。组件许可见 [项目说明](../../NOTICE.md)。Powered by Stability AI
