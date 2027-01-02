@@ -1,5 +1,35 @@
 # MiniMax H3 原生图实测
 
+## RTX 3090 和 RTX 4090 · 各一张 24 GB 卡
+
+在两台装有 ComfyUI 的机器上各自解压已发布的 [H3 Desk 1.2.0](https://github.com/820m-alt/duaaaan/releases/tag/h3-desk-v1.2.0) 工具包，创建新工作区，按相同的 41 节点 API 首帧样例各执行一次。两台均用 SSH 核对六件权重的完整 SHA-256，运行前在实际安装清单下通过原生图验证。校验四份创作台静态文件的响应与已安装文件一致。推理走原生 API，本次未在 24 GB 上逐按钮验收网页，也未通过公开镜像启动。
+
+| 单卡报告 | 驱动 | 引擎事件 | 提交至轮询完成 | 全设备采样峰值 | 采样数 |
+|---|---|---:|---:|---:|---:|
+| [RTX 3090](i2v-3090.json) | 595.71.05 | 101.225 s | 102.520 s | 22,890 MiB | 105 |
+| [RTX 4090](i2v-4090.json) | 580.82.07 | 56.421 s | 57.314 s | 22,991 MiB | 60 |
+
+**测试范围**　两台均为 90 GiB 主存配额、50 GiB 数据卷和独立系统卷。CPU、存储与驱动不完全相同。每卡一次，不用于推断最低配置或固定加速比。24 GB 上只测 I2V，双图参考、首尾强约束、长镜头和高分辨率仍待验证。与下节 32 GB 的 ComfyUI 版本和注意力设置不同。
+
+- [首帧](../examples/h3-boat.png)与 [API 工作流](../examples/h3-i2v.api.json)。六件共 42,720,628,151 字节。主模型为 FL2VA 剪枝 INT8 ConvRot，文本条件为配套 Qwen3-VL-32B NVFP4 AWQ，配套 Turbo 8 步、INT8 ConvRot 视频 VAE、FP32 音频 VAE 与潜空间升频器。升频与窗口关闭。没有将普通 Qwen3-8B 或 72B 用作视频编码器。
+- ComfyUI 0.46.0 a277b5bf，PyTorch 2.12.1+cu130，PyAV 18.1.1，`--mode pytorch` 对应 `--use-pytorch-cross-attention`。使用默认动态显存和编码器设备，预留设置 2 GB，关闭节点缓存。没有额外启用第三方注意力加速。仅凭 NVFP4 文件名不能判断矩阵指令。
+- 固定种子 3021，0.4 MP，目标 5 秒。实测 H.264 640×640，124 帧、24 fps、5.1667 秒，AAC 32 kHz。两份原片完整解码且音频非零，均无生成节点缓存命中。抽帧可见纸船向右移动和水面波纹，试听有水声。两次文件哈希不同。报告含无声副本的哈希与逐帧比对结果，仓库不附带 H3 输出文件。
+- `i2v-3090.json` 与 `i2v-4090.json` 来自随包的 benchmark_h3.py，另补充当次主存限制、启动模式和副本校验。样本数少，设备占用取离散采样，可能遗漏瞬间峰值。
+
+复现时先按[单卡启动说明](../LAUNCH.md)设置 C、M、W 并初始化。使用安装 ComfyUI 的 Python 环境。先核对[模型授权](../templates/MiniMax-H3-COMMUNITY-LICENSE.txt)与空闲队列。第一个终端执行下方命令。
+
+```bash
+OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 python3 -B launch_h3.py \
+  --comfy "$C" --models "$M" --workspace "$W" --port 18762 --mode pytorch --run
+```
+
+等服务就绪后，在已设置同一工作区变量 W 的第二个终端，从工具目录运行。末尾的 `--run` 会提交一条真实任务。不要同时在网页排同一任务。
+
+```bash
+python3 -B benchmark_h3.py --template i2v --port 18762 --megapixels 0.4 \
+  --output "$W/output" --record "$W/first-measurement" --run
+```
+
 ## 同条件复跑在 RTX 5090 与 5090 D 上的差异
 
 | 单张实卡 | 任务 | 执行事件间隔 | 提交至完成轮询 | 设备采样峰值 | 采样数 |
@@ -48,4 +78,4 @@ nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv -l 1
 
 - 事件间隔为原生历史中的 execution_start 到 execution_success，不含所有排队、模型准备或传输开销。第二行命令应在另一终端执行。此次用轮询脚本约每 0.94 秒查询一次 nvidia-smi，可能遗漏短峰。两次 cached_nodes 均为空。原生服务另记录总计时 73.96、76.27 秒。两图输入、画幅、模型都不同，不能据此判断 4 步比 8 步快多少。
 - FFmpeg 全轨解码通过，音轨都是 AAC 32 kHz。逐帧灰度测量未发现完全相同的相邻帧。数字不能证明画面遵循提示或音频没有额外声音，未做人工质量评级。此处只公开技术报告和自制输入，生成视频未随仓库分发。请按 [MiniMax H3 许可](../templates/MiniMax-H3-COMMUNITY-LICENSE.txt) 限定使用和展示范围。
-- **这些 32 GB 结果不能证明 RTX 3090、RTX 4090、24 GB 下的 H3 实跑或最低显存。** 之前五款显卡的真实视频均为 MAGI-2 Preview Stream，不能用于证明 H3 的显存需求。
+- 32 GB 双参考的结果仅适用于本节环境。24 GB 的首帧验证请查本页上方单独的实测记录。

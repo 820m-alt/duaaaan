@@ -2,13 +2,13 @@
 
 **先在一张卡上跑通首帧短片。** 使用本包的 [I2V 画布](templates/video_minimax_h3_i2v.json)，保留剪枝 INT8 主模型和默认注意力，先关闭上下文窗口及潜空间升频，复现实测使用对应 Turbo。对照时单独关 Turbo。确认主体、动作和声音后，再逐项测试加速。下表为部署起点。实测数据请查相应型号的报告，不能推断最低显存。
 
-另见 [RTX 5090 与 RTX 5090 D 实测](evidence/README.md)。两种型号、两种任务分开记录。此配置在 32 GB 实卡上采样接近整卡容量，不代表能在 24 GB 直接沿用。
+[四张卡的原生工作流实测](evidence/README.md)包括 3090 和 4090 的 24 GB 首帧生成，以及 5090 和 5090 D 的 32 GB 首帧、双参考对照。按量单卡测量均为单次，不建议据此估计其他分辨率、设备或版本。
 
 ## 三张卡怎么选
 
 | 单卡 | 建议起点 | 出现瓶颈时 |
 |---|---|---|
-| RTX 3090 · 24 GB · SM 8.6 | FL2VA 剪枝 INT8 ConvRot，先做 0.4 MP、4 秒、单任务 | 若采样时显存紧张，试同系列 `pruned_w6a8`，保留原图副本。该卡没有原生 FP8 或 NVFP4 矩阵加速。 |
+| RTX 3090 · 24 GB · SM 8.6 | FL2VA 剪枝 INT8 ConvRot，实测 0.4 MP、5 秒、8 步、单任务，配 32B NVFP4 AWQ 和 PyTorch 注意力 | 若采样时显存紧张，试同系列 `pruned_w6a8`，保留原图副本。该卡没有原生 FP8 或 NVFP4 矩阵加速。 |
 | RTX 4090 · 24 GB · SM 8.9 | 同上，先保留 32B 编码器 | 有 FP8 硬件，可另测同系列 `pruned_fp8_scaled`。与 INT8 文件体积相近，显存不足时优先缩短镜头。 |
 | RTX 5090 · 32 GB · SM 12.0 | 仍从同一短片开始，再试原图的 5 秒 | 可用 Blackwell 的 NVFP4 计算路径。先核对驱动、PyTorch 和内核，再切 Turbo。 |
 
@@ -46,7 +46,7 @@ python3 -B check.py --models /实际路径/ComfyUI/models --template i2v --verif
 
 本包的 `UNETLoader` 读 INT8 视频主模型。名字含 `nvfp4_awq` 的是 **CLIPLoader 中 H3 专用的 Qwen3-VL-32B 编码器**，类型选 `minimax`。它处理提示与参考信号。原版 H3 取第 50 层特征。[MiniMax 架构说明](https://github.com/MiniMax-AI/MiniMax-H3)
 
-- ComfyUI 按权重格式和设备自动选择矩阵计算路径。3090、4090 可以尝试这份压缩编码器，运行时可能反量化。5090 需兼容的 CUDA、PyTorch 和 Comfy Kitchen 才可能使用原生 FP4。要退出该编码器路径，可在副本里改选 [同系列 INT8 ConvRot 编码器](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/text_encoders)，其文件更大。请勿用 `--use-ck-attention` 当作 NVFP4 开关。[设备判断](https://github.com/Comfy-Org/ComfyUI/blob/a277b5bf213e8a44fa34817b7770b54f86ef4cea/comfy/model_management.py#L2082-L2093) · [量化计算选择](https://github.com/Comfy-Org/ComfyUI/blob/a277b5bf213e8a44fa34817b7770b54f86ef4cea/comfy/ops.py#L1957-L1986)
+- ComfyUI 按权重格式和设备自动选择矩阵计算路径。3090、4090 已用这份压缩编码器生成首帧视频，运行时可能反量化。5090 需兼容的 CUDA、PyTorch 和 Comfy Kitchen 才可能使用原生 FP4。要退出该编码器路径，可在副本里改选 [同系列 INT8 ConvRot 编码器](https://huggingface.co/Comfy-Org/MiniMax-H3/tree/main/text_encoders)，其文件更大。请勿用 `--use-ck-attention` 当作 NVFP4 开关。[设备判断](https://github.com/Comfy-Org/ComfyUI/blob/a277b5bf213e8a44fa34817b7770b54f86ef4cea/comfy/model_management.py#L2082-L2093) · [量化计算选择](https://github.com/Comfy-Org/ComfyUI/blob/a277b5bf213e8a44fa34817b7770b54f86ef4cea/comfy/ops.py#L1957-L1986)
 - 普通 Qwen 8B 只能独立协助写分镜，不能直接替换 H3 编码器。若编码阶段确实是瓶颈，可在副本中测试社区 [ClipProj 节点](https://github.com/nicolab28/ComfyUI-ClipProj) 配 **Qwen3-VL-8B** 和对应的 [8B 投影文件](https://huggingface.co/NicoLab28/ClipProj-MiniMax-H3)。投影放 `models/clip_projections/`，按该节点说明接入。要重测参考一致性、发音与口型，不能假定与 32B 等效。
 
 ## 一次只改一个加速项

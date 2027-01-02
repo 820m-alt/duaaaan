@@ -24,6 +24,8 @@ python3 -B validate_export.py --comfy "$C" --models "$M" --template i2v --model-
 
 ## 启动与访问
 
+复现 [3090、4090 实卡首帧](evidence/README.md)时，请在下方启动命令末尾加 `--mode pytorch`。两台均用 90 GiB 主存额度、ComfyUI 0.46.0，默认预留 2 GB。
+
 ```bash
 python3 -B launch_h3.py --comfy "$C" --models "$M" --workspace "$W" --run
 ```

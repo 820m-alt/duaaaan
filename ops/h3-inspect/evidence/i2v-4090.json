@@ -1,0 +1,50 @@
+{
+  "device": "NVIDIA GeForce RTX 4090",
+  "driver": "580.82.07",
+  "vram_total_mib": 24564,
+  "engine_s": 56.421,
+  "cached_nodes": [],
+  "wall_to_poll_s": 57.314,
+  "task": "i2v",
+  "encoder_device": "default",
+  "mp": 0.4,
+  "turbo_steps": 8,
+  "seed": 3021,
+  "comfyui": "0.46.0",
+  "torch": "2.12.1+cu130",
+  "idle_mib": 395,
+  "sampled_peak_mib": 22991,
+  "gpu_sample_count": 60,
+  "cache_none": true,
+  "poll_spacing_median_s": 0.961,
+  "media": {
+    "width": 640,
+    "height": 640,
+    "fps": 24.0,
+    "frames": 124,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "video_s": 5.1667,
+    "audio_hz": 32000,
+    "audio_s": 5.184,
+    "audio_nonzero": true,
+    "mean_gray_range": [
+      142.206,
+      143.412
+    ],
+    "mean_abs_temporal_diff": 1.1062,
+    "bytes": 699562,
+    "sha256": "e2e68145072d292b91c4d4161d496a256e4ee885b5d8c0f7530a4945e7d93bd8"
+  },
+  "ram_limit_gib": 90,
+  "reserve_vram_gb": 2,
+  "requested_seconds": 5,
+  "attention_flag": "--use-pytorch-cross-attention",
+  "mode": "pytorch",
+  "silent_copy": {
+    "sha256": "d5b67890d410daba2caa6f1154cbbc57d7ea29371c7fd0ba66fc74c9c3a84821",
+    "decoded_rgb_sha256": "536fb5cc046b98e62d1e93166460c9172625ec1d9e325bf59651d9643671e532",
+    "frames": 124,
+    "verified_equal": true
+  }
+}

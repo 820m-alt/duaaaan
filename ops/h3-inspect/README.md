@@ -10,9 +10,9 @@
 
 ## 快捷创作与 SSH 实测
 
-[隔离启动与测速](LAUNCH.md) · [安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [5090 与 5090 D 实测](evidence/README.md) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
+[隔离启动与测速](LAUNCH.md) · [安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [3090、4090、5090 与 5090 D 实测](evidence/README.md) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
 
-只有需要独立制作画布时才在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 分别在 RTX 5090 与 RTX 5090 D 上生成了首帧与双图参考视频。各项均有独立记录。24 GB 下的 H3 仍在验证。仓库内的 MAGI-2 工具使用独立模型与参数。
+只有需要独立制作画布时才在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 分别在 RTX 5090 与 RTX 5090 D 上生成了首帧与双图参考视频。各项均有独立记录。单张 3090 和 4090 上也分别跑通了首帧图生视频。24 GB 首帧使用 0.4 MP、5 秒、8 步、PyTorch 注意力，双参考目前只在 32 GB 实测。仓库内的 MAGI-2 工具使用独立模型与参数。
 
 ## 用公开模板开始
 

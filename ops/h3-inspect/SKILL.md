@@ -72,4 +72,4 @@ python -B validate_export.py --comfy "$COMFY" --model-list virtual
 
 遵守 [MiniMax H3 社区协议与使用政策](templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。社区许可排除欧盟、英国、韩国和美国，输出使用与展示也受地域限制。使用 H3 的商业产品或服务须在界面显著标示 MiniMax H3。商业产品和服务年营收超过 2,000 万美元须事先取得书面授权。分发、商用或托管前另核对具体权重、配套授权和 [NOTICE](NOTICE)。工具与模板的 MIT 许可不授予模型商用权。
 
-[SSH 单卡实测和计时范围](evidence/README.md) · [页面默认值与执行图的区别](SETTINGS.md)。RTX 5090、5090 D 均有两种入口的原生图生成记录。区分实测与其他卡的建议，不将其用作 24 GB 已验证的证据。
+[SSH 单卡实测和计时范围](evidence/README.md) · [页面默认值与执行图的区别](SETTINGS.md)。RTX 3090 与 4090 均已在单卡 24 GB、90 GiB 主存配额下完成 0.4 MP 的首帧视频，命令用 `--mode pytorch`。双参考的原生图实测限 RTX 5090 和 5090 D。不要据此推定 24 GB 也支持双参考或更大画幅。
