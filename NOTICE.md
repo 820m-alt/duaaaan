@@ -24,9 +24,9 @@ Copyright © 2027 820m-alt and contributors.
 
 [Stream 預設工具](ops/stream-presets/)的原創程式依 GPL-3.0-or-later 釋出。生成的示例圖使用本倉庫的 Stream 節點和自有配方。三張內置素材沿用 Studio 的來源與展示條件，第四張是[既有雪林試片](evidence/rtxpro6000-stream/)解碼後的末幀。程式許可不對素材或生成內容另授權。
 
-## H3 獨立盤點工具
+## H3 獨立盤點工具與創作台
 
-[H3 檢查工具](ops/h3-inspect/)的原創部分採 MIT。兩個模板來自 Comfy-Org，另保留其 MIT 及版權聲明。模型不隨附，使用權與輸出依[專屬協議](ops/h3-inspect/templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。第三方雲端應用只記錄可核查設定，未移植私有代碼。
+[H3 檢查工具](ops/h3-inspect/)的原創部分採 MIT。兩個模板來自 Comfy-Org，另保留其 MIT 及版權聲明。模型不隨附，使用權與輸出依[專屬協議](ops/h3-inspect/templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。第三方雲端應用只記錄可核查設定，未移植私有代碼。原創 H3 創作台、技能、路徑適配、示例繪圖及檢查程式按 [MIT](ops/h3-inspect/LICENSE) 提供。[兩份示例工作流與 API 圖](ops/h3-inspect/examples/) 修改自 [Comfy Org 的 MIT 模板](ops/h3-inspect/templates/LICENSE)，已標出改動。原圖和 [NOTICE](ops/h3-inspect/NOTICE) 仍保留。模型、權重、輸出和託管另受社群許可與適用地區限制。公開包不含 H3 模型權重或生成影片。
 
 ## 原始說明與測試證據
 

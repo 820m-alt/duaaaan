@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>MiniMax H3 · 画布助手</title>
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="desk.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true" class="brand-icon">
+        <rect x="0" y="0" width="40" height="40" rx="11" fill="#135d50"/>
+        <path d="M9 16V9h7m8 0h7v7M9 24v7h7m8 0h7v-7" fill="none" stroke="#ecf8ee" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17 14.5 26 20l-9 5.5z" fill="#ffca87"/>
+      </svg>
+      <h1>MiniMax H3</h1><span class="subhead">画布助手</span>
+    </div>
+    <div class="engine">
+      <span class="engine-label" id="engine" role="status">正在检查引擎</span>
+      <button type="button" class="link" id="refresh">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.7 6M20 4v6h-6"/></svg>
+        刷新
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>请允许本机脚本运行，并通过启动工具提供的网址打开此页。</noscript>
+  <form id="desk" autocomplete="off">
+    <fieldset id="editor">
+      <div class="columns">
+        <div class="stack">
+          <section class="card">
+            <div class="section-title"><h2><span class="index">01</span>选择输入</h2><span class="hint">ComfyUI 原生模板</span></div>
+            <div class="tabs" role="group" aria-label="工作流类型">
+              <button type="button" id="i2v" aria-pressed="true">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.4"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>
+                首帧图生 <small>I2V</small>
+              </button>
+              <button type="button" id="r2v" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h12M7 14l4-4 4 3 3-3 3 3"/></svg>
+                参考图生 <small>R2V</small>
+              </button>
+            </div>
+            <div class="fields pictures">
+              <label><span id="imageLabel">首帧文件名</span><input id="image" maxlength="255" placeholder="例如 boat.png" spellcheck="false" dir="auto"></label>
+              <label id="image2Field" hidden>参考图 2 文件名<input id="image2" maxlength="255" placeholder="例如 lake.png" spellcheck="false" dir="auto"></label>
+            </div>
+            <p class="hint field-hint">只填 ComfyUI 的 <code>input</code> 目录内的文件名，不传图片。留空沿用模板占位图名，运行前请在 <code>Load Image</code> 节点换图。</p>
+            <p class="hint" id="i2vTip">画幅请匹配首帧。如需尾帧，可在画布中另接 <code>last_frame</code>。</p>
+            <p class="hint" id="r2vTip" hidden>提示词按连接顺序引用 <code>&lt;Picture 1&gt;</code> 和 <code>&lt;Picture 2&gt;</code>，分别说明每张图的作用。</p>
+            <div class="example">
+              <div class="thumbs">
+                <canvas id="boat" width="1024" height="1024" role="img" aria-label="橙色纸船漂在湖面上的示例图"></canvas>
+                <canvas id="lake" width="1024" height="1024" role="img" aria-label="远山和晨雾的参考图" hidden></canvas>
+              </div>
+              <div class="sample-copy">
+                <strong>试用示例 · 湖上纸船</strong>
+                <p id="sampleText">纸船缓缓漂过，镜头贴近水面跟随。</p>
+                <div class="inline">
+                  <button type="button" class="link" id="saveBoat">保存示例图</button>
+                  <button type="button" class="link" id="saveLake" hidden>保存参考图 2</button>
+                </div>
+              </div>
+              <button type="button" class="secondary" id="example">填入示例</button>
+            </div>
+            <p class="hint field-hint" id="exampleHint" hidden>示例文件名已填入。请手动保存配图并放入 <code>input</code>，或打开画布后选择对应图片。</p>
+          </section>
+          <section class="card">
+            <div class="section-title"><h2><span class="index">02</span>描述镜头</h2><span class="hint">也可直接写最终提示词</span></div>
+            <div class="fields two writing">
+              <label>主体<input id="subject" placeholder="画面中有谁，在哪里" maxlength="5000" dir="auto"></label>
+              <label>动作<input id="actionText" placeholder="先发生什么，如何结束" maxlength="5000" dir="auto"></label>
+              <label>运镜 <small>选填</small><input id="camera" placeholder="如低机位缓慢向前推进" maxlength="5000" dir="auto"></label>
+              <label>声音 <small>选填</small><input id="sound" placeholder="如近处有水声，无旁白" maxlength="5000" dir="auto"></label>
+            </div>
+            <div class="compose-row">
+              <button type="button" class="secondary" id="compose">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 11h11M4 17h6M19 12v8m-4-4h8"/></svg>
+                离线整理
+              </button>
+              <button type="button" class="link" id="undoPrompt" hidden>撤销整理</button>
+              <button type="button" class="link push" id="toggleQwen" aria-expanded="false" aria-controls="qwen" hidden>本机 Qwen 润色</button>
+            </div>
+            <div class="qwen" id="qwen" hidden>
+              <div class="inline">
+                <label>本机模型 ID<input id="model" maxlength="128" spellcheck="false" placeholder="使用本机已加载的模型 ID"></label>
+                <button type="button" class="secondary" id="polish">调用本机模型</button>
+              </div>
+              <p class="hint">只有点击调用时，助手才将主体和动作发送到启动时指定的本机模型。运镜和声音由助手在本机拼回，图片不会发送给模型。Qwen 只润色文案，不替换 H3 文字编码器。请核对运动方向、机位、对白与参考图标签。</p>
+            </div>
+            <p id="composeStatus" class="message" role="status" hidden></p>
+            <div class="section-title final-label">
+              <label for="prompt">最终提示词</label>
+              <button type="button" class="link" id="copy">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></svg>
+                复制提示词
+              </button>
+            </div>
+            <textarea id="prompt" rows="5" maxlength="5000" dir="auto" placeholder="画布只写入这里的提示词。留空会保留原模板的示例文案。"></textarea>
+            <div class="note-line"><span id="promptHint" class="hint">可先整理再编辑，导出前请核对动作和声音。</span><span class="count" id="count">0 / 5000</span></div>
+          </section>
+        </div>
+        <div class="stack settings">
+          <section class="card">
+            <div class="section-title"><h2><span class="index">03</span>画布参数</h2><button type="button" class="link" id="defaults">恢复参数</button></div>
+            <div class="fields two">
+              <label>画幅<select id="aspect">
+                <option value="16:9">横屏 16:9</option><option value="9:16">竖屏 9:16</option>
+                <option value="1:1">方形 1:1</option><option value="4:3">横屏 4:3</option><option value="3:4">竖屏 3:4</option>
+                <option value="3:2">横屏 3:2</option><option value="2:3">竖屏 2:3</option><option value="21:9">宽银幕 21:9</option>
+              </select></label>
+              <label>目标像素 <small>MP</small><input type="number" id="megapixels" min="0.1" max="1" step="0.01" value="0.4" inputmode="decimal"></label>
+              <label>时长 <small>4–15 秒</small><input type="number" id="duration" min="4" max="15" step="0.5" value="5" inputmode="decimal"></label>
+              <label>种子 <small>选填</small><input id="seed" inputmode="numeric" pattern="[0-9]+" maxlength="16" placeholder="沿用原模板" spellcheck="false"></label>
+            </div>
+            <div class="estimate">
+              <div class="note-line"><b id="dimensions">—</b><span id="timing">24 fps</span></div>
+              <p>预估尺寸按 32 对齐，帧数按原图公式取整。种子留空时保留原图行为，填写后固定。</p>
+            </div>
+            <label class="toggle">
+              <span>Turbo 加速<small id="turboHelp">启用专用 LoRA，将 20 步切换为 8 步。</small></span>
+              <input id="turbo" type="checkbox" role="switch">
+            </label>
+            <label class="toggle">
+              <span>上下文窗口<small>长片或显存紧张时可试，效果需实际验证。</small></span>
+              <input id="windows" type="checkbox" role="switch">
+            </label>
+            <div id="contexts" hidden>
+              <div class="fields two">
+                <label>窗口长度 <small>帧</small><input id="contextLength" type="number" min="22" max="16384" step="17" inputmode="numeric" value="124"></label>
+                <label>重叠长度 <small>帧</small><input id="contextOverlap" type="number" min="5" max="16384" step="17" inputmode="numeric" value="39"></label>
+              </div>
+              <p class="hint field-hint">每次增减 17 帧。重叠长度须小于窗口长度。</p>
+            </div>
+            <div class="exports">
+              <button type="button" class="primary" id="download">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+                下载原生画布 JSON
+              </button>
+              <button type="button" class="secondary" id="open" hidden>打开到 ComfyUI</button>
+            </div>
+            <p id="buildStatus" class="message" role="status" hidden></p>
+            <p class="hint centered">仅生成可编辑画布，未排队。核对后在 ComfyUI 点击运行。</p>
+          </section>
+          <section class="card checklist" aria-labelledby="checksTitle">
+            <div class="section-title"><h2 id="checksTitle">运行前检查</h2><span id="modelTotal" class="hint"></span></div>
+            <p class="message" id="checkError" role="status" hidden></p>
+            <details id="requirements">
+              <summary id="modelSummary">模型清单待检查</summary>
+              <ul id="modelList"></ul>
+            </details>
+            <details id="plugins">
+              <summary id="nodeSummary">节点待检查</summary>
+              <ul id="nodeList"></ul>
+            </details>
+            <p class="hint">尺寸匹配仅代表文件大小相符。请另核对模型清单和 SHA-256，实际能否出片还取决于节点版本与硬件。</p>
+          </section>
+        </div>
+      </div>
+    </fieldset>
+  </form>
+  <footer>
+    <p>仅适配随附的 MiniMax H3 原生模板。需支持 H3、子图与上下文窗口的 ComfyUI，旧版可能缺少节点。</p>
+    <p>本页不保存草稿。模型、输出使用和商用有地域及许可限制，请先阅读 <a href="license.txt" target="_blank" rel="noopener noreferrer">MiniMax H3 授权条款 ↗</a>。</p>
+  </footer>
+</main>
+</body>
+</html>

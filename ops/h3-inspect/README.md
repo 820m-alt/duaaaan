@@ -4,6 +4,12 @@
 
 **先看工作流里的加载器。** 云平台左侧的应用决定环境和预装工作流，右侧配置决定分配的硬件及价格。应用可以按硬件选择另一份权重。要比较两种配置，先记下应用版本、模板、主模型、编码器、VAE、LoRA 和采样配置。仅看「H3」或显存容量无法判断效果。
 
+## 快捷创作与 SSH 实测
+
+[安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [5090 D 两次真实出片](evidence/) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
+
+在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 在已装模型库中验证过一张 32 GB RTX 5090 D 的 I2V 和 R2V。24 GB 以及普通 5090 的 H3 未实测。仓库内的 MAGI-2 工具使用独立模型与参数。
+
 ## 用公开模板开始
 
 1. 在兼容的 ComfyUI 中打开 [首尾帧 I2V](templates/video_minimax_h3_i2v.json) 或 [多参考 R2V](templates/video_minimax_h3_r2v.json)。用有权使用的图片替换模板输入和示例文字。需要 API 时从界面导出 API 格式。原生图无需下表中某个特定作者的私有加载器。
@@ -21,7 +27,7 @@ python3 -B check.py --models /root/ComfyUI/models --template both --verify --jso
 - 没有自动扫描 extra_model_paths.yaml、外部公共模型挂载与自定义插件的动态替换。清单缺件字节数也不等于你需要下载的字节数。首尾帧和多参考各自声明 6 项，两套去重为 8 项。
 - `python3 -B -m unittest test_check` 是离线测试。模板做了静态核对，以下在第三方应用内打开的画布另有其图和版本。
 
-## 一次付费环境核对
+## 早期付费环境核对（当时仅查配置）
 
 2027-01-01 UTC 在 AutoDL.Art [zealman 应用 252](https://www.autodl.art/app/market/252) v9.56 的新实例上，通过远程终端检查工作流 JSON、从输出回溯连线，并查询 ComfyUI 的 system_stats 和 object_info。实机 RTX 5090 D，32,607 MiB，驱动 595.71.05，主存上限 62 GiB。ComfyUI 实报 0.50.0，PyTorch 2.12.1+cu130，Triton 3.7.1。6006 可见原生画布，按 W 能打开 U03 加速版。6008 首页与入口脚本返回 200，本次未确认面板交互。共有 122 份工作流 JSON，其中 36 份在 U 视频 H3 专区。未运行生成，不提供任何提速比或画质结论。
 
