@@ -120,6 +120,7 @@
     show("quantHint", "核对模型文件中…");
     state.connected = state.llm = false;
     $("open").hidden = true;
+    $("gotoQuick").hidden = true;
     $("toggleQwen").hidden = $("qwen").hidden = true;
     $("refresh").disabled = true;
     show("engine", "正在检查引擎");
@@ -134,9 +135,10 @@
       if (serial !== state.statusId) return;
       state.connected = data.connected === true;
       state.llm = data.llm === true;
+      $("gotoQuick").hidden = !data.quick24;
       show("engine", state.connected ? "ComfyUI 已连接" : "ComfyUI 未连接", state.connected ? "good" : "");
       const size = (data.disk_bytes/1e9).toFixed(2);
-      show("quantHint", (data.reference_pair ? "32GB 卡实测组合" : "实验组合，未验证显存、效果或 LoRA 兼容性") +
+      show("quantHint", (data.reference_pair ? (state.template==="i2v"?"24 / 32 GB 首帧实测组合":"32 GB 双参考实测组合") : "实验组合，未验证显存、效果或 LoRA 兼容性") +
           "。六件文件约 " + size + " GB，指磁盘用量。切换只改引用，不会下载或转换权重。",
           data.reference_pair ? "" : "warn");
       displayModels(data.models);
@@ -200,6 +202,7 @@
     $("imageLabel").textContent = ref ? "参考图 1 文件名" : "首帧文件名";
     $("image2Field").hidden = $("lake").hidden = $("saveLake").hidden = $("r2vTip").hidden = !ref;
     $("i2vTip").hidden = ref;
+    $("profile24").hidden = ref;
     document.querySelector(".pictures").classList.toggle("double", ref);
     $("saveBoat").textContent = ref ? "保存参考图 1" : "保存示例图";
     $("sampleText").textContent = ref ? "用图 1 的纸船和图 2 的湖景组成一个镜头。" : "纸船缓缓漂过，镜头贴近水面跟随。";
@@ -478,6 +481,14 @@
   $("example").addEventListener("click", () => {example(); status();});
   $("saveBoat").addEventListener("click", () => saveSample("boat"));
   $("saveLake").addEventListener("click", () => saveSample("lake"));
+  $("profile24").addEventListener("click", () => {
+    if (state.busy || state.template!=="i2v") return;
+    if (!read("image") && !read("prompt") && !parts.some(id=>read(id))) example();
+    defaults();
+    $("seed").value="3021";$("turbo").checked=true;
+    update();status();
+    show("buildStatus","已套用首帧配方，保留当前图文。方形，0.4 MP，5 秒，Turbo 8 步。没有提交任务。");
+  });
   $("defaults").addEventListener("click", () => {defaults(); status(); show("buildStatus", "")});
   $("download").addEventListener("click", () => build(false));
   $("open").addEventListener("click", () => build(true));

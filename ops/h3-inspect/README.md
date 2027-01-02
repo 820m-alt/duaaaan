@@ -1,8 +1,12 @@
-# MiniMax H3 显卡搭配与正式 GPU 开机教程
+# MiniMax H3 · 单卡快捷创作与 ComfyUI
+
+[下载 H3 Desk 1.3](https://github.com/820m-alt/duaaaan/releases/tag/h3-desk-v1.3.0) · [首帧快捷页与本地部署](QUICK.md) · [8B 文字接口实测](evidence/qwen3-8b-h3.json)
+
+已有兼容的 Linux ComfyUI 和六件首帧权重时，按快捷页说明指定路径，执行 `./h3 start24`。可直接选图、编辑提示词、提交单条生成、播放并下载。也可进入原生画布。旧版环境请另建工作区，保留原有模型与输出。
 
 [从 GPU 开机到第一条成片](GPU.md) · [主模型和 32B 编码器清单](quantizations.json) · [SSH 实测](evidence/README.md)
 
-首选组合是剪枝 INT8 + 32B NVFP4 AWQ。先用首帧、0.4 MP、5 秒与专用 8 步 Turbo。参考素材需要两张时另选 Ref2VA 和对应 4 步 LoRA。32 GB 的 5090 / 5090 D 有实测。INT4、FP8、W6A8 等选择支持生成配置，暂不保证速度、画质或最低显存。
+首选组合是剪枝 INT8 + 32B NVFP4 AWQ。先用首帧、0.4 MP、5 秒与专用 8 步 Turbo。参考素材需要两张时另选 Ref2VA 和对应 4 步 LoRA。24 GB 的 3090 / 4090 有首帧实测，32 GB 的 5090 / 5090 D 有首帧和双参考实测。INT4、FP8、W6A8 等选择支持生成配置，暂不保证速度、画质或最低显存。
 
 [两份原生画布及用法](templates/README.md) · [模型文件、体积、完整哈希](templates/models-and-source.json) · [作者发布的原版 H3](https://github.com/MiniMax-AI/MiniMax-H3) · [返回 MAGI-2](https://github.com/820m-alt/duaaaan)
 

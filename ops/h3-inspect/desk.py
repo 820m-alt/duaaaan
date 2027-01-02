@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -18,7 +19,17 @@ else:
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 64 * 1024
+QUICK_FILES=("ui/quick.html","ui/quick.css","ui/quick.js","examples/h3-i2v.api.json","examples/h3-boat.png")
+QUICK_HASHES={
+    "baseline.json":"b89df0c8daa3293a8cf66c41f563e80bc32a92575b2abdaf658265ab4647a639",
+    "boat.png":"b85be4dee46967781461ced93b71af5065c552bf47481f5a6a1386cad8a88116",
+}
 ASSETS = {
+    "quick.html": ("ui/quick.html","text/html"),
+    "quick.css": ("ui/quick.css","text/css"),
+    "quick.js": ("ui/quick.js","text/javascript"),
+    "boat.png": ("examples/h3-boat.png","image/png"),
+    "baseline.json": ("examples/h3-i2v.api.json","application/json"),
     "index.html": ("ui/index.html", "text/html"),
     "desk.css": ("ui/desk.css", "text/css"),
     "desk.js": ("ui/desk.js", "text/javascript"),
@@ -33,7 +44,10 @@ HEADERS = {
 
 def asset(name):
     path, mime = ASSETS[name]
-    return (HERE / path).read_bytes(), mime + "; charset=utf-8"
+    data=(HERE/path).read_bytes()
+    if name in QUICK_HASHES and hashlib.sha256(data).hexdigest()!=QUICK_HASHES[name]:
+        raise ValueError("24 GB 示例已变更，请使用完整发布包")
+    return data, mime if mime=="image/png" else mime+"; charset=utf-8"
 
 
 def required(graph):
@@ -112,6 +126,7 @@ def dispatch(doc, models=None, registry=None, llm_port=None, bindings=None):
         return {"workflow": graph}
     return {
         "connected": registry is not None, "llm": bool(llm_port),
+        "quick24": registry is not None and os.getenv("H3_DESK_QUICK24")=="1" and not bindings,
         "models": inspect_paths(name, models, selected, entries=entries) if models else None,
         "disk_bytes": sum(x[0] for x in entries.values()), "reference_pair": not bool(changes),
         "missing_nodes": sorted(required(graph).difference(registry)) if registry is not None else None,
@@ -183,6 +198,9 @@ def install(engine, *, workspace=None):
     names = ["desk.py", "quant_profiles.py", "quantizations.json", "bind_models.py", "builder.py", "check.py", "prompt_helper.py", "web/bridge.js",
              "LICENSE", "NOTICE", "addon.py", "HARDWARE.md", "README.md", "DESK.md", "GPU.md",
              "ui/index.html", "ui/desk.css", "ui/desk.js"]
+    names += list(QUICK_FILES)
+    for key in QUICK_HASHES:
+        asset(key)
     names += ["templates/" + name for name in (
         "video_minimax_h3_i2v.json", "video_minimax_h3_r2v.json", "models-and-source.json",
         "MiniMax-H3-COMMUNITY-LICENSE.txt", "NOTICE", "LICENSE", "README.md", "SHA256SUMS.txt")]

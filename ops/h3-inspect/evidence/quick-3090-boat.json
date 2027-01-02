@@ -1,0 +1,43 @@
+{
+  "device": "NVIDIA GeForce RTX 3090",
+  "driver": "595.71.05",
+  "vram_total_mib": 24576,
+  "engine_s": 93.449,
+  "cached_nodes": [],
+  "interface": "H3 Desk 1.3 browser quick page",
+  "writing": "H3 Desk Qwen3-8B text from earlier session",
+  "encoder": "Qwen3-VL-32B NVFP4 AWQ",
+  "seed": 3021,
+  "turbo_steps": 8,
+  "mp": 0.4,
+  "sampled_peak_mib": 22890,
+  "samples_including_setup": 185,
+  "ram_limit_gib": 90,
+  "comfyui": "0.46.0",
+  "cache_none": true,
+  "media": {
+    "width": 640,
+    "height": 640,
+    "fps": 24.0,
+    "frames": 124,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "video_s": 5.1667,
+    "audio_hz": 32000,
+    "audio_s": 5.184,
+    "audio_nonzero": true,
+    "mean_gray_range": [
+      142.306,
+      143.522
+    ],
+    "mean_abs_temporal_diff": 1.1035,
+    "bytes": 700989,
+    "sha256": "a2fd1b2868cd2fa23f76930fcf7124cb7d09273719bd91324bd4698d4ae3edd8"
+  },
+  "changed_inputs": [
+    "105:104",
+    "105:156"
+  ],
+  "prompt_match": true,
+  "graph_nodes": 41
+}

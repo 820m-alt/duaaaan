@@ -2,6 +2,8 @@
 
 本页从单卡 GPU 已开机开始。先选一种模型和一种任务，执行一次确认结果。H3 和 MAGI-2 的工作区、编码器与 LoRA 都要分开。
 
+1.3 新增 [首帧快捷生成页](QUICK.md)，从完整工具目录执行 `./h3 start24`。以下 `/root/h3` 为已有镜像的操作例子。旧镜像可能没有 start24，需要另取 1.3，使用新的 H3_HOME 并复用模型目录。
+
 ## 1　我该选哪张卡
 
 表中 RAM 是租到的容器可用主存上限。磁盘是该次使用的盘或建议空间。**没有一项是最低配置保证。** 下表的 H3 结果是我们自己的原生工作流，并非第三方应用面板的速度。
@@ -69,7 +71,7 @@ chmod +x ./h3
 ```
 
 - 想要双参考，用 `/root/h3 plan --template r2v` 和 `/root/h3 fetch --template r2v`。两种都要则选择 `--template both`。原版六件中四件可共用，两种合计 65.65 GB。只有 50 GB 空闲盘时先用单种，保留至少 2 GiB 及成片空间。目录冲突、隐藏挂载、同名异内容先看[路径适配](DESK.md)，不要把已有权重改名凑齐。
-- /root/h3 start 第一次会创建 /root/autodl-tmp/h3-desk，后续复用。预设模型目录为 /root/autodl-tmp/h3-models，服务只监听云机的 127.0.0.1:18762。只在受信的专用机器运行。以自己的 SSH 端口和主机替换下方的 PORT、HOST。在本机另开终端保持转发，核实身份后访问 http://127.0.0.1:18188/ 。
+- /root/h3 start 在 1.2 镜像里默认使用 /root/autodl-tmp/h3-desk。1.3 的独立工作区改用 h3-desk-13，可用 H3_HOME 指定。预设模型目录为 /root/autodl-tmp/h3-models，服务只监听云机的 127.0.0.1:18762。只在受信的专用机器运行。以自己的 SSH 端口和主机替换下方的 PORT、HOST。在本机另开终端保持转发，核实身份后访问 http://127.0.0.1:18188/ 。
 
 ```bash
 ssh -N -o ExitOnForwardFailure=yes -p PORT -L 127.0.0.1:18188:127.0.0.1:18762 root@HOST
@@ -109,7 +111,7 @@ ssh -N -o ExitOnForwardFailure=yes -p PORT -L 127.0.0.1:18188:127.0.0.1:18762 ro
 - **先看故障发生在哪一步。** INT8、INT4 和 FP8 是权重选择。Turbo 负责减步。注意力后端和 CPU 卸载分别影响计算和内存。不能用一个旋钮代替另一个。默认先用 5 秒。0.4 MP 仍溢出时在 UI 下调为 0.2 MP。
 - **注意力。** 用 `/root/h3 start --mode pytorch` 建立原生 PyTorch 基准。SageAttention 和 FlashAttention 要与对应卡、驱动及 PyTorch 匹配，另做复测。本包不默认集成这些可选库。Comfy Kitchen 有多个功能，原生 INT8 ConvRot 不建议叠加 CK attention。没有实测证据时不承诺提速倍数。
 - **内存。** 编码阶段溢出先在 CLIPLoader 选 cpu。解码峰值再单独试 CPU VAE。采样阶段可试 `/root/h3 start --mode lowvram`，与默认模式分开测，先把当前空闲进程停掉再切。124 帧正好覆盖默认 124 帧窗口，开窗口未必节省显存。长片单测 90/22 帧并观察接缝。参考 [ComfyUI 启动参数](https://github.com/Comfy-Org/ComfyUI/blob/v0.50.0/comfy/cli_args.py) 和 [H3 原生指南](https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native)。
-- **文案助手。** 默认使用本机规则，不额外占 GPU。只有自行准备好本机兼容服务时才用 `H3_DESK_LLM_PORT=8080 /root/h3 start`，在网页填写已安装模型 ID，如 qwen3:8b。端口要对应同一台云机里的真实推理服务。实测过 qwen2.5:1.5b 文案改写。三次中两次返回可检查的改写，一次因参考标签改变被拦截。不能声称 8B 通过实测。先让文案模型释放显存再渲染。
+- **文案助手。** 默认使用本机规则，不额外占 GPU。只有自行准备好本机兼容服务时才用 `H3_DESK_LLM_PORT=8080 /root/h3 start`，在网页填写已安装模型 ID，如 qwen3:8b。端口要对应同一台云机里的真实推理服务。实测过 qwen2.5:1.5b 文案改写。三次中两次返回可检查的改写，一次因参考标签改变被拦截。另有 [H3 专用 8B 改写记录](evidence/qwen3-8b-h3.json)，五条通过四条，一条因对白标签被改动而保留原文。先让文案模型释放显存再渲染。
 - **视频编码器。** 普通 Qwen 8B 不替代 H3 专用 Qwen3-VL-32B。社区 8B 投影方案依赖专用适配层，单独见 [HARDWARE.md](HARDWARE.md)。三呆则保留配套 Qwen3.5-27B。
 - **复测。** 详见 [单任务测速](LAUNCH.md)。执行 `/root/h3 benchmark --template i2v --record /root/autodl-tmp/run-001 --run` 会提交一次真实测量，使用随包基准图，不会执行尚未导出的网页草稿。每次用新目录。仅部署环境或下载文件不等于生成成功。
 

@@ -20,6 +20,7 @@
       <h1>MiniMax H3</h1><span class="subhead">画布助手</span>
     </div>
     <div class="engine">
+      <a href="quick.html" id="gotoQuick" target="_blank" rel="noopener" hidden>快捷生成 ↗</a>
       <span class="engine-label" id="engine" role="status">正在检查引擎</span>
       <button type="button" class="link" id="refresh">
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M20 10a8 8 0 1 0-.7 6M20 4v6h-6"/></svg>
@@ -66,7 +67,10 @@
                   <button type="button" class="link" id="saveLake" hidden>保存参考图 2</button>
                 </div>
               </div>
-              <button type="button" class="secondary" id="example">填入示例</button>
+              <div class="shortcuts">
+                <button type="button" class="secondary" id="example">填入示例</button>
+                <button type="button" class="secondary" id="profile24">24 GB 实测参数</button>
+              </div>
             </div>
             <p class="hint field-hint" id="exampleHint" hidden>示例文件名已填入。请手动保存配图并放入 <code>input</code>，或打开画布后选择对应图片。</p>
           </section>

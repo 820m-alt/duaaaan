@@ -133,6 +133,10 @@ cd "$PROJECT/source/magi2-studio"
 
 两张动图从 RTX PRO 6000 96GB 的原片缩小并降帧，点图看 896×512 无声 MP4。原片各 61 帧、12.5 fps、4.88 秒。雪林原声出现额外人声，纸船原声有节拍，出租车方向也与描述不符。[逐项观察](evidence/rtxpro6000-stream/README.md)
 
+## 其他工作流
+
+想单独使用 MiniMax H3，可打开 [H3 快捷创作与 24 GB 本地部署](ops/h3-inspect/QUICK.md) 和 [四种显卡实测](ops/h3-inspect/evidence/)。两套模型使用独立的节点与权重。
+
 ## 参与和复现
 
 复现时请附卡型、驱动、主存、模型修订、采样参数和实际故障阶段。不要上传密码、令牌、私人数据和签名链接。可使用[只读检查技能](skills/magi2-low-vram/SKILL.md)或[运行记录工具](source/magi2-studio/tools/benchmark.py)。

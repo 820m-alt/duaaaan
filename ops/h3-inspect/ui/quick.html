@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>H3 快捷创作</title>
+  <link rel="stylesheet" href="quick.css">
+  <script defer src="quick.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" class="logo" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="#135d50"/>
+          <path d="M9 16V9h7m8 0h7v7M9 24v7h7m8 0h7v-7" fill="none" stroke="#ecf8ee" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17 14.5 26 20l-9 5.5z" fill="#ffca87"/>
+        </svg>
+        <h1>H3 快捷创作</h1>
+        <span class="brand-tag">首帧图生视频</span>
+      </div>
+      <a class="back" id="back" href="index.html">
+        更多参数
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </a>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>此页需要 JavaScript。请通过本机启动工具提供的地址打开。</noscript>
+    <div class="layout">
+      <section class="card create" aria-label="镜头设置">
+        <fieldset id="editor" aria-label="首帧与提示词">
+          <div class="heading">
+            <h2><span class="step">01</span>选一张首帧</h2>
+            <button type="button" id="preset" class="text-btn">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>
+              恢复示例
+            </button>
+          </div>
+          <div class="source">
+            <div class="still">
+              <img id="still" src="boat.png" width="184" height="184" alt="当前首帧预览">
+            </div>
+            <div class="source-copy">
+              <strong>从这张画面开始</strong>
+              <p class="hint" id="pictureTip">选择有权使用的 PNG。建议用方图，把主体放在画面中央。</p>
+              <div class="inline">
+                <label class="pick" for="picture">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-5 5 5"/></svg>
+                  选择图片
+                  <input type="file" id="picture" accept=".png,image/png" aria-describedby="pictureTip">
+                </label>
+                <button type="button" class="text-btn" id="resetPicture">还原示例图</button>
+              </div>
+            </div>
+          </div>
+          <div class="heading words-heading">
+            <h2><span class="step">02</span><label for="prompt">描述镜头</label></h2>
+            <span class="hint">动作 · 运镜 · 声音</span>
+          </div>
+          <textarea id="prompt" rows="4" maxlength="5000" dir="auto" placeholder="画面里什么在动？镜头怎样跟随？能听到什么？">清晨，湖面上的橙色纸船，从画面左侧缓缓向右漂，船尾留下两道细小的涟漪。镜头贴近水面平稳向右跟随，远山保持在背景里。只听见水波轻轻拍打船身，没有人声或配乐。</textarea>
+          <details id="writer">
+            <summary>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 15.5 5l3.5 3.5L7.5 20H4zM14 6.5 17.5 10M13 20h7"/></svg>
+              分项写提示词 <span class="hint">选填</span>
+              <svg class="icon arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="fields">
+              <label>主体<input type="text" id="subject" maxlength="5000" dir="auto" placeholder="清晨湖面上的橙色纸船"></label>
+              <label>动作<input type="text" id="actionText" maxlength="5000" dir="auto" placeholder="向右漂去，留下一道水纹"></label>
+              <label>运镜<input type="text" id="camera" maxlength="5000" dir="auto" placeholder="贴近水面平稳跟随"></label>
+              <label>声音<input type="text" id="sound" maxlength="5000" dir="auto" placeholder="只有水波声，没有配乐"></label>
+            </div>
+            <div class="assist">
+              <button type="button" class="secondary" id="compose">离线整理</button>
+              <label class="model-field">本机模型 ID<input type="text" id="model" maxlength="128" placeholder="填已加载的模型 ID" spellcheck="false"></label>
+              <button type="button" class="secondary" id="polish" hidden>本机润色</button>
+            </div>
+            <p id="composeStatus" class="hint" role="status"></p>
+          </details>
+          <div class="seed-row">
+            <label for="seed">随机种子</label>
+            <input id="seed" type="number" value="3021" min="0" max="9007199254740991" step="1" inputmode="numeric">
+            <span class="hint">保留种子，方便比较提示词</span>
+          </div>
+        </fieldset>
+        <div class="submit">
+          <p class="hint" id="cost">选图仅供预览。点击“生成视频”才会提交任务并使用 GPU，租用设备会产生费用。</p>
+          <div class="actions">
+            <button type="button" class="primary" id="render" disabled aria-describedby="cost">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5 19 12 7 19.5z" fill="currentColor"/></svg>
+              生成视频
+            </button>
+            <button type="button" class="secondary" id="saveRecipe">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+              保存 API 图
+            </button>
+          </div>
+        </div>
+      </section>
+      <div class="results">
+        <section class="card player" aria-labelledby="previewTitle">
+          <div class="heading">
+            <h2 id="previewTitle">成片预览</h2>
+            <span class="badge">I2V · Turbo 8 步</span>
+          </div>
+          <div class="screen">
+            <div id="empty">
+              <svg class="lake" viewBox="0 0 192 102" fill="none" aria-hidden="true">
+                <circle cx="128" cy="29" r="19" fill="#ffdfac"/>
+                <path d="m9 66 33-28 23 14 24-19 25 17 19-7 50 23Z" fill="#ccdfd6"/>
+                <path d="m9 66 26-12 21 5 22-9 31 10 25-10 16 2 33 14Z" fill="#abcdbf"/>
+                <path d="M9 66h174m-39 8h19M22 77h18m42 15h39m-67-8h85" stroke="#90b7aa" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="m59 55 37-19 37 19-37 8Z" fill="#e58a46"/>
+                <path d="M59 55h74l-16 22H75Z" fill="#f7bb74"/>
+                <path d="m75 77 32-22h26l-16 22Z" fill="#ee954e"/>
+                <path d="M75 55 96 25l17 30Z" fill="#ffdb9f"/>
+                <path d="m96 25 1 30h16Z" fill="#ffecc8"/>
+              </svg>
+              <strong>等待生成</strong>
+              <p>完成后可在这里播放和下载视频</p>
+            </div>
+            <video id="preview" controls playsinline hidden aria-label="生成的视频"></video>
+          </div>
+          <div class="stage-row">
+            <span id="stage" role="status">正在检查环境</span>
+            <span id="elapsed">00:00</span>
+          </div>
+          <progress id="progress" value="0" max="100" aria-label="生成进度"></progress>
+          <div class="result-actions">
+            <button type="button" id="resume" class="secondary" hidden>继续查看任务</button>
+            <a id="download" class="primary" download hidden>下载视频</a>
+          </div>
+        </section>
+        <section class="card settings" aria-labelledby="settingsTitle">
+          <div class="heading">
+            <h2 id="settingsTitle">本次设置</h2>
+            <span class="hint">固定参数</span>
+          </div>
+          <dl>
+            <div><dt>画幅</dt><dd>1:1 · 640 × 640</dd></div>
+            <div><dt>请求时长</dt><dd>5 秒</dd></div>
+            <div><dt>输出</dt><dd>124 帧 · 24 fps</dd></div>
+            <div><dt>主模型</dt><dd>FL2VA 剪枝 INT8</dd></div>
+            <div><dt>编码器</dt><dd>32B NVFP4</dd></div>
+          </dl>
+          <div class="checks">
+            <p id="hardware" role="status">正在读取显卡信息</p>
+            <p id="inventory" role="status">正在核对模型文件</p>
+          </div>
+          <p class="hint baseline">实测环境为单张 24 GB 显卡，主存配额 90 GiB。</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span>Powered by MiniMax H3</span>
+    <a href="license.txt" target="_blank" rel="noopener noreferrer">模型许可与使用政策</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,99 @@
+{
+  "model": "Qwen3-8B Q4_K_M",
+  "llama_cpp": "af9545a50850bd6ccde01ff25f4b419139dacd29",
+  "gguf_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "gpu": "RTX 3090",
+  "ctx": 4096,
+  "reasoning": "off",
+  "temperature": 0.2,
+  "seed": 3160,
+  "max_tokens": 1024,
+  "endpoint": "H3 Desk /action",
+  "results": [
+    {
+      "case": "湖上纸船",
+      "inputs": {
+        "action": "compose",
+        "subject": "清晨，湖面上的橙色纸船",
+        "action_text": "从画面左侧缓缓向右漂，船尾留下两道细小的涟漪",
+        "camera": "镜头贴近水面平稳向右跟随，远山保持在背景里",
+        "sound": "只听见水波轻轻拍打船身，没有人声或配乐"
+      },
+      "offline": "清晨，湖面上的橙色纸船从画面左侧缓缓向右漂，船尾留下两道细小的涟漪。镜头贴近水面平稳向右跟随，远山保持在背景里。只听见水波轻轻拍打船身，没有人声或配乐。",
+      "http": 200,
+      "result": {
+        "prompt": "清晨，湖面上的橙色纸船从画面左侧缓缓向右漂，船尾留下两道细小的涟漪。镜头贴近水面平稳向右跟随，远山保持在背景里。只听见水波轻轻拍打船身，没有人声或配乐。"
+      },
+      "elapsed_s": 0.5
+    },
+    {
+      "case": "夜间街道",
+      "inputs": {
+        "action": "compose",
+        "subject": "雨夜路边的蓝色自行车",
+        "action_text": "车篮上的水滴轻轻落到地面",
+        "camera": "固定镜头，浅景深",
+        "sound": "无配乐，只有雨声"
+      },
+      "offline": "雨夜路边的蓝色自行车车篮上的水滴轻轻落到地面。固定镜头，浅景深。无配乐，只有雨声。",
+      "http": 200,
+      "result": {
+        "prompt": "雨夜，路边的蓝色自行车车篮上，水滴轻轻落下，溅落在地面上。固定镜头，浅景深。无配乐，只有雨声。"
+      },
+      "elapsed_s": 0.19
+    },
+    {
+      "case": "动作方向",
+      "inputs": {
+        "action": "compose",
+        "subject": "雪地里的赤狐",
+        "action_text": "向右走出三步，抬头望向镜头",
+        "camera": "低机位跟拍",
+        "sound": "只有踩雪声和风声，无旁白"
+      },
+      "offline": "雪地里的赤狐向右走出三步，抬头望向镜头。低机位跟拍。只有踩雪声和风声，无旁白。",
+      "http": 200,
+      "result": {
+        "prompt": "雪地里的赤狐向右走出三步，抬头望向镜头。低机位跟拍。只有踩雪声和风声，无旁白。"
+      },
+      "elapsed_s": 0.145
+    },
+    {
+      "case": "双参考",
+      "inputs": {
+        "action": "compose",
+        "subject": "<Picture 1> 中的橙色纸船",
+        "action_text": "漂在 <Picture 2> 的晨雾湖面上，向右缓慢移动",
+        "camera": "镜头贴近水面",
+        "sound": "安静的湖面，只有水声"
+      },
+      "offline": "<Picture 1> 中的橙色纸船漂在 <Picture 2> 的晨雾湖面上，向右缓慢移动。镜头贴近水面。安静的湖面，只有水声。",
+      "http": 200,
+      "result": {
+        "prompt": "<Picture 1> 中的橙色纸船漂在 <Picture 2> 的晨雾湖面上，向右缓慢移动。镜头贴近水面。安静的湖面，只有水声。"
+      },
+      "elapsed_s": 0.246
+    },
+    {
+      "case": "文字标签",
+      "inputs": {
+        "action": "compose",
+        "subject": "小小的送信机器人",
+        "action_text": "递出信件并说<d>早上好。</d>",
+        "camera": "固定镜头",
+        "sound": "只有清晰的对白，无配乐"
+      },
+      "offline": "小小的送信机器人递出信件并说<d>早上好。</d>固定镜头。只有清晰的对白，无配乐。",
+      "http": 400,
+      "result": {
+        "error": "改写改变了对白或媒体标签，请保留原稿"
+      },
+      "elapsed_s": 0.131
+    }
+  ],
+  "sampled_device_peak_mib": 5854,
+  "gpu_samples": 5,
+  "driver": "595.71.05",
+  "network": "loopback",
+  "control": "Separate offline request failed closed with HTTP 400"
+}

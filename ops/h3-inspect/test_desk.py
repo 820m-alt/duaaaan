@@ -160,6 +160,10 @@ class TemporaryBundle(unittest.TestCase):
             shutil.copyfile(desk.HERE / name, target)
         shutil.copytree(desk.HERE / "templates", self.source / "templates")
         (self.source / "ui").mkdir()
+        for name in desk.QUICK_FILES:
+            target=self.source/name
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(desk.HERE/name,target)
         for name in ("index.html", "desk.js", "desk.css"):
             (self.source / "ui" / name).write_bytes(("test-" + name).encode())
         for module, attr, path in ((desk, "HERE", self.source), (desk.builder, "HERE", self.source),

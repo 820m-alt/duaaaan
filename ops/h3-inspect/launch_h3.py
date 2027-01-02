@@ -36,11 +36,18 @@ def verify(home):
              "web/bridge.js", "ui/index.html", "ui/desk.css", "ui/desk.js",
              "templates/models-and-source.json", "templates/video_minimax_h3_i2v.json",
              "templates/video_minimax_h3_r2v.json"]
+    names += list(desk.QUICK_FILES)
     for name in names:
         target = root / name
         source = HERE / ("addon.py" if name == "__init__.py" else name)
         check(target.is_file() and not target.is_symlink() and target.stat().st_size == source.stat().st_size
               and digest(target) == digest(source), f"不一致的扩展文件 {name}。指定新工作区并重新初始化")
+    for key in desk.QUICK_HASHES:
+        desk.asset(key)
+    for sub in ("custom_nodes","input","user","output","temp"):
+        path=home/sub
+        check(path.is_dir() and not path.is_symlink(),"工作区子目录不可重定向 " + sub)
+    check(not (home/"temp/temp").is_symlink(), "请使用独立的临时目录")
     for sample in SAMPLES:
         target = home / "input" / sample
         source = HERE / "examples" / sample
@@ -122,7 +129,9 @@ def main():
             return
         verify(home)
         with socket.socket() as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             s.bind(("127.0.0.1", a.port))
+            s.listen(1)
         if a.mode != "cpu-check":
             check(shutil.which("nvidia-smi"), "未发现 NVIDIA 工具。无卡只做管理或使用 cpu-check")
             cards = subprocess.check_output(["nvidia-smi", "--query-gpu=name,memory.total",

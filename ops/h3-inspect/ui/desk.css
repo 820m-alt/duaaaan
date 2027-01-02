@@ -155,3 +155,5 @@ footer p {max-width:50%}a {color:var(--green);font-weight:600;text-underline-off
 }
 @media(prefers-reduced-motion:reduce) {* {transition:none!important}}
 @media(forced-colors:active) {.toggle input {appearance:auto}}
+
+.shortcuts{display:grid;gap:6px}.shortcuts button{white-space:nowrap}#gotoQuick{color:#135d50;font-weight:650;text-decoration:none}
