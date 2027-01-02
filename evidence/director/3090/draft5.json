@@ -1,0 +1,26 @@
+{
+  "model": "Qwen3-8B",
+  "elapsed_s": 1.082,
+  "draft": {
+    "original": "A small fox turns toward the camera and pauses. Its breath mists in the air. The camera slowly pulls back. Sound: soft wind.",
+    "prompt": "A small fox turns toward the camera, pauses, and exhales, causing its breath to mist in the air. The camera slowly pulls back through the scene.",
+    "story": {
+      "beats": [
+        "The fox turns toward the camera and pauses, its breath misting in the cold air.",
+        "The camera slowly pulls back, revealing more of the forested environment as the fox remains still.",
+        "The camera continues to pull back, leaving the fox in the frame as the soft wind sounds in the background."
+      ],
+      "ambience": "soft wind"
+    },
+    "seconds": 5.0,
+    "language": "en",
+    "image": true,
+    "source": "llm",
+    "warning": "",
+    "timestamps": [
+      "0.00s–1.50s",
+      "1.50s–3.50s",
+      "3.50s–5.00s"
+    ]
+  }
+}

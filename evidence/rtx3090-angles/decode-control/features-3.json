@@ -1,0 +1,128 @@
+{
+  "original": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "torch": "2.12.1+cu130",
+    "transformers": "5.13.1",
+    "blocks": 64,
+    "load_s": 4.428,
+    "cases": {
+      "angle-01": {
+        "shape": [
+          1,
+          99,
+          5120
+        ],
+        "sha256": "b7686aad01272cc78837a9595a3629a495f5ae551145afedc9b1024db874b2c8",
+        "measurements_s_allocated_MiB": [
+          [
+            3.7161,
+            2894.9
+          ]
+        ],
+        "median_s": 3.7161,
+        "peak_allocated_MiB": 2894.9,
+        "figure_sha256": "d9043658f9a73b8cf01819055f557bc7f4bcd69f34af38ffbe4af121a4b07b71"
+      },
+      "angle-02": {
+        "shape": [
+          1,
+          94,
+          5120
+        ],
+        "sha256": "a43747734ee967c3c55b3f8252812ec15c6150b6d6fdb2b7032e2778cc5ca18e",
+        "measurements_s_allocated_MiB": [
+          [
+            3.7546,
+            2891.1
+          ]
+        ],
+        "median_s": 3.7546,
+        "peak_allocated_MiB": 2891.1,
+        "figure_sha256": "bf6510fd863862f1f6afa697ed1b7659208539b99c79d3c25e70c1a80fdb83af"
+      },
+      "angle-03": {
+        "shape": [
+          1,
+          101,
+          5120
+        ],
+        "sha256": "ddbdaf8e19622a93323bd77dcace27f55b90880be7b75aa73063e26c4d39e776",
+        "measurements_s_allocated_MiB": [
+          [
+            3.7095,
+            2896.2
+          ]
+        ],
+        "median_s": 3.7095,
+        "peak_allocated_MiB": 2896.2,
+        "figure_sha256": "6a2033a39aa8b3fd2119947ddab1c4c2d267cf319bc61508a8180c7dc8619b0e"
+      }
+    }
+  },
+  "shortened": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "torch": "2.12.1+cu130",
+    "transformers": "5.13.1",
+    "blocks": 62,
+    "load_s": 4.375,
+    "cases": {
+      "angle-01": {
+        "shape": [
+          1,
+          99,
+          5120
+        ],
+        "sha256": "b7686aad01272cc78837a9595a3629a495f5ae551145afedc9b1024db874b2c8",
+        "measurements_s_allocated_MiB": [
+          [
+            3.6201,
+            2834.8
+          ]
+        ],
+        "median_s": 3.6201,
+        "peak_allocated_MiB": 2834.8,
+        "figure_sha256": "d9043658f9a73b8cf01819055f557bc7f4bcd69f34af38ffbe4af121a4b07b71"
+      },
+      "angle-02": {
+        "shape": [
+          1,
+          94,
+          5120
+        ],
+        "sha256": "a43747734ee967c3c55b3f8252812ec15c6150b6d6fdb2b7032e2778cc5ca18e",
+        "measurements_s_allocated_MiB": [
+          [
+            3.5929,
+            2834.0
+          ]
+        ],
+        "median_s": 3.5929,
+        "peak_allocated_MiB": 2834.0,
+        "figure_sha256": "bf6510fd863862f1f6afa697ed1b7659208539b99c79d3c25e70c1a80fdb83af"
+      },
+      "angle-03": {
+        "shape": [
+          1,
+          101,
+          5120
+        ],
+        "sha256": "ddbdaf8e19622a93323bd77dcace27f55b90880be7b75aa73063e26c4d39e776",
+        "measurements_s_allocated_MiB": [
+          [
+            3.6025,
+            2834.9
+          ]
+        ],
+        "median_s": 3.6025,
+        "peak_allocated_MiB": 2834.9,
+        "figure_sha256": "6a2033a39aa8b3fd2119947ddab1c4c2d267cf319bc61508a8180c7dc8619b0e"
+      }
+    }
+  },
+  "equal": {
+    "angle-01": true,
+    "angle-02": true,
+    "angle-03": true
+  },
+  "weights_sha256": "129a58cb29b8f89ea8bc64daf508d8e45d0b7b8dd9a0363bc7d7a99e0834be96"
+}

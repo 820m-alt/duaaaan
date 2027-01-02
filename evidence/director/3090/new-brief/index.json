@@ -1,0 +1,20 @@
+{
+  "edition": "stream",
+  "base_steps": 8,
+  "fps": 12.5,
+  "submitted": false,
+  "unique_images": 1,
+  "shots": [
+    {
+      "stem": "angle-01",
+      "title": "镜头 01 · 自定义",
+      "image": "dc87304dcebdc687c7ae4d462db18f54.png",
+      "image_sha256": "dc87304dcebdc687c7ae4d462db18f54f35150ee34836f1ee8bc70196309532b",
+      "seed": 3201,
+      "width": 896,
+      "height": 512,
+      "target_seconds": 5.0
+    }
+  ],
+  "note": "每镜独立使用一张首帧。运镜提示不保证还原未拍摄的视角，结果需人工复核。"
+}

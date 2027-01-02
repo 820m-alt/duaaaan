@@ -30,7 +30,7 @@
 | 已装兼容 ComfyUI，想直接看图 | [打开节点说明和五件文件清单](docs/COMFY.md)。先核对 ND、StudioPreviewEight 和实际模型路径 |
 | 一张 24 GB 3090 | 参考下方 Ampere 入口。成功环境有 90 GiB 主存、130 GiB 数据盘 |
 | 4090、5090 或更大显存 | 按下方安装 Stream，启动后选择 06 |
-| 用 8B 写分镜、换更小的编码器 | [区分可选文字助手、视频条件编码与剪枝实验](docs/TEXT_ENCODER.md) |
+| 用 8B 写分镜 | [RTX 3090 上先写文字、再给 MAGI 生成](evidence/director/3090/) · [27B 与 62 层实验](docs/TEXT_ENCODER.md) |
 | 想用正式版、多参考或研究另一套模型 | [482B 研究](research/MAGI-2-482B-技術核查.md)。正式版的 27B 指每个 token 激活量，无法直接套用本页的权重和计时 |
 
 ## 从零安装

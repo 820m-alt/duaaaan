@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "雪松林中，赤狐从左侧向右行走，停下后抬头看向镜头，最后呼出白雾，保持中景。环境声：踩雪声和风声。",
+    "image": "dc87304dcebdc687c7ae4d462db18f54.png",
+    "preset": "standard",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 3201,
+    "name": "镜头 01 · 自定义",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 5.0
+  }
+}

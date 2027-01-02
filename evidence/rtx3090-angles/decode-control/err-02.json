@@ -1,0 +1,16 @@
+{
+  "pyav": "18.1.1",
+  "rgb": "rgb24",
+  "frames": 61,
+  "sha256_rgb_a": "aa34e262b2aed5786d51a19d2ba56d6808d166e6e3dd2bc3f43e0a66887b302d",
+  "sha256_rgb_b": "0dddd3a62aaacca1b671a196ab904c882f7087763fc372ed4c88575b43c714a3",
+  "differing_frames": 61,
+  "differing_channels": 70082090,
+  "channels": 83951616,
+  "mean_absolute_error": 4.87987586,
+  "rmse": 12.17703222,
+  "max_channel_difference": 254,
+  "audio_equal": false,
+  "audio_format": "float32",
+  "audio_max_absolute_error": 0.009988617151975632
+}

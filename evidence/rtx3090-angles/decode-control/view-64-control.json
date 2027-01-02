@@ -1,0 +1,33 @@
+{
+  "model": "MAGI-2 Preview Stream NVFP4",
+  "gpu": "RTX 3090",
+  "seed": 3160,
+  "baseline": "../view-01.json",
+  "workflow": "../snow-views/angle-01.api.json",
+  "engine_s": 303.721,
+  "wall_to_poll_s": 304.074,
+  "sampled_device_peak_mib": 15376,
+  "samples": 532,
+  "cached_nodes": [],
+  "qwen_62_log": false,
+  "original": {
+    "width": 896,
+    "height": 512,
+    "frames": 61,
+    "fps": 12.5,
+    "decoded_rgb_sha256": "79fb6b7158bd7c63bcf5f431b75fe044499378058d59371711ad1f3d3fa255cc",
+    "audio_samples": 216064,
+    "decoded_audio_sha256": "c9d19e0b82d0d5ca23933955679343814dccf6abeb9cc90db905f2dd904fd79b"
+  },
+  "control_64": {
+    "width": 896,
+    "height": 512,
+    "frames": 61,
+    "fps": 12.5,
+    "decoded_rgb_sha256": "e4a56d75910b0c09a5bdcd841d5859a775de83efe15d2df9c96a017fab6904db",
+    "audio_samples": 216064,
+    "decoded_audio_sha256": "1648de4c83800c71755e662f1d98dd250d2ea01b9f94adc863b4ea19388c9a22"
+  },
+  "decoded_rgb_equal": false,
+  "decoded_audio_equal": false
+}

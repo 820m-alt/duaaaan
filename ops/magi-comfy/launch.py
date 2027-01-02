@@ -197,7 +197,10 @@ def launch(a,studio,comfy,models,home,adapter):
         # Only an explicitly verified path with the filename expected by the loader.
         env["STUDIO_LEGACY_ROOT"]=str(adapter.parents[2])
     with socket.socket() as sock:
+        # Allow a recently stopped ComfyUI socket in TIME_WAIT, never a live listener.
+        sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
         sock.bind(("127.0.0.1",a.port))
+        sock.listen(1)
     print("启动原生 ComfyUI", name, settings["nd_profile"], "62层实验", meta["tap62"],
           f"http://127.0.0.1:{a.port}/",flush=True)
     os.chdir(comfy)

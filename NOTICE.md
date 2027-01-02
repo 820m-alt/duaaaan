@@ -43,3 +43,5 @@ Copyright © 2027 820m-alt and contributors.
 Copyright © 2027 820m-alt and contributors. 原創的 `ops/magi-comfy/`、`ops/qwen-62/`、`ops/multi-angle/angles.py` 及其 Python 測試依 [GPL-3.0-or-later](source/magi2-studio/licenses/ComfyUI-GPL.txt) 釋出。ND 修改僅在使用者新建的私有工作區內產生，保留原 [Apache-2.0](source/magi2-studio/licenses/Apache-2.0.txt) 與 [ND NOTICE](source/magi2-studio/licenses/ND-NOTICE.txt)。示例 MAGI 畫布改自已有的 ND 工作流，保留其來源與變更說明。
 
 原創 `ops/multi-angle/build.py`、樣片頁程式與 `angle_stills.py` 依 [MIT](ops/multi-angle/LICENSE) 釋出。圖片工作流另參考 [Comfy-Org 模板](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/templates-1_click_multiple_scene_angles-v1.0.json)，保留其 [MIT 許可與署名](ops/multi-angle/Comfy-Org-LICENSE.txt)。[示例檔案](evidence/rtx3090-angles/) 的影像、聲音及模型權重均不在程式授權內。未重新散布第三方應用、原機節點包或 LoRA 權重。原生輸出使用 Stable Audio Open 的相關元件，音訊授權另見上文，展示用無聲副本不改變模型的使用條件。
+
+[可選的分鏡命令](ops/multi-angle/draft.py) 為本專案原創，依 [GPL-3.0-or-later](source/magi2-studio/licenses/ComfyUI-GPL.txt) 釋出。[Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) 和 [llama.cpp](https://github.com/ggml-org/llama.cpp) 的來源與使用條件以各自上游為準，這裡未打包權重或文字服務二進位檔。

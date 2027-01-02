@@ -1,0 +1,13 @@
+{
+  "gpu": "RTX 3090 24 GB",
+  "sampled_device_peak_mib": 5860,
+  "samples": 20,
+  "model": "Qwen3-8B Q4_K_M",
+  "gguf_sha256": "a3de86cd1c132c822487ededd47a324c50491393e6565cd14bafa40d0b8e686f",
+  "llama_cpp": "af9545a50850bd6ccde01ff25f4b419139dacd29",
+  "ctx": 4096,
+  "reasoning": "off",
+  "seed": 3160,
+  "temperature": 0.0,
+  "max_tokens": 1200
+}

@@ -1,0 +1,14 @@
+{
+  "tap-62": {
+    "original_sha256": "63ed80de06561e88951aea4bdbd6938c17d2d367f60a86797ca48a74950759f0",
+    "silent_sha256": "7af55e64a1ce26483f7192ad145ea56ae3a19fbe4cd223fede5f773f25600771",
+    "rgb_sha256": "d630f5d3301fb70b687af1bb9b48f824e93c6744cdf377a2c3e8e0deac876319",
+    "frames": 61
+  },
+  "control-64": {
+    "original_sha256": "a5472b0a39f354504775c29d0d8ed29caa2d8758668ee8524d7ecbcfbb660c93",
+    "silent_sha256": "9bd724d039aff2a5a63726231fbf3cc867b776d674c69583e5927ab8a692f64f",
+    "rgb_sha256": "e4a56d75910b0c09a5bdcd841d5859a775de83efe15d2df9c96a017fab6904db",
+    "frames": 61
+  }
+}

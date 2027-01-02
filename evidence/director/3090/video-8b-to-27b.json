@@ -1,0 +1,26 @@
+{
+  "model": "MAGI-2 Preview Stream NVFP4",
+  "gpu": "RTX 3090",
+  "seed": 3201,
+  "writer": "Qwen3-8B Q4_K_M",
+  "encoder": "Qwen3.5-27B NVFP4 64 blocks",
+  "workflow": "new-brief/angle-01.api.json",
+  "engine_s": 301.799,
+  "wall_to_poll_s": 302.153,
+  "sampled_device_peak_mib": 15360,
+  "samples": 531,
+  "cached_nodes": [],
+  "qwen_62_log": false,
+  "decoded": {
+    "width": 896,
+    "height": 512,
+    "frames": 61,
+    "fps": 12.5,
+    "decoded_rgb_sha256": "ad8e9d07c50f9ccfadc280e77e932c8c2648c15d3f76e1082d1b7d587881cb90",
+    "audio_samples": 216064,
+    "decoded_audio_sha256": "4d5f692b6ee4085cbb607fc78813789cb5990b8be6b9828b39a7ccd756f2e6d4"
+  },
+  "sha256": "567149db700fe86d8ea82d7a0d9e95dbf5d4324be287eb3d0c5f40848c4cde9d",
+  "silent_sha256": "83e6277e21a078c3a50ff4311ddd193742376c137fe4d5b8e819728a7b0c235e",
+  "identical_rgb": true
+}
