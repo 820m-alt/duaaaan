@@ -6,7 +6,7 @@
   const drafts = new Map();
   const exampleBackup = new Map();
   const fields = ["image", "image2", "subject", "actionText", "camera", "sound", "prompt",
-                  "aspect", "megapixels", "duration", "seed", "turbo", "windows", "contextLength", "contextOverlap"];
+                  "backbone", "encoder", "aspect", "megapixels", "duration", "seed", "turbo", "windows", "contextLength", "contextOverlap"];
   const parts = ["subject", "actionText", "camera", "sound"];
   let undo = null;
   let pendingPrompt = false;
@@ -112,8 +112,12 @@
       addItem("nodeList", "仅检查节点名称，仍需核对节点版本、权重与实际连线。");
     }
   }
+  function quant() {
+    return {backbone: $("backbone").value, encoder: $("encoder").value};
+  }
   async function status() {
     const serial = ++state.statusId;
+    show("quantHint", "核对模型文件中…");
     state.connected = state.llm = false;
     $("open").hidden = true;
     $("toggleQwen").hidden = $("qwen").hidden = true;
@@ -126,17 +130,22 @@
     $("nodeList").replaceChildren();
     $("modelTotal").textContent = "";
     try {
-      const data = await api({action: "status", template: state.template});
+      const data = await api({action: "status", template: state.template, ...quant()});
       if (serial !== state.statusId) return;
       state.connected = data.connected === true;
       state.llm = data.llm === true;
       show("engine", state.connected ? "ComfyUI 已连接" : "ComfyUI 未连接", state.connected ? "good" : "");
+      const size = (data.disk_bytes/1e9).toFixed(2);
+      show("quantHint", (data.reference_pair ? "32GB 卡实测组合" : "实验组合，未验证显存、效果或 LoRA 兼容性") +
+          "。六件文件约 " + size + " GB，指磁盘用量。切换只改引用，不会下载或转换权重。",
+          data.reference_pair ? "" : "warn");
       displayModels(data.models);
       displayNodes(data.missing_nodes);
       $("open").hidden = !(window.parent !== window && state.connected);
     } catch (err) {
       if (serial !== state.statusId) return;
       show("engine", "暂未获取状态", "warn");
+      show("quantHint", "未获取组合信息，请手动核对文件。", "warn");
       show("checkError", err.message, "warn");
       displayModels(null);
       displayNodes(null);
@@ -149,6 +158,8 @@
   }
 
   function defaults() {
+    $("backbone").value = "int8";
+    $("encoder").value = "nvfp4";
     $("aspect").value = state.template === "i2v" ? "1:1" : "16:9";
     $("megapixels").value = "0.4";
     $("duration").value = "5";
@@ -287,7 +298,7 @@
     if (state.busy || (open && (!state.connected || window.parent === window))) return;
     const initial = openingError;
     try {
-      const payload = {action: "build", template: state.template, options: options()};
+      const payload = {action: "build", template: state.template, ...quant(), options: options()};
       setBusy(true);
       show("buildStatus", "正在生成原生画布…");
       const {workflow} = await api(payload);
@@ -447,6 +458,7 @@
     show("composeStatus", "");
     update();
   });
+  ["backbone", "encoder"].forEach(name => $(name).addEventListener("change", status));
   $("refresh").addEventListener("click", status);
   $("i2v").addEventListener("click", () => choose("i2v"));
   $("r2v").addEventListener("click", () => choose("r2v"));
@@ -463,10 +475,10 @@
     update();
   });
   $("copy").addEventListener("click", copyPrompt);
-  $("example").addEventListener("click", example);
+  $("example").addEventListener("click", () => {example(); status();});
   $("saveBoat").addEventListener("click", () => saveSample("boat"));
   $("saveLake").addEventListener("click", () => saveSample("lake"));
-  $("defaults").addEventListener("click", () => {defaults(); show("buildStatus", "")});
+  $("defaults").addEventListener("click", () => {defaults(); status(); show("buildStatus", "")});
   $("download").addEventListener("click", () => build(false));
   $("open").addEventListener("click", () => build(true));
   restore();

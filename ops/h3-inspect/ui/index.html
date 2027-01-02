@@ -109,6 +109,22 @@
           <section class="card">
             <div class="section-title"><h2><span class="index">03</span>画布参数</h2><button type="button" class="link" id="defaults">恢复参数</button></div>
             <div class="fields two">
+              <label>视频主模型<select id="backbone">
+                <option value="int8">INT8 剪枝 · 基准</option>
+                <option value="int4">INT4 剪枝 · 社区</option>
+                <option value="w6a8">W6A8 剪枝</option>
+                <option value="fp8">FP8 剪枝</option>
+                <option value="bf16">BF16 剪枝</option>
+              </select></label>
+              <label>H3 专用 32B 编码器<select id="encoder">
+                <option value="nvfp4">NVFP4 AWQ · 基准</option>
+                <option value="int8">INT8 ConvRot</option>
+                <option value="int4">INT4 ConvRot · 社区</option>
+                <option value="bf16">BF16</option>
+              </select></label>
+            </div>
+            <p class="hint field-hint" id="quantHint" aria-live="polite">核对六件模型文件中…</p>
+            <div class="fields two">
               <label>画幅<select id="aspect">
                 <option value="16:9">横屏 16:9</option><option value="9:16">竖屏 9:16</option>
                 <option value="1:1">方形 1:1</option><option value="4:3">横屏 4:3</option><option value="3:4">竖屏 3:4</option>

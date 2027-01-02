@@ -1,4 +1,16 @@
-# MAGI-2 Preview Studio · 快捷創作與 ComfyUI
+# MAGI-2 Preview Studio 與 MiniMax H3 · GPU 快捷創作
+
+**[先讀正式 GPU 開機與搭配教學](ops/h3-inspect/GPU.md)** · [H3 創作台 1.2](https://github.com/820m-alt/duaaaan/releases/tag/h3-desk-v1.2.0) · [三呆 Preview Stream](docs/LOW_VRAM.md) · [與第三方 H3 面板的差異](ops/h3-inspect/SETTINGS.md)
+
+| 用途 | 影片模型與編碼器 | 生成條件 |
+|---|---|---|
+| MiniMax H3 首幀／雙圖參考 | 剪枝 INT8 ConvRot + 專用 Qwen3-VL-32B NVFP4 AWQ | 已在 5090 和 5090 D 各完成兩次生成。首圖 8 步，雙圖 4 步，需配套 Turbo LoRA |
+| H3 其他精度 | 社群 INT4、W6A8、FP8 或 BF16 主模型，文字編碼器獨立切換 | 可查看清單及編圖。請分別評估相容性、顯存和畫質 |
+| MAGI-2 Preview 114B | NVFP4 + Qwen3.5-27B + 8-NFE LoRA | 五款單卡出片證據見下表，3090 需要 Ampere 入口 |
+
+**H3 專用鏡像用法**　在 AutoDL 正式開啟 GPU 後連上 SSH，執行 `/root/h3 plan` 和 `/root/h3 check`。缺件先核實使用授權與磁碟，再用 `/root/h3 fetch --source mirrors`，最後 `/root/h3 start`。自有 ComfyUI 的使用者請看[本地安裝和 SSH 轉發](ops/h3-inspect/GPU.md)。此鏡像與三呆的鏡像是兩個入口，請分開選用。
+
+## 三呆 MAGI-2 Preview Stream
 
 [小顯存部署](docs/LOW_VRAM.md) · [安裝技能](skills/magi2-low-vram/SKILL.md) · [3090 簡易入口](ops/stream-ampere/LAUNCH.md) · [多卡分鏡與剪輯](ops/shot-lanes/) · [工作流](source/magi2-studio/examples/stream/) · [本機分鏡實測](evidence/director/) · [技術試片覆核](evidence/pro-pilot/) · [授權](NOTICE.md)
 
@@ -42,9 +54,9 @@ RTX PRO 6000 96GB 已從下方公開 ZIP 安裝六張畫布，並經快捷台 AP
 
 ## MiniMax H3 原生創作台
 
-[獨立下載](https://github.com/820m-alt/duaaaan/releases/download/h3-desk-v1.1.0/h3-inspect-v1.1.0.zip) · [獨立工作區與測速](ops/h3-inspect/LAUNCH.md) · [安裝與 SSH 轉發](ops/h3-inspect/DESK.md) · [技能](ops/h3-inspect/SKILL.md) · [選卡和加速](ops/h3-inspect/HARDWARE.md) · [工作流與首圖](ops/h3-inspect/examples/) · [5090 和 5090 D 實測](ops/h3-inspect/evidence/) · [17 種快捷設定](ops/h3-inspect/SETTINGS.md)
+[獨立下載](https://github.com/820m-alt/duaaaan/releases/download/h3-desk-v1.2.0/h3-inspect-v1.2.0.zip) · [獨立工作區與測速](ops/h3-inspect/LAUNCH.md) · [安裝與 SSH 轉發](ops/h3-inspect/DESK.md) · [技能](ops/h3-inspect/SKILL.md) · [選卡和加速](ops/h3-inspect/HARDWARE.md) · [工作流與首圖](ops/h3-inspect/examples/) · [5090 和 5090 D 實測](ops/h3-inspect/evidence/) · [17 種快捷設定](ops/h3-inspect/SETTINGS.md)
 
-已有 ComfyUI 的使用者可安裝原生擴充套件。獨立編輯只需 Python 3.10+，解壓後在 h3-inspect 執行 `python3 -B desk.py serve`，打開 http://127.0.0.1:8778/ 。已有模型庫先核對檔案內容。套件可按 SHA-256 適配不同子目錄與檔名，保留原工作流與權重。
+已有 ComfyUI 的使用者可安裝原生擴充套件或使用獨立工作區。主模型與編碼器可分別選擇。已有模型庫先核對檔案內容。套件可按 SHA-256 適配不同子目錄與檔名，保留原工作流與權重。
 
 單張 RTX 5090 與 5090 D 均以原生 H3 完成首幀與雙參考，分別為 640×640 和 864×480，24 fps、124 幀。下表為提交到輪詢完成的時間，每項僅一次。兩張卡的 I2V 成片雜湊相同，R2V 成片雜湊不同。3090 和 4090 的 H3 仍待實測。
 

@@ -28,6 +28,8 @@ Copyright © 2027 820m-alt and contributors.
 
 [H3 檢查工具](ops/h3-inspect/)的原創部分採 MIT。兩個模板來自 Comfy-Org，另保留其 MIT 及版權聲明。模型不隨附，使用權與輸出依[專屬協議](ops/h3-inspect/templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。第三方雲端應用只記錄可核查設定，未移植私有代碼。原創 H3 創作台、技能、路徑適配、示例繪圖及檢查程式按 [MIT](ops/h3-inspect/LICENSE) 提供。[兩份示例工作流與 API 圖](ops/h3-inspect/examples/) 修改自 [Comfy Org 的 MIT 模板](ops/h3-inspect/templates/LICENSE)，已標出改動。原圖和 [NOTICE](ops/h3-inspect/NOTICE) 仍保留。模型、權重、輸出和託管另受社群許可與適用地區限制。公開包不含 H3 模型權重或生成影片。
 
+新增的 [量化方案清單](ops/h3-inspect/quantizations.json) 僅整理 Comfy-Org 與 Merserk 發布的技術檔名、固定修訂、大小及雜湊。INT4 為社群量化，未將其當作已實測的 INT8 組合。下載程式只在操作者明確執行 fetch 後取得所選元件，仍須依據權重、LoRA 與服務各自的許可。H3 與三呆的權重不可互換。
+
 ## 原始說明與測試證據
 
 本倉庫新增的交接說明、稽核文字與遠端腳本用於留存和重現目前工作。若要將它們作為獨立產品再授權、接受外部貢獻或商業上架，權利人仍需選定自己原創部分的授權，並保留所有第三方聲明。技術試片與合成測試如實記載範圍，不代表模型作者、平台或任何第三方背書。

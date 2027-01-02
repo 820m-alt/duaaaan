@@ -153,8 +153,8 @@ class TemporaryBundle(unittest.TestCase):
         self.root = Path(temp.name).resolve()
         self.source = self.root / "package"
         self.source.mkdir()
-        for name in ("desk.py", "addon.py", "bind_models.py", "builder.py", "prompt_helper.py", "check.py", "LICENSE",
-                     "NOTICE", "README.md", "DESK.md", "HARDWARE.md", "web/bridge.js"):
+        for name in ("desk.py", "quant_profiles.py", "quantizations.json", "addon.py", "bind_models.py", "builder.py", "prompt_helper.py", "check.py", "LICENSE",
+                     "NOTICE", "README.md", "DESK.md", "GPU.md", "HARDWARE.md", "web/bridge.js"):
             target = self.source / name
             target.parent.mkdir(exist_ok=True)
             shutil.copyfile(desk.HERE / name, target)

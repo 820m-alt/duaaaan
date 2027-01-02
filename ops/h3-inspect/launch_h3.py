@@ -32,7 +32,7 @@ def digest(path):
 def verify(home):
     # Check every installed program/asset that the launcher relies on.
     root = home / "custom_nodes" / ADDON
-    names = ["__init__.py", "builder.py", "desk.py", "check.py", "bind_models.py", "prompt_helper.py",
+    names = ["__init__.py", "quant_profiles.py", "quantizations.json", "builder.py", "desk.py", "check.py", "bind_models.py", "prompt_helper.py",
              "web/bridge.js", "ui/index.html", "ui/desk.css", "ui/desk.js",
              "templates/models-and-source.json", "templates/video_minimax_h3_i2v.json",
              "templates/video_minimax_h3_r2v.json"]

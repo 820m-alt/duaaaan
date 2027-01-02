@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# H3 on an existing GPU-enabled ComfyUI. No credentials or automatic model downloads.
+set -euo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "$(readlink -f -- "$0")")" && pwd)"
+C="${H3_COMFY:-/root/ComfyUI}"
+M="${H3_MODELS:-/root/autodl-tmp/h3-models}"
+W="${H3_HOME:-/root/autodl-tmp/h3-desk}"
+P="${H3_PORT:-18762}"
+PY="${H3_PYTHON:-/root/magi2-studio/.venv/bin/python}"
+if [ ! -x "$PY" ]; then PY=python3; fi
+export PYTHONDONTWRITEBYTECODE=1
+cd "$HERE"
+command="${1:-help}"
+if [ "$#" -gt 0 ]; then shift; fi
+case "$command" in
+  plan) exec "$PY" -B fetch_h3.py --models "$M" "$@" ;;
+  fetch) exec "$PY" -B fetch_h3.py --models "$M" --fetch "$@" ;;
+  check) exec "$PY" -B quant_profiles.py --models "$M" "$@" ;;
+  start)
+    mkdir -p "$M"
+    if [ ! -e "$W" ]; then
+      "$PY" -B launch_h3.py --comfy "$C" --models "$M" --workspace "$W" --port "$P" --setup
+    fi
+    exec "$PY" -B launch_h3.py --comfy "$C" --models "$M" --workspace "$W" --port "$P" --run "$@" ;;
+  validate) exec "$PY" -B validate_export.py --comfy "$C" --models "$M" --model-list installed "$@" ;;
+  benchmark) exec "$PY" -B benchmark_h3.py --port "$P" --output "$W/output" "$@" ;;
+  *) printf '%s\n' 'MiniMax H3 · 请先阅读 GPU.md 和随包许可。' \
+     'h3 plan       只列所需模型和磁盘用量' \
+     'h3 fetch      下载及校验已授权权重，默认首帧模型' \
+     'h3 check      比对路径和大小，加 --verify 校验完整哈希' \
+     'h3 start      初始化独立工作区并前台启动原生 ComfyUI' \
+     'h3 validate   检查原版 API 结构和文件名，默认检查两个模板' \
+     'h3 benchmark  默认检查样例，另加 --run 才占用 GPU 生成' ;;
+esac

@@ -1,4 +1,8 @@
-# H3 选模与 ComfyUI 工作流盘点
+# MiniMax H3 显卡搭配与正式 GPU 开机教程
+
+[从 GPU 开机到第一条成片](GPU.md) · [主模型和 32B 编码器清单](quantizations.json) · [SSH 实测](evidence/README.md)
+
+首选组合是剪枝 INT8 + 32B NVFP4 AWQ。先用首帧、0.4 MP、5 秒与专用 8 步 Turbo。参考素材需要两张时另选 Ref2VA 和对应 4 步 LoRA。32 GB 的 5090 / 5090 D 有实测。INT4、FP8、W6A8 等选择支持生成配置，暂不保证速度、画质或最低显存。
 
 [两份原生画布及用法](templates/README.md) · [模型文件、体积、完整哈希](templates/models-and-source.json) · [作者发布的原版 H3](https://github.com/MiniMax-AI/MiniMax-H3) · [返回 MAGI-2](https://github.com/820m-alt/duaaaan)
 
@@ -8,7 +12,7 @@
 
 [隔离启动与测速](LAUNCH.md) · [安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [5090 与 5090 D 实测](evidence/README.md) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
 
-在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 分别在 RTX 5090 与 RTX 5090 D 上生成了首帧与双图参考视频。各项均有独立记录。24 GB 下的 H3 仍在验证。仓库内的 MAGI-2 工具使用独立模型与参数。
+只有需要独立制作画布时才在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 分别在 RTX 5090 与 RTX 5090 D 上生成了首帧与双图参考视频。各项均有独立记录。24 GB 下的 H3 仍在验证。仓库内的 MAGI-2 工具使用独立模型与参数。
 
 ## 用公开模板开始
 

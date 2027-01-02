@@ -12,9 +12,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 if __package__:
-    from . import builder, check, prompt_helper, bind_models
+    from . import builder, check, prompt_helper, bind_models, quant_profiles
 else:
-    import builder, check, prompt_helper, bind_models
+    import builder, check, prompt_helper, bind_models, quant_profiles
 
 HERE = Path(__file__).resolve().parent
 LIMIT = 64 * 1024
@@ -42,8 +42,8 @@ def required(graph):
     return {n["type"] for group in [graph, *sub] for n in group["nodes"]} - hidden
 
 
-def selected_files(template, root, bindings=None):
-    current = check.manifest(template)
+def selected_files(template, root, bindings=None, *, entries=None):
+    current = check.manifest(template) if entries is None else entries
     if not bindings:
         return {}
     if root is None:
@@ -64,10 +64,10 @@ def selected_files(template, root, bindings=None):
     return selection
 
 
-def inspect_paths(template, root, bindings=None):
+def inspect_paths(template, root, bindings=None, *, entries=None):
     # Size only. Avoid recursively reading unrelated models or enumerating the host.
     items = []
-    for key, (size, digest) in check.manifest(template).items():
+    for key, (size, digest) in (check.manifest(template) if entries is None else entries).items():
         key = (bindings or {}).get(key, key)
         state = check.inspect_one(Path(root) / key, size, digest, verify=False)
         items.append({"path": key, "bytes": size, "status": state})
@@ -98,18 +98,22 @@ def dispatch(doc, models=None, registry=None, llm_port=None, bindings=None):
             doc.get("subject", ""), doc.get("action_text", ""), doc.get("camera", ""),
             doc.get("sound", ""), model=model, port=llm_port)
         return {"prompt": prompt}
-    if doc.keys() - {"action", "template", "options"} or action not in ("build", "status"):
+    if doc.keys() - {"action", "template", "options", "backbone", "encoder"} or action not in ("build", "status"):
         raise ValueError("未知编辑操作")
     name = doc.get("template")
     graph = builder.build(name, doc.get("options", {}))
-    selected = selected_files(name, models, bindings)
+    entries, changes = quant_profiles.choose(name, doc.get("backbone", "int8"), doc.get("encoder", "nvfp4"))
+    if changes:
+        graph = quant_profiles.remap(graph, changes)
+    selected = selected_files(name, models, bindings, entries=entries)
     if selected:
         graph = bind_models.remap(graph, selected)
     if action == "build":
         return {"workflow": graph}
     return {
         "connected": registry is not None, "llm": bool(llm_port),
-        "models": inspect_paths(name, models, selected) if models else None,
+        "models": inspect_paths(name, models, selected, entries=entries) if models else None,
+        "disk_bytes": sum(x[0] for x in entries.values()), "reference_pair": not bool(changes),
         "missing_nodes": sorted(required(graph).difference(registry)) if registry is not None else None,
     }
 
@@ -176,8 +180,8 @@ def install(engine, *, workspace=None):
     for template in ("i2v", "r2v"):
         builder.build(template, {})
         check.manifest(template)
-    names = ["desk.py", "bind_models.py", "builder.py", "check.py", "prompt_helper.py", "web/bridge.js",
-             "LICENSE", "NOTICE", "addon.py", "HARDWARE.md", "README.md", "DESK.md",
+    names = ["desk.py", "quant_profiles.py", "quantizations.json", "bind_models.py", "builder.py", "check.py", "prompt_helper.py", "web/bridge.js",
+             "LICENSE", "NOTICE", "addon.py", "HARDWARE.md", "README.md", "DESK.md", "GPU.md",
              "ui/index.html", "ui/desk.css", "ui/desk.js"]
     names += ["templates/" + name for name in (
         "video_minimax_h3_i2v.json", "video_minimax_h3_r2v.json", "models-and-source.json",
