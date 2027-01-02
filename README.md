@@ -2,6 +2,8 @@
 
 **[先讀正式 GPU 開機與搭配教學](ops/h3-inspect/GPU.md)** · [H3 創作台 1.2](https://github.com/820m-alt/duaaaan/releases/tag/h3-desk-v1.2.0) · [三呆 Preview Stream](docs/LOW_VRAM.md) · [與第三方 H3 面板的差異](ops/h3-inspect/SETTINGS.md)
 
+**AutoDL 鏡像入口**　[H3 創作台 1.2](https://www.autodl.art/i/820m-alt/duaaaan/H3-ComfyUI-Desk-INT8) · [三呆 Preview Stream](https://www.autodl.art/i/feifeibear/MAGI-2-Preview-Distill/MAGI-2-Preview-Stream-8NFE) 。以平台實際可選版本為準。若下拉顯示「無數據」，此時尚不能從該頁直接租用。已備好 ComfyUI 的機器可直接使用本倉庫工具包。兩者的啟動命令和權重各自獨立。
+
 | 用途 | 影片模型與編碼器 | 生成條件 |
 |---|---|---|
 | MiniMax H3 首幀／雙圖參考 | 剪枝 INT8 ConvRot + 專用 Qwen3-VL-32B NVFP4 AWQ | 已在 5090 和 5090 D 各完成兩次生成。首圖 8 步，雙圖 4 步，需配套 Turbo LoRA |
@@ -58,7 +60,7 @@ RTX PRO 6000 96GB 已從下方公開 ZIP 安裝六張畫布，並經快捷台 AP
 
 已有 ComfyUI 的使用者可安裝原生擴充套件或使用獨立工作區。主模型與編碼器可分別選擇。已有模型庫先核對檔案內容。套件可按 SHA-256 適配不同子目錄與檔名，保留原工作流與權重。
 
-單張 RTX 5090 與 5090 D 均以原生 H3 完成首幀與雙參考，分別為 640×640 和 864×480，24 fps、124 幀。下表為提交到輪詢完成的時間，每項僅一次。兩張卡的 I2V 成片雜湊相同，R2V 成片雜湊不同。3090 和 4090 的 H3 仍待實測。
+單張 RTX 5090 與 5090 D 均在 ComfyUI 0.50.0 原生環境以 H3 完成首幀與雙參考，分別為 640×640 和 864×480，24 fps、124 幀。下表為提交到輪詢完成的時間，每項僅一次。兩張卡的 I2V 成片雜湊相同，R2V 成片雜湊不同。3090 和 4090 的 H3 仍待實測。
 
 | 32 GB 實卡 | 首幀 8 步 | 雙參考 4 步 | 設備採樣峰值（首幀／雙參考） |
 |---|---:|---:|---:|
