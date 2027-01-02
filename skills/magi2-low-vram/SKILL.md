@@ -33,4 +33,6 @@ python3 scripts/preflight.py --edition stream --models /path/to/models --verify 
 4. 用 `./studio start`、`./studio status`、`./studio validate`、`./studio gpu-check` 和 `./studio probe --wait` 分别检查服务、节点、自检和色条。无卡只做管理及软件检查。2 秒文生只检验链路。新版 Stream 验收优先雪林首帧 5 秒，运行 `.venv/bin/python tools/benchmark.py examples/stream/06-snow-five.studio.json --tag cold`，原生端单独加 `--native`，请给各次测量独立标签。重复测速先在两端空闲时停止，改用 `STUDIO_COMFY_CACHE_NONE=1 ./studio start` 启动，并给新版测量脚本加 `--require-no-cache`。每次会消耗算力。保持 8-NFE 时间表。若显存不足，在两端空闲后停止，再以 `STREAM_SAFE=1 ./studio start` 重试。记录失败的具体阶段和峰值。
 5. 按卡、版本与界面分别交付结果。检查视频完整解码、曝光、非静音音轨、下载、历史重启及人工抽看。旧 Pro 技术片因近黑未通过，用 `python tools/exposure.py 可信本机文件.mp4` 交叉核对。硬件建议、模拟上限、色条、真实生成和公开镜像复现分别标明。分镜 Qwen 是可选外部文本助手，不能更换主模型绑定的编码器。结束时核查实例与存储账单，保留用户原有数据。
 
+从 H3 迁移时，先检查实际加载器、采样器和连线。参考[两种入口的实机对照](https://github.com/820m-alt/duaaaan/blob/main/docs/H3-to-MAGI2-Stream.md)。已具备 Stream 的机器可用[六套预设](https://github.com/820m-alt/duaaaan/tree/main/ops/stream-presets)，先预检再安装到当前工作区。延续镜头只传尾帧，三卡默认按不同镜头并行。
+
 本目录原创技能与工具按 [MIT](LICENSE) 授权。清单来自[同版 Studio 资源](https://github.com/820m-alt/duaaaan/tree/main/source/magi2-studio/resources)。其余工程、权重及示例各自遵循上游条款。

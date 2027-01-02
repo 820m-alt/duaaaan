@@ -22,6 +22,8 @@ Copyright © 2027 820m-alt and contributors.
 - 本次新增的 Studio 分鏡 API、快捷介面修改與配套測試，以及本專案享有再授權權利的 Studio 原創程式碼，依 [GPL-3.0-or-later](source/magi2-studio/licenses/ComfyUI-GPL.txt) 釋出。相應原始碼見 [Studio](source/magi2-studio/)，前端可在 frontend 內執行 `npm ci` 及 `npm run build`。其他作者原有權利及許可保持不變。
 - 以上授權不延伸至模型、權重、第三方程式、商標、展示素材及輸出範例。還原及分發前請核對 [Studio 聲明](source/magi2-studio/NOTICE) 和 [依賴清單](source/magi2-studio/docs/credits.md)。**Powered by Stability AI**。音訊元件另依 [Stability AI Community License](source/magi2-studio/licenses/Stability-AI-Community-License.txt) 使用。
 
+[Stream 預設工具](ops/stream-presets/)的原創程式依 GPL-3.0-or-later 釋出。生成的示例圖使用本倉庫的 Stream 節點和自有配方。三張內置素材沿用 Studio 的來源與展示條件，第四張是[既有雪林試片](evidence/rtxpro6000-stream/)解碼後的末幀。程式許可不對素材或生成內容另授權。
+
 ## H3 獨立盤點工具
 
 [H3 檢查工具](ops/h3-inspect/)的原創部分採 MIT。兩個模板來自 Comfy-Org，另保留其 MIT 及版權聲明。模型不隨附，使用權與輸出依[專屬協議](ops/h3-inspect/templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。第三方雲端應用只記錄可核查設定，未移植私有代碼。

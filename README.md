@@ -30,6 +30,12 @@ python3 scripts/preflight.py --edition stream --models /root/autodl-tmp/magi2/mo
 
 **Powered by Stability AI** · 音訊解碼器使用 [獨立條款](source/magi2-studio/licenses/Stability-AI-Community-License.txt)。使用或提供商業服務前核實適用登記與許可。倉庫不含生成權重、實例映像或存取憑證。接續既有實例請先看 [交接手冊](docs/HANDOFF.md)。
 
+## 六套分鏡預設
+
+[下載 Stream 預設包](https://github.com/820m-alt/duaaaan/releases/download/stream-presets-v1.0.0/Stream-Presets.zip) · [安裝說明](ops/stream-presets/INSTALL.md) · [自製分鏡](ops/stream-presets/) · [H3 與三呆的參數對照](docs/H3-to-MAGI2-Stream.md)
+
+已有 Stream 時，先用 quick 檢查構圖，再選 wide 雪林、rain 紙舟、tall 直幅商品或 story 三段動作。next 已用公開雪林樣片尾幀作為第二鏡首幀。每套都有快捷配方、可編輯畫布及原生 API 圖。這是獨立匯入包，未捆綁第三方雲端畫布或模型。
+
 ## 也在用 H3 時
 
 [兩張原生 H3 工作流、權重檢查工具與六份雲端模板對照](ops/h3-inspect/)獨立提供。H3 與 Preview 的模型、編碼器、蒸餾和授權分開處理。

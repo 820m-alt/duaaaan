@@ -43,6 +43,28 @@ class Inventory(unittest.TestCase):
         self.assertEqual(nodes[2]['mode'],2)
         self.assertFalse(any('widgets_values' in n or 'outputs' in n for n in nodes))
 
+    def test_linked_constant_does_not_replace_widget(self):
+        g={"nodes":[{"id":1,"type":"PrimitiveInt","widgets_values":[0]},
+                    {"id":2,"type":"X","inputs":[{"name":"width","link":3,"widget":{"name":"width"}}],"widgets_values":[512]}],"links":[[3,1,0,2,0]]}
+        last=lambda:scan.extract(g,{})[1][-1]
+        self.assertEqual(last()["params"],{"width":512})
+        self.assertEqual(last()["linked_constants"],{"width":0})
+        g["nodes"][0]["mode"]=4
+        self.assertNotIn("linked_constants",last())
+        g["nodes"][0].update(mode=0,inputs=[{"name":"custom","link":10}])
+        self.assertNotIn("linked_constants",last())
+
+    def test_extra_widget(self):
+        def widgets(names):return [{"name":s,"widget":{"name":s}} for s in names]
+        p,m=scan.parameters({"type":"X","widgets_values":[23,"fixed",8],"inputs":widgets(["seed","steps"])},{})
+        self.assertEqual((p["steps"],p["control_after_generate"],m),(8,"fixed","graph-extra"))
+        p,m=scan.parameters({"type":"ZealmanH3PickReferenceMedia","widgets_values":list(range(25)),"inputs":widgets([f"k{i}" for i in range(25)]+["media_files"])},{})
+        self.assertEqual((p["k24"],m),(24,"graph-extra"))
+
+    def test_stack_names_only(self):
+        p,m=scan.parameters({"type":"ZealmanH3ModelLoader","widgets_values":{"lora_stack":[{"lora":"ok.safetensors"},{"lora":"https://x.invalid/no.safetensors"}]}},{})
+        self.assertEqual(p["lora_files"],["ok.safetensors"])
+
     def test_unknown_is_indexed(self):
         params,source=scan.parameters({'type':'KSampler','widgets_values':[43,7.9,False]}, {})
         self.assertEqual((source,list(params.values())),('indexed',[43,7.9,False]))

@@ -126,7 +126,7 @@ def parameters(n,spec,api=False):
         chosen="api" if api else "named"
     elif isinstance(raw,list):
         fixed=BASE_FIELDS.get(typ,"").split()
-        names=[i.get("name","") for i in n.get("inputs",[]) if isinstance(i,dict) and i.get("widget")]
+        names=[i.get("name","") for i in n.get("inputs",[]) or [] if isinstance(i,dict) and i.get("widget")]
         if not raw:
             return {}, "none"
         if len(mapped)==len(raw) and all(mapped):
@@ -137,6 +137,15 @@ def parameters(n,spec,api=False):
             chosen="graph";keys=names
         else:
             keys=[f"widget_{i}" for i in range(len(raw))]
+            if typ=="ZealmanH3PickReferenceMedia" and len(raw)==25 and len(names)==26 and names[-1]=="media_files":
+                names.pop()
+            if len(raw)==len(names)+1:
+                candidates=[i+1 for i,k in enumerate(names)
+                            if k in ("seed","noise_seed","value") and
+                            raw[i+1] in ("fixed","increment","decrement","randomize")]
+                if len(candidates)==1:names.insert(candidates[0],"control_after_generate")
+            if len(names)==len(raw) and all(names) and len(set(names))==len(names):
+                chosen="graph-extra";keys=names
         pairs=list(zip(keys,raw))
     else:
         pairs=[("widget_0",raw)]
@@ -148,6 +157,11 @@ def parameters(n,spec,api=False):
             out[key]=MASK
         else:
             out[key]=clean(v,str(k),enums.get(k))
+    # Only use filtered names. Never mine free text for filenames.
+    stack=out.get("lora_stack")
+    if typ=="ZealmanH3ModelLoader" and isinstance(stack,list):
+        out["lora_files"]=[s["lora"] for s in stack if isinstance(s,dict)
+                           and isinstance(s.get("lora"),str) and MODEL.fullmatch(s["lora"])]
     return out,chosen
 
 
@@ -174,6 +188,15 @@ def graph_nodes(graph,schema,scope="root",api=False):
             upstream={str(i.get("name","?")):links.get(str(i["link"]),"?") for i in n.get("inputs",[]) or []
                       if isinstance(i,dict) and i.get("link") is not None}
             items.append((n,upstream))
+    # Constants are a separate observation, not a replacement of saved widgets.
+    direct={}
+    for node,inputs in items:
+        if api or inputs or node.get("mode",0)!=0 or node.get("type") not in (
+            "PrimitiveFloat","PrimitiveInt","PrimitiveBoolean","INTConstant",
+            "FloatConstant","Int","Float","PrimitiveNode"):continue
+        values=node.get("widgets_values")
+        if isinstance(values,list) and values and isinstance(values[0],(int,float)) and clean(values[0])!=MASK:
+            direct[str(node["id"])]=values[0]
     sinks=[]
     for n,upstream in items:
         typ=str(n.get("type","unknown"))
@@ -187,6 +210,9 @@ def graph_nodes(graph,schema,scope="root",api=False):
                          params=params,links=[label(k,'input') for k in upstream],mapping=basis,
                          registered=typ in schema if schema else None,
                          module=label(info.get("python_module",""),"")))
+        resolved={label(k,"input"):direct[v] for k,v in upstream.items()
+                  if v in direct and not SENSITIVE.search(k) and not PROSE.search(k)}
+        if resolved:data[-1]["linked_constants"]=resolved
     seen=set()
     while sinks:
         ident=sinks.pop()
