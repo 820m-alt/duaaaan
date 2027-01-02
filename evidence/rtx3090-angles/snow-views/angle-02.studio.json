@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "清晨雪林，镜头平视，赤狐看向镜头，轻轻转动两只耳朵，向前迈一步，鼻尖呼出一点白雾。相机向前缓慢靠近，保持赤狐脸部清晰。只有松涛和雪地脚步声，没有人声和音乐。",
+    "image": "f693f2ceee79ac78c2b5f63fcc00dbc4.png",
+    "preset": "standard",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 3161,
+    "name": "镜头 02 · 自定义",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 5.0
+  }
+}

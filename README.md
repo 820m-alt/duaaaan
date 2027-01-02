@@ -1,21 +1,25 @@
-# MAGI-2 Preview · ComfyUI 单卡工作流
+# MAGI-2 Preview · 一张 3090，三个机位
 
-用一张 RTX 3090 24GB，从一张图生成带声音的短片。这里提供我们实际使用的 ComfyUI 画布、模型清单、启动脚本和可复查的成片。**先试 06 雪林，再替换自己的首帧。**
+同一只雪林赤狐，试试侧面跟拍、转向镜头和高位俯拍。三段视频都由 **单张 RTX 3090 24 GB** 在原生 ComfyUI 逐镜生成。先拿现成的 PNG 试一镜，再换成自己的照片。你可以直接编辑节点，也可以用快捷创作台。
 
-[从零安装](#从零安装) · [3090 启动](#rtx-3090-单卡启动) · [工作流与接线](docs/COMFY.md) · [27B、量化与剪枝](docs/TEXT_ENCODER.md) · [实卡记录](#单卡实测) · [上游与许可](NOTICE.md)
+[下载样片与画布](https://github.com/820m-alt/duaaaan/releases/tag/magi2-3090-views-v1.0.0) · [从零安装](#从零安装) · [直接打开 ComfyUI](ops/magi-comfy/) · [多机位教程](ops/multi-angle/) · [27B 与剪枝](docs/TEXT_ENCODER.md) · [五张卡实测](#单卡实测)
 
 <table>
 <tr>
-<td width="50%"><a href="evidence/rtxpro6000-stream/fox-silent.mp4"><img src="docs/media/fox.webp" width="100%" alt="雪松林里的赤狐向右走，阳光从背后穿过树林"></a></td>
-<td width="50%"><a href="evidence/rtxpro6000-stream/rain-silent.mp4"><img src="docs/media/rain.webp" width="100%" alt="夜雨中的折纸小船随水波轻晃，远处霓虹映在街道上"></a></td>
+<td width="33%"><a href="evidence/rtx3090-angles/view-01.mp4"><img src="evidence/rtx3090-angles/view-01.webp" width="100%" alt="赤狐 · 侧面跟拍"></a></td>
+<td width="33%"><a href="evidence/rtx3090-angles/view-02.mp4"><img src="evidence/rtx3090-angles/view-02.webp" width="100%" alt="赤狐 · 转向镜头"></a></td>
+<td width="33%"><a href="evidence/rtx3090-angles/view-03.mp4"><img src="evidence/rtx3090-angles/view-03.webp" width="100%" alt="赤狐 · 高位俯拍"></a></td>
 </tr>
 <tr>
-<td><b>06　雪林赤狐</b> · 种子 42<br><a href="source/magi2-studio/frontend/public/snowline.png">首帧</a> · <a href="source/magi2-studio/examples/stream/06-snow-five.ui.json">画布</a> · <a href="evidence/rtx3090-stream/fox-silent.mp4">3090 成片</a> · <a href="evidence/rtx3090-stream/comfyui.json">3090 日志</a></td>
-<td><b>07　夜雨纸舟</b> · 种子 603<br><a href="source/magi2-studio/frontend/public/boat.png">首帧</a> · <a href="source/magi2-studio/examples/stream/07-rain-five.ui.json">画布</a> · <a href="evidence/rtxpro6000-stream/rain-silent.mp4">96GB 成片</a> · <a href="evidence/rtxpro6000-stream/rain.json">运行记录</a></td>
+<td><b>01　侧面跟拍</b> · 297.939 秒<br><a href="evidence/rtx3090-angles/snow-views/angle-01.ui.json">画布</a> · <a href="evidence/rtx3090-angles/view-01.mp4">成片</a> · <a href="evidence/rtx3090-angles/view-01.json">记录</a></td>
+<td><b>02　转向镜头</b> · 296.502 秒<br><a href="evidence/rtx3090-angles/snow-views/angle-02.ui.json">画布</a> · <a href="evidence/rtx3090-angles/view-02.mp4">成片</a> · <a href="evidence/rtx3090-angles/view-02.json">记录</a></td>
+<td><b>03　高位俯拍</b> · 292.113 秒<br><a href="evidence/rtx3090-angles/snow-views/angle-03.ui.json">画布</a> · <a href="evidence/rtx3090-angles/view-03.mp4">成片</a> · <a href="evidence/rtx3090-angles/view-03.json">记录</a></td>
 </tr>
 </table>
 
-两张动图从 RTX PRO 6000 96GB 的原片缩小并降帧，点图看 896×512 无声 MP4。原片各 61 帧、12.5 fps、4.88 秒。雪林原声出现额外人声，纸船原声有节拍，出租车方向也与描述不符。[逐项观察](evidence/rtxpro6000-stream/README.md)
+[看三镜剪辑 · 14.64 秒](evidence/rtx3090-angles/snowline-3-shots.mp4)　[三张首图](evidence/rtx3090-angles/snow-views/input/)　[单卡参数与限制](evidence/rtx3090-angles/)　[五个模型文件](docs/COMFY.md#模型放哪里)
+
+三镜均为 896×512、8 步，每镜请求 5 秒，实际 61 帧、4.88 秒。动图缩小并降帧，MP4 为无声直拷。每个镜头的动作和种子不同，不能用来证明速度差异。**图片与视频分开运行**。样片的换角度首图由另一张 RTX 5090 D 预制。用随包首帧或自己的照片，3090 视频阶段只需安装下方 MAGI-2 Preview 组件。
 
 ## 先选对模型
 
@@ -44,14 +48,21 @@ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 df -h "$WEIGHTS_DIR"
 
 cd "$PROJECT/source/magi2-studio"
-PYTHON=python3.12 ./studio setup stream
+command -v python3.12
+PYTHON="$(command -v python3.12)" ./studio setup stream
 ./studio doctor
 ./studio weights --plan
 ```
 
+默认安装会在 `source/` 下准备固定版本的 `ComfyUI`、`comfyui-nd-magi2-offload` 和 `magi2-studio/.venv`。若之前设置过 `COMFY_DIR` 或 `INSTALL_PARENT`，先核对路径，避免选到自用的其他版本。
+
 将 WEIGHTS_DIR 指向自己的模型库或空目录。第一次运行会提示缺件。核对[许可及来源](source/magi2-studio/docs/credits.md)后，**只对缺件执行** `./studio weights --source hf`。也支持 `--source cn`。若复用已有目录，按[缓存检查](docs/LOW_VRAM.md)操作。准备完成后执行 `./studio weights --verify`。重新打开终端时保留相同的环境变量。
 
 ### RTX 3090 单卡启动
+
+**只开画布，直接选三机位**　按[原生入口](ops/magi-comfy/)执行一次带 `--views` 的初始化，再用 `--run` 打开 8189 端口。按 W 选 MAGI-2 Views → angle-02，核对 21 号节点的首帧。
+
+**需要快捷台和历史记录**　用下方 6006 端口的 Studio 入口。两种入口选一种，保持单卡队列独占。
 
 用 Ampere 兼容路径处理 FP8 比例尺、Qwen 权重读取和音频加载。首次在同一终端执行下方命令，创建独立运行目录，原模型不动。已建立过则从 `A=` 那一行开始。
 
@@ -106,6 +117,21 @@ cd "$PROJECT/source/magi2-studio"
 | [RTX PRO 6000](evidence/rtxpro6000-stream/) | 96 GB | 120 GiB | 207.486 s | 158.534 s | 17,919 MiB |
 
 4090 D 快捷端是 RC3 的 05 改为 5 秒，原生端用 RC4 的 06。3090 另一次独立启动验证见原机报告。48、60 和 80 GB 未获得这套同条件完整计时。多张卡请参考[按镜头分工](ops/shot-lanes/)，现有实现没有让三张 32 GB 合算一个 96 GB 镜头。
+
+## 其他题材与原片观察
+
+<table>
+<tr>
+<td width="50%"><a href="evidence/rtxpro6000-stream/fox-silent.mp4"><img src="docs/media/fox.webp" width="100%" alt="雪松林里的赤狐向右走，阳光从背后穿过树林"></a></td>
+<td width="50%"><a href="evidence/rtxpro6000-stream/rain-silent.mp4"><img src="docs/media/rain.webp" width="100%" alt="夜雨中的折纸小船随水波轻晃，远处霓虹映在街道上"></a></td>
+</tr>
+<tr>
+<td><b>06　雪林赤狐</b> · 种子 42<br><a href="source/magi2-studio/frontend/public/snowline.png">首帧</a> · <a href="source/magi2-studio/examples/stream/06-snow-five.ui.json">画布</a> · <a href="evidence/rtx3090-stream/fox-silent.mp4">3090 成片</a> · <a href="evidence/rtx3090-stream/comfyui.json">3090 日志</a></td>
+<td><b>07　夜雨纸舟</b> · 种子 603<br><a href="source/magi2-studio/frontend/public/boat.png">首帧</a> · <a href="source/magi2-studio/examples/stream/07-rain-five.ui.json">画布</a> · <a href="evidence/rtxpro6000-stream/rain-silent.mp4">96GB 成片</a> · <a href="evidence/rtxpro6000-stream/rain.json">运行记录</a></td>
+</tr>
+</table>
+
+两张动图从 RTX PRO 6000 96GB 的原片缩小并降帧，点图看 896×512 无声 MP4。原片各 61 帧、12.5 fps、4.88 秒。雪林原声出现额外人声，纸船原声有节拍，出租车方向也与描述不符。[逐项观察](evidence/rtxpro6000-stream/README.md)
 
 ## 参与和复现
 

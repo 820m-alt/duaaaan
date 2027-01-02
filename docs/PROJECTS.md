@@ -4,6 +4,7 @@
 
 | 需求 | 文件 |
 |---|---|
+| 先看三个真实镜头，下载首帧和画布 | [3090 对照](../evidence/rtx3090-angles/) · [换角度和运镜](../ops/multi-angle/) · [原生画布启动](../ops/magi-comfy/) |
 | 已有 ComfyUI，想接入同一组模型 | [模型文件及节点图](COMFY.md) |
 | 想用 8B 起草分镜，或理解 27B 层输出 | [文本编码器与剪枝](TEXT_ENCODER.md) |
 | 首帧、文生、竖屏、精修或简化创作 | [Studio 源码](../source/magi2-studio/) · [所有 Stream 示例](../source/magi2-studio/examples/stream/) |

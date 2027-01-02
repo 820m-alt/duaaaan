@@ -1,0 +1,17 @@
+{
+  "request": {
+    "prompt": "清晨的雪松林。低机位侧面跟拍，一只赤狐向画面右侧走出三小步，前爪带起细小雪粉，金色背光沿着尾巴移动。镜头平稳，没有切换。环境声只有踩雪声和微风，没有人声、音乐或旁白。",
+    "image": "dc87304dcebdc687c7ae4d462db18f54.png",
+    "preset": "standard",
+    "aspect": "wide",
+    "steps": 8,
+    "seed": 3160,
+    "name": "镜头 01 · 自定义",
+    "guidance_video": 1.0,
+    "guidance_audio": 1.0,
+    "story": null,
+    "negative": "",
+    "encoder": "gpu",
+    "seconds": 5.0
+  }
+}

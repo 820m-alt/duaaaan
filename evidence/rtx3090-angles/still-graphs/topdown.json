@@ -1,0 +1,20 @@
+{
+  "angle": "topdown",
+  "requested": "将镜头转为俯视。",
+  "seed": 3159,
+  "model": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
+  "steps": 4,
+  "angles_sha256": "a8c65dc368d15929a629b28d0442ebc9b51ba1d7946c3ca44170a4552c0e466b",
+  "lightning_sha256": "2a32ce938ec71db2b49a817b4844ae86995569518dea56ee0ddc209cbe8e1377",
+  "device": "RTX 5090 D",
+  "source": "snowline.png",
+  "source_sha256": "489cd3f386a01464999381e9ee3afd345356ef04a9e7d89ee430a6215a84e5b8",
+  "output_sha256": "da3e31f47df6d98e076dc960bb708df7fe7745d899fcfe5f6a49a87b695cbe2b",
+  "size": [
+    1360,
+    768
+  ],
+  "sampled_peak_mib": 30083,
+  "engine_s": 46.558,
+  "cached_nodes": []
+}

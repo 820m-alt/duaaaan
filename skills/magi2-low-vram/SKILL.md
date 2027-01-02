@@ -19,6 +19,12 @@ python3 scripts/preflight.py --edition stream --models /path/to/models --verify 
 
 在完整当前仓库根目录可以用 `python3 -B ops/stream-ampere/launch.py` 做只读检查。先读 [私人入口说明](https://github.com/820m-alt/duaaaan/blob/main/ops/stream-ampere/LAUNCH.md)。只有在准备新目录时才加 `--create`，之后在新目录内使用 `./ampere weights --verify`、`./ampere gpu-check`、`./ampere start` 等同一工作区的命令。如果已经有可工作且已核验的兼容环境，不重复创建。基本预检技能本身不包含此安装器，使用仓库或配套工具包。3090、4090、4090 D、5090 和 RTX PRO 6000 的基准见各自实测目录。用户说 P6000 时要辨别 Quadro P6000 与 RTX PRO 6000 Blackwell。只有后者有本项目 96GB 实测记录。
 
+## 首帧、多机位与编码器
+
+用户要在 3090 上试多机位时，先读[三镜样例](https://github.com/820m-alt/duaaaan/tree/main/evidence/rtx3090-angles)和[原生入口](https://github.com/820m-alt/duaaaan/tree/main/ops/magi-comfy)。用现成或自备的三张首帧逐镜试跑。独立图片换视角的 5090 D 测量需与 3090 视频阶段分开报告。无额外图片模型时可用[同图四种运镜](https://github.com/820m-alt/duaaaan/tree/main/ops/multi-angle)。检查原声音轨是否出现额外对白、节拍或近乎静音。
+
+普通 8B 或 72B 只接收文字，不能直接替换配套的 Qwen3.5-27B。固定 64 层仍是默认。[62 层实验](https://github.com/820m-alt/duaaaan/tree/main/ops/qwen-62)仅适配固定 Preview 版本，需查明特征和实际渲染结果，不能据此宣传将模型剪到 8B 或整片提速。
+
 ## 部署与验收
 
 需要完整说明时读仓库的 [部署页](https://github.com/820m-alt/duaaaan/blob/main/docs/LOW_VRAM.md)。以下 Studio 指令均在安装目录中执行。

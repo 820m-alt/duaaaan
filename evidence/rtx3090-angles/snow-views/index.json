@@ -1,0 +1,40 @@
+{
+  "edition": "stream",
+  "base_steps": 8,
+  "fps": 12.5,
+  "submitted": false,
+  "unique_images": 3,
+  "shots": [
+    {
+      "stem": "angle-01",
+      "title": "镜头 01 · 自定义",
+      "image": "dc87304dcebdc687c7ae4d462db18f54.png",
+      "image_sha256": "dc87304dcebdc687c7ae4d462db18f54f35150ee34836f1ee8bc70196309532b",
+      "seed": 3160,
+      "width": 896,
+      "height": 512,
+      "target_seconds": 5.0
+    },
+    {
+      "stem": "angle-02",
+      "title": "镜头 02 · 自定义",
+      "image": "f693f2ceee79ac78c2b5f63fcc00dbc4.png",
+      "image_sha256": "f693f2ceee79ac78c2b5f63fcc00dbc4b8989e5cbdbab3473c3f9b8e4f0513a7",
+      "seed": 3161,
+      "width": 896,
+      "height": 512,
+      "target_seconds": 5.0
+    },
+    {
+      "stem": "angle-03",
+      "title": "镜头 03 · 自定义",
+      "image": "da3e31f47df6d98e076dc960bb708df7.png",
+      "image_sha256": "da3e31f47df6d98e076dc960bb708df7fe7745d899fcfe5f6a49a87b695cbe2b",
+      "seed": 3162,
+      "width": 896,
+      "height": 512,
+      "target_seconds": 5.0
+    }
+  ],
+  "note": "每镜独立使用一张首帧。运镜提示不保证还原未拍摄的视角，结果需人工复核。"
+}

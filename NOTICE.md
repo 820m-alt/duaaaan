@@ -37,3 +37,9 @@ Copyright © 2027 820m-alt and contributors.
 ## 不公開的資料
 
 清理後的移交不包含模型權重、量化後的大型檔案、5.4 GB 執行映像、AutoDL 帳號、密碼、存取碼、SSH 私鑰、GitHub 憑證、帳單、原始會話、私有提示詞或個人任務資料庫。公開目錄中的示例提示詞與測試輸出是刻意保留的可重現材料。使用過的連線資訊如果曾出現在私人訊息中，仍應更換，不能因未寫入倉庫就視為已安全。
+
+## 多機位、原生入口與文字實驗
+
+Copyright © 2027 820m-alt and contributors. 原創的 `ops/magi-comfy/`、`ops/qwen-62/`、`ops/multi-angle/angles.py` 及其 Python 測試依 [GPL-3.0-or-later](source/magi2-studio/licenses/ComfyUI-GPL.txt) 釋出。ND 修改僅在使用者新建的私有工作區內產生，保留原 [Apache-2.0](source/magi2-studio/licenses/Apache-2.0.txt) 與 [ND NOTICE](source/magi2-studio/licenses/ND-NOTICE.txt)。示例 MAGI 畫布改自已有的 ND 工作流，保留其來源與變更說明。
+
+原創 `ops/multi-angle/build.py`、樣片頁程式與 `angle_stills.py` 依 [MIT](ops/multi-angle/LICENSE) 釋出。圖片工作流另參考 [Comfy-Org 模板](https://github.com/Comfy-Org/workflow_templates/blob/main/templates/templates-1_click_multiple_scene_angles-v1.0.json)，保留其 [MIT 許可與署名](ops/multi-angle/Comfy-Org-LICENSE.txt)。[示例檔案](evidence/rtx3090-angles/) 的影像、聲音及模型權重均不在程式授權內。未重新散布第三方應用、原機節點包或 LoRA 權重。原生輸出使用 Stable Audio Open 的相關元件，音訊授權另見上文，展示用無聲副本不改變模型的使用條件。

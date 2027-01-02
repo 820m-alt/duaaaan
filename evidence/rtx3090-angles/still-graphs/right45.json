@@ -1,0 +1,20 @@
+{
+  "angle": "right45",
+  "requested": "将镜头向右旋转45度。",
+  "seed": 3159,
+  "model": "qwen_image_edit_2509_fp8_e4m3fn.safetensors",
+  "steps": 4,
+  "angles_sha256": "a8c65dc368d15929a629b28d0442ebc9b51ba1d7946c3ca44170a4552c0e466b",
+  "lightning_sha256": "2a32ce938ec71db2b49a817b4844ae86995569518dea56ee0ddc209cbe8e1377",
+  "device": "RTX 5090 D",
+  "source": "snowline.png",
+  "source_sha256": "489cd3f386a01464999381e9ee3afd345356ef04a9e7d89ee430a6215a84e5b8",
+  "output_sha256": "f693f2ceee79ac78c2b5f63fcc00dbc4b8989e5cbdbab3473c3f9b8e4f0513a7",
+  "size": [
+    1360,
+    768
+  ],
+  "sampled_peak_mib": 30147,
+  "engine_s": 47.127,
+  "cached_nodes": []
+}

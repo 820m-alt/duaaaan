@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三镜上手 · MAGI-2 Preview 与 RTX 3090</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.65 system-ui,"PingFang SC",sans-serif;background:#edece7;color:#222c29;margin:0}main{max-width:920px;background:#fffdfa;margin:25px auto;padding:34px 46px}header,footer{display:flex;justify-content:space-between;gap:14px;align-items:center;border-bottom:1px solid #dedcd4;padding-bottom:13px;color:#4c675c;font-size:13px}h1,h2,b{color:#183c32}h1{margin:16px 0 2px;font-size:32px;letter-spacing:-1px}p{margin:4px 0 12px}a{color:#15624b;text-underline-offset:3px}header a{background:#164f3e;color:white;text-decoration:none;padding:8px 16px;border-radius:7px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}img{display:block;width:100%;border-radius:7px;margin-bottom:6px}small{display:block;color:#615c55}.grid a{text-decoration:none}h2{margin:14px 0 4px;font-size:18px}.row{display:grid;grid-template-columns:1fr 1fr;gap:24px}.item{border-top:1px solid #dedcd4;margin-top:6px}code{background:#f3f0e9;font-size:13px;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}footer{border:0;border-top:1px solid #dedcd4;margin-top:14px;padding:12px 0 0}footer span{font-size:12px}strong{color:#94430f}ol{padding-left:1.4em;margin:0 0 12px}li{padding:1px 0}
+@media(max-width:650px){main{margin:0;padding:20px}.grid,.row{grid-template-columns:1fr}.row{gap:0}header,footer{flex-wrap:wrap}h1{font-size:26px}}@media print{@page{size:A4;margin:11mm}body{background:white;font-size:10pt}main{padding:0;margin:0;max-width:none}h1{font-size:22pt}h2{font-size:12pt}header a{color:#164f3e;background:none}a{color:#164f3e}}
+</style>
+<main>
+<header><b>MAGI-2 PREVIEW　 /　 COMFYUI</b><a href="gallery.html">打开双片对照与编辑 ↗</a></header>
+<h1>一张 3090，试三个机位</h1>
+<p>先看 <a href="snowline-3-shots.mp4">14.64 秒快剪</a>。从下方任选一镜，复用画布或替换自己的照片。三镜按 03、01、02 顺序无声直拷。</p>
+<div class="grid">
+<div><a href="view-01.mp4"><img src="poster-01.webp" alt="侧面跟拍"><b>01　侧面跟拍</b></a><small>种子 3160　·　297.939 秒</small><a href="snow-views/angle-01.ui.json" download>画布 JSON</a>　<a href="view-01.json">实测报告</a></div>
+<div><a href="view-02.mp4"><img src="poster-02.webp" alt="转向镜头"><b>02　转向镜头</b></a><small>种子 3161　·　296.502 秒</small><a href="snow-views/angle-02.ui.json" download>画布 JSON</a>　<a href="view-02.json">实测报告</a></div>
+<div><a href="view-03.mp4"><img src="poster-03.webp" alt="高位俯拍"><b>03　高位俯拍</b></a><small>种子 3162　·　292.113 秒</small><a href="snow-views/angle-03.ui.json" download>画布 JSON</a>　<a href="view-03.json">实测报告</a></div>
+</div>
+<section class="item">
+<h2>01　先确认机器与模型</h2>
+<p>实测一张 RTX 3090 24GB、驱动 595.71.05、90 GiB 主存配额，130 GiB 数据卷另有系统卷。ComfyUI 0.46.0、PyTorch 2.12.1+cu130。五件权重合计 94.54 GB，另留安装和缓存空间。设备采样峰值最高 15,706 MiB，不能据此推断 16GB 一定能跑。</p>
+<p>使用 Preview 114B NVFP4、Qwen3.5-27B NVFP4、Wan2.2 VAE、音频 VAE 与 8-NFE v2 LoRA。<a href="https://github.com/820m-alt/duaaaan/blob/main/docs/COMFY.md">模型清单与接线</a>　<a href="https://github.com/820m-alt/duaaaan/tree/main/ops/magi-comfy">安装和启动命令</a>。使用前核对 <a href="https://github.com/820m-alt/duaaaan/blob/main/NOTICE.md">许可</a>。</p>
+</section>
+<div class="row">
+<section class="item"><h2>02　用现成首图试跑一镜</h2>
+<ol><li>解压后打开 <a href="gallery.html">gallery.html</a>，选“转向镜头”。点“复用镜头”，下载画布与首帧。</li><li>将首帧放入当前工作区 <code>input/</code>。独立入口初始化加 <code>--views</code> 可一次装好三套，之后用 <code>--run</code> 打开本机 8189。</li><li>按 W 选 MAGI-2 Views，或拖入 <code>.ui.json</code>。在 21 号节点核对图片，2 号填写动作，4 号设时长。只提交一次。</li><li>在队列查看进度，SaveVideo 预览下载，原片在工作区 <code>output/</code>。</li></ol>
+</section>
+<section class="item"><h2>03　替换题材，再做剪辑</h2>
+<p>先用自有图片试 480×272、2 秒草稿。正式样例在 896×512 运行 8 步，目标 5 秒，实际 61 帧、12.5 fps、4.88 秒，单镜约 5 分钟。<a href="https://github.com/820m-alt/duaaaan/tree/main/ops/multi-angle">换角度与运镜教程</a></p>
+<p>8B 可独立写分镜，保留 27B 视频文字条件。72B 未实测。换角度首图另由 5090 D 32GB 制作，使用现成 PNG 时跳过此步骤。跨镜头不保证空间连续。</p>
+<p><strong>先听原声再导出。</strong> 三镜分别出现旁白、额外音乐、近乎静音。演示包已移除音轨。<a href="https://github.com/820m-alt/duaaaan/blob/main/ops/shot-lanes/EDIT.md">无声快剪与取尾帧</a></p></section>
+</div>
+<footer><a href="https://github.com/820m-alt/duaaaan">820m-alt / duaaaan</a><span>仅含样例和工作流，无模型权重　·　Powered by Stability AI</span></footer>
+</main></html>

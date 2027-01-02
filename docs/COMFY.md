@@ -4,6 +4,8 @@
 
 这里讲 **114B Preview、ND 逐层卸载、8-NFE 蒸馏** 的一套固定组合。用同名 MAGI 节点替换其中任一部分，可能导入成功但模型不兼容。请保留现有 ComfyUI，先在独立环境复现。
 
+[直接安装原生画布和三机位](../ops/magi-comfy/) · [复制示例或做自己的四种运镜](../ops/multi-angle/) · [实际成片与日志](../evidence/rtx3090-angles/)
+
 ## 一张图怎样流过 12 个节点
 
 ```mermaid
@@ -47,6 +49,8 @@ flowchart LR
 | `vae/wan2.2_vae.safetensors` | 1.41 GB | [图像条件与视频解码](https://huggingface.co/NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy/tree/11b90a95d15aeb05242c60d7513a9c83e95f986e/comfyui/vae) |
 | `vae/stable-audio-open-1_magi2-preview_audio_vae.safetensors` | 4.85 GB | [音频解码](https://huggingface.co/NeuralDreamer/MAGI-2-Preview-NVFP4-Comfy/tree/11b90a95d15aeb05242c60d7513a9c83e95f986e/comfyui/vae) · [单独许可](../source/magi2-studio/licenses/Stability-AI-Community-License.txt) |
 | `loras/lora_v2_8nfe.pt` | 197.15 MB | [feifeibear 8-NFE v2](https://huggingface.co/feifeibear/MAGI-2-Preview-Distill-LoRA/tree/e77d6a3b3cc3426ddce2b820b276314430cb5533) |
+
+ND 6e1c64ef 在 2 号节点显示的 `text_encoder_device=cpu` 选项只决定 BF16 文件夹路径的行为。选用本表 NVFP4 时，压缩权重驻留主存，按矩阵交给 GPU，还原后参与运算。[对应源码](https://github.com/neural-dreamer/comfyui-nd-magi2-offload/blob/6e1c64eff17e1cd631332336bbb72b6e6ab1a491/nodes_model.py#L582-L604)
 
 五件共 94,535,630,301 字节。另有可选 BF16 精修器约 13.48 GB，基础图不加载。精确哈希见 [主模型及编码器清单](../source/magi2-studio/resources/models-lite.json) 和 [LoRA 清单](../source/magi2-studio/resources/adapter.json)。
 
