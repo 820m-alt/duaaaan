@@ -1,0 +1,49 @@
+{
+  "task": "r2v",
+  "platform": "AutoDL",
+  "device": "RTX 5090",
+  "driver": "595.91.07",
+  "vram_total_mib": 32607,
+  "comfyui": "0.50.0",
+  "torch": "2.12.1+cu130",
+  "cache_none": true,
+  "reserve_vram_gb": 2,
+  "seed": 4032,
+  "turbo_steps": 4,
+  "requested_seconds": 5,
+  "mp": 0.4,
+  "engine_s": 67.14,
+  "wall_to_poll_s": 72.948,
+  "sampled_peak_mib": 31853,
+  "gpu_sample_count": 79,
+  "cached_nodes": [],
+  "sha256": "6e6173a8196611fcf5de0f71a6a07135b891fe9dee84b2caf16c91b762a9b95c",
+  "bytes": 808273,
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 864,
+      "height": 480,
+      "r_frame_rate": "24/1",
+      "duration": "5.166667",
+      "nb_frames": "124"
+    },
+    {
+      "codec_name": "aac",
+      "sample_rate": "32000",
+      "r_frame_rate": "0/0",
+      "duration": "5.167000",
+      "nb_frames": "163"
+    }
+  ],
+  "decoded_ok": true,
+  "mean_gray_range": [
+    124.9,
+    126.2
+  ],
+  "std_gray_avg": 44.29,
+  "mean_abs_temporal_diff": 1.175,
+  "identical_adjacent_frames": 0,
+  "audio_rms_dbfs_mono": -19.68,
+  "poll_spacing_median_s": 0.936
+}

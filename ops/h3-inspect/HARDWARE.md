@@ -1,8 +1,8 @@
 # MiniMax H3 单卡本地部署
 
-**先在一张卡上跑通首帧短片。** 使用本包的 [I2V 画布](templates/video_minimax_h3_i2v.json)，保留剪枝 INT8 主模型和默认注意力，先关 Turbo、上下文窗口及潜空间升频。确认主体、动作和声音后，再逐项测试加速。以下是部署建议，本项目没有用这两张公开画布测得三款卡的最低显存、耗时或画质。
+**先在一张卡上跑通首帧短片。** 使用本包的 [I2V 画布](templates/video_minimax_h3_i2v.json)，保留剪枝 INT8 主模型和默认注意力，先关 Turbo、上下文窗口及潜空间升频。确认主体、动作和声音后，再逐项测试加速。下表为部署起点。实测数据请查相应型号的报告，不能推断最低显存。
 
-另见 [RTX 5090 D 生成实测](evidence/)。该卡和普通 RTX 5090 分开记录。此配置在 32 GB 实卡上采样接近整卡容量，不代表能在 24 GB 直接沿用。
+另见 [RTX 5090 与 RTX 5090 D 实测](evidence/README.md)。两种型号、两种任务分开记录。此配置在 32 GB 实卡上采样接近整卡容量，不代表能在 24 GB 直接沿用。
 
 ## 三张卡怎么选
 
@@ -15,6 +15,8 @@
 卡型对应 [NVIDIA 计算能力表](https://developer.nvidia.com/cuda/gpus)。选模依据 [Comfy H3 指南](https://docs.comfy.org/tutorials/video/minimax/minimax-h3) 和 [Comfy Kitchen 硬件支持](https://github.com/Comfy-Org/comfy-kitchen)。换文件后，随包的固定清单仍检查原图，不能据此验收改版。
 
 ## 安装和第一次运行
+
+已有 ComfyUI 时，可直接走[独立工作区](LAUNCH.md)。只把模型库指向现有目录，无须改原有实例的节点目录。
 
 1. **核对许可。** [H3 社区协议](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) 第 I、IV、V 节涉及地区、商用与输出。社区许可排除欧盟、英国、韩国和美国，输出的使用、展示也受限制。使用 H3 的商业产品或服务界面须显著标示 MiniMax H3，商业产品和服务年营收超过 2,000 万美元须事先取得书面授权。商用前再核对 [Comfy 的许可说明](https://docs.comfy.org/tutorials/video/minimax/minimax-h3#commercial-licensing) 和 [本包声明](templates/README.md)。模板的 MIT 许可仅涵盖模板。
 2. **准备环境。** 已安装 ComfyUI 的用户先用原环境检查版本，缺节点再更新。基础 H3 需 0.30.0+，本包画布还包含 0.44.0+ 的上下文窗口节点。建议使用当前兼容稳定版。以下是 Linux / NVIDIA 全新目录示例，驱动需支持所选 PyTorch 构建。Windows 可按 [Comfy 官方安装指南](https://docs.comfy.org/installation/manual_install) 选择安装方式。

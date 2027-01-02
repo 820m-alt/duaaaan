@@ -166,10 +166,10 @@ class Handler(BaseHTTPRequestHandler):
         self.deliver(*response(self.rfile.read(size), self.server.models, None, self.server.llm_port, getattr(self.server, "bindings", None)))
 
 
-def install(engine):
+def install(engine, *, workspace=None):
     """Only install into a new directory. Existing add-ons are never replaced."""
     engine = Path(engine).expanduser().resolve(strict=True)
-    custom = engine / "custom_nodes"
+    custom = (workspace if workspace is not None else engine) / "custom_nodes"
     if not (engine / "main.py").is_file() or not custom.is_dir() or custom.is_symlink():
         raise ValueError("请指定已安装的 ComfyUI 根目录，custom_nodes 须为实际目录")
     dest = custom / "duaaaan_h3"

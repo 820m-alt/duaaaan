@@ -20,9 +20,11 @@ import check
 ROOT = Path(__file__).resolve().parent
 
 
-async def run(engine, model_list, graphs, template):
+async def run(engine, model_list, graphs, template, models):
     sys.path.insert(0, str(engine))
     sys.argv = [str(engine/"main.py"), "--cpu", "--offline", "--disable-dynamic-vram"]
+    if models is not None:
+        sys.argv.extend(["--models-directory", str(models.resolve(strict=True))])
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", CUDA_VISIBLE_DEVICES="")
     import comfy.options
     comfy.options.enable_args_parsing()
@@ -77,13 +79,14 @@ def main():
                     help="Use virtual only to isolate structural errors without any weights")
     ap.add_argument("--graphs", type=Path, default=ROOT/"examples", help="Trusted example or binding directory")
     ap.add_argument("--template", choices=("both", "i2v", "r2v"), default="both")
+    ap.add_argument("--models", type=Path, help="Separate models directory for ComfyUI versions supporting --models-directory")
     args = ap.parse_args()
     if args.model_list == "virtual" and args.graphs.resolve() != (ROOT/"examples").resolve():
         ap.error("使用适配目录时必须检查实际安装的文件名")
     engine = args.comfy.expanduser().resolve()
     if not (engine/"execution.py").is_file() or not (engine/"nodes.py").is_file():
         ap.error("ComfyUI not found")
-    return asyncio.run(run(engine, args.model_list, args.graphs.resolve(), args.template))
+    return asyncio.run(run(engine, args.model_list, args.graphs.resolve(), args.template, args.models))
 
 
 if __name__ == "__main__":

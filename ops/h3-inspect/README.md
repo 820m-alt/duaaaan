@@ -1,14 +1,14 @@
 # H3 选模与 ComfyUI 工作流盘点
 
-[两份原生画布及用法](templates/README.md) · [模型文件、体积、完整哈希](templates/models-and-source.json) · [作者发布的原版 H3](https://github.com/MiniMax-AI/MiniMax-H3) · [返回 MAGI-2](../../README.md)
+[两份原生画布及用法](templates/README.md) · [模型文件、体积、完整哈希](templates/models-and-source.json) · [作者发布的原版 H3](https://github.com/MiniMax-AI/MiniMax-H3) · [返回 MAGI-2](https://github.com/820m-alt/duaaaan)
 
 **先看工作流里的加载器。** 云平台左侧的应用决定环境和预装工作流，右侧配置决定分配的硬件及价格。应用可以按硬件选择另一份权重。要比较两种配置，先记下应用版本、模板、主模型、编码器、VAE、LoRA 和采样配置。仅看「H3」或显存容量无法判断效果。
 
 ## 快捷创作与 SSH 实测
 
-[安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [5090 D 两次真实出片](evidence/) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
+[隔离启动与测速](LAUNCH.md) · [安装与使用](DESK.md) · [独立技能](SKILL.md) · [3090、4090、5090 选型](HARDWARE.md) · [5090 与 5090 D 实测](evidence/README.md) · [17 套界面与静态图的区别](SETTINGS.md) · [示例输入与 API](examples/)
 
-在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 在已装模型库中验证过一张 32 GB RTX 5090 D 的 I2V 和 R2V。24 GB 以及普通 5090 的 H3 未实测。仓库内的 MAGI-2 工具使用独立模型与参数。
+在本目录执行 `python3 -B desk.py serve`，打开 http://127.0.0.1:8778/ 。已有独立 ComfyUI 的用户可以安装扩展。通过 SSH 分别在 RTX 5090 与 RTX 5090 D 上生成了首帧与双图参考视频。各项均有独立记录。24 GB 下的 H3 仍在验证。仓库内的 MAGI-2 工具使用独立模型与参数。
 
 ## 用公开模板开始
 
@@ -77,7 +77,7 @@ python3 -B scan.py /root/ComfyUI/user/default/workflows --port 6006 --out ~/work
 
 - ComfyUI 文件列表和目录的 122 条路径逐项匹配。其中图像 40、H3 专区 36、其他视频 17、功能 11、声音 10、超分 8。独立快捷目录还有 53 份 API 图，其中 U 类 23。175 份均解析成功，文件摘要无重复。这是两个目录的数量，不能推断插件内部所有模板也已列出。
 - 共 5,250 个节点，常规 4,980、旁路 255、静音 15。5,508 是全机注册表条目数，不能当成已运行的节点数。13,259 条合并参数记录中，170 条是直连数值，723 条需根据上游求值。另有 1,451 个字段只能按位置辨认。为保护隐私，文字与素材字段有遮盖。
-- 本次 U01–03 的原生基础和加速选择与 5090 D 上六份观察一致。两张卡不能保证换成相同权重，更不能说明自动换卡提速。同一台 96 GB 上，U03 画布加速版是 Euler / beta 10 步，加 2 个补步，LoRA 强度 1。快捷版是 Euler / simple 12 步，加 2 个补步，强度 0.75。U01 画布基础版用剪枝 INT8 加 NVFP4 编码器，快捷基础版用未标剪枝的 INT8 加 INT8 编码器。详见[参数对照与迁移](../../docs/H3-to-MAGI2-Stream.md)。
+- 本次 U01–03 的原生基础和加速选择与 5090 D 上六份观察一致。两张卡不能保证换成相同权重，更不能说明自动换卡提速。同一台 96 GB 上，U03 画布加速版是 Euler / beta 10 步，加 2 个补步，LoRA 强度 1。快捷版是 Euler / simple 12 步，加 2 个补步，强度 0.75。U01 画布基础版用剪枝 INT8 加 NVFP4 编码器，快捷基础版用未标剪枝的 INT8 加 INT8 编码器。详见[参数对照与迁移](https://github.com/820m-alt/duaaaan/blob/main/docs/H3-to-MAGI2-Stream.md)。
 
 用自己的索引打开离线浏览器，筛选类型、对比两个流程或导出 CSV。所有索引内容都会嵌入 HTML，输出仅供本人查看。不要公开上传。W 编号由目录参数顺序与文件排序决定，在另一台机器上应按任务与节点类型查找。
 

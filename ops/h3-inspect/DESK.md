@@ -2,6 +2,8 @@
 
 用两张 Comfy-Org 原生模板制作首帧图生或双图参考工作流。可选择离线分镜、已部署的本机 Qwen 或其他兼容助手。软件不提供模型下载、云端推理或自动提交。先看[授权](templates/MiniMax-H3-COMMUNITY-LICENSE.txt)、[版本和权重](templates/README.md)与[单卡安装说明](HARDWARE.md)。
 
+首次试用推荐[独立工作区和可选的实卡测速工具](LAUNCH.md)。可以只在新目录初始化，不必改现有 ComfyUI 的 custom_nodes。
+
 ## 独立编辑
 
 在解压后的目录或仓库的 ops/h3-inspect 中，使用 Python 3.10 以上版本。只需标准库。

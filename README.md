@@ -42,17 +42,22 @@ RTX PRO 6000 96GB 已從下方公開 ZIP 安裝六張畫布，並經快捷台 AP
 
 ## MiniMax H3 原生創作台
 
-[獨立下載](https://github.com/820m-alt/duaaaan/releases/download/h3-desk-v1.0.0/h3-inspect-v1.0.0.zip) · [安裝與 SSH 轉發](ops/h3-inspect/DESK.md) · [技能](ops/h3-inspect/SKILL.md) · [選卡和加速](ops/h3-inspect/HARDWARE.md) · [工作流與首圖](ops/h3-inspect/examples/) · [5090 D 實測](ops/h3-inspect/evidence/) · [17 種快捷設定](ops/h3-inspect/SETTINGS.md)
+[獨立下載](https://github.com/820m-alt/duaaaan/releases/download/h3-desk-v1.1.0/h3-inspect-v1.1.0.zip) · [獨立工作區與測速](ops/h3-inspect/LAUNCH.md) · [安裝與 SSH 轉發](ops/h3-inspect/DESK.md) · [技能](ops/h3-inspect/SKILL.md) · [選卡和加速](ops/h3-inspect/HARDWARE.md) · [工作流與首圖](ops/h3-inspect/examples/) · [5090 和 5090 D 實測](ops/h3-inspect/evidence/) · [17 種快捷設定](ops/h3-inspect/SETTINGS.md)
 
 已有 ComfyUI 的使用者可安裝原生擴充套件。獨立編輯只需 Python 3.10+，解壓後在 h3-inspect 執行 `python3 -B desk.py serve`，打開 http://127.0.0.1:8778/ 。已有模型庫先核對檔案內容。套件可按 SHA-256 適配不同子目錄與檔名，保留原工作流與權重。
 
-單張 RTX 5090 D 32 GB 的原生 H3 首幀與雙參考均已出片，分別為 640×640 和 864×480，24 fps、124 幀。從提交到輪詢完成分別是 74.603 和 77.147 秒，設備採樣峰值 31,827 和 31,853 MiB。兩項各測一次。普通 5090、3090 及 4090 的 H3 仍待實測。下方五款顯卡表只適用於 MAGI-2 Preview Stream。
+單張 RTX 5090 與 5090 D 均以原生 H3 完成首幀與雙參考，分別為 640×640 和 864×480，24 fps、124 幀。下表為提交到輪詢完成的時間，每項僅一次。兩張卡的 I2V 成片雜湊相同，R2V 成片雜湊不同。3090 和 4090 的 H3 仍待實測。
+
+| 32 GB 實卡 | 首幀 8 步 | 雙參考 4 步 | 設備採樣峰值（首幀／雙參考） |
+|---|---:|---:|---:|
+| RTX 5090 | [79.161 秒](ops/h3-inspect/evidence/i2v-5090.json) | [72.948 秒](ops/h3-inspect/evidence/r2v-5090.json) | 31,827／31,853 MiB |
+| RTX 5090 D | [74.603 秒](ops/h3-inspect/evidence/i2v-5090d.json) | [77.147 秒](ops/h3-inspect/evidence/r2v-5090d.json) | 31,827／31,853 MiB |
 
 [兩張原生 H3 工作流、權重檢查工具與六份雲端模板對照](ops/h3-inspect/)獨立提供。H3 與 Preview 的模型、編碼器、蒸餾和授權分開處理。
 
 ## 已完成的實體單卡測量
 
-同一個 06 雪林首幀，896×512、目標 5 秒、61 幀、輸出 4.88 秒。點選機型查看配置與限制。
+以下五款顯卡只適用於 MAGI-2 Preview Stream。同一個 06 雪林首幀，896×512、目標 5 秒、61 幀、輸出 4.88 秒。點選機型查看配置與限制。
 
 | 實卡 | 快捷任務 | 原生 API | 兩次中較高的設備採樣峰值 | 樣片 |
 |---|---:|---:|---:|---|

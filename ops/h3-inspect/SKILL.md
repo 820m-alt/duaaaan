@@ -42,7 +42,7 @@ python3 -B check.py --models "$COMFY/models" --template both --verify --json
 
 ## 选择创作入口
 
-详见 [创作台](DESK.md)。工具不会自动上传图片、下载权重或排队。选用自有或获授权素材。
+详见 [创作台](DESK.md) 和 [隔离启动与测速](LAUNCH.md)。使用已有 ComfyUI 时，优先用 launch_h3.py --setup 创建独立目录。--run 才启动服务，启动服务不会生成影片。benchmark_h3.py 默认只描述图，另加 --run 会提交一个真实任务，须先确认已获授权、图和模型相符、队列空闲及当前价格。选用自有或获授权素材。
 
 - **独立编辑**。Python 3.10+，在本机运行 `python3 -B desk.py serve`，打开 `http://127.0.0.1:8778/`。可附加 `--models "$COMFY/models"` 做长度检查。先导出 UI JSON 再刷新或按 Ctrl+C 停止。若编辑器在远端，按上面的本机转发方式改用远端端口 8778。
 - **原生 ComfyUI**。确认是本人可控的独立环境且队列空闲后，按需执行 `python3 -B desk.py install --comfy "$COMFY"`。只新增 `custom_nodes/duaaaan_h3`。同名已存在就停止核查，不覆盖、不删除。重启相应服务并刷新页面，点右下角「H3 创作台」。先保存原工作流，在空白画布打开草稿。导出 API JSON 前确认当前画布就是所选草稿。
@@ -66,4 +66,4 @@ python -B validate_export.py --comfy "$COMFY" --model-list virtual
 
 遵守 [MiniMax H3 社区协议与使用政策](templates/MiniMax-H3-COMMUNITY-LICENSE.txt)。社区许可排除欧盟、英国、韩国和美国，输出使用与展示也受地域限制。使用 H3 的商业产品或服务须在界面显著标示 MiniMax H3。商业产品和服务年营收超过 2,000 万美元须事先取得书面授权。分发、商用或托管前另核对具体权重、配套授权和 [NOTICE](NOTICE)。工具与模板的 MIT 许可不授予模型商用权。
 
-[SSH 单卡实测和计时范围](evidence/README.md) · [页面默认值与执行图的区别](SETTINGS.md)。只把 RTX 5090 D 的两次结果列为本包已实跑，普通 5090 和两款 24 GB 卡分别待测。
+[SSH 单卡实测和计时范围](evidence/README.md) · [页面默认值与执行图的区别](SETTINGS.md)。RTX 5090、5090 D 均有两种入口的原生图生成记录。区分实测与其他卡的建议，不将其用作 24 GB 已验证的证据。
